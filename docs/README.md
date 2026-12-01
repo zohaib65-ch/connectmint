@@ -1,0 +1,505 @@
+# ConnectMint frontend
+
+ConnectMint is a multi-tenant community platform for residential camps: gated communities of families living in
+numbered houses. This repository is the Milestone 2 web frontend (Next.js 16, React 19, shadcn/ui).
+
+## Docs
+
+There are exactly five documents. Anything that used to live in another file is now in one of these.
+
+| File | What's in it |
+| --- | --- |
+| [README.md](README.md) | Overview, setup, scripts, folder structure, architecture, progress checklist |
+| [design-system.md](design-system.md) | Tokens, typography, layout, shadcn-only component rules, shared components, forms, copy, the six states |
+| [screens.md](screens.md) | Routes, roles and permissions, and the spec of every screen |
+| [api-contract.md](api-contract.md) | Every endpoint the UI needs, and notes on the mock data. Share this with the backend developer |
+| [testing-and-decisions.md](testing-and-decisions.md) | The 41 acceptance tests mapped to files, how to run tests, the demo script, decisions, open questions |
+
+## Setup
+
+Requires Node 22.12 or later and npm.
+
+```bash
+npm install
+cp .env.example .env.local      # NEXT_PUBLIC_API_MODE=mock by default
+npm run dev                     # http://localhost:3000
+```
+
+In mock mode the app runs on realistic in-memory demo data for two camps. Use the account switcher in the top
+bar to sign in as any role. Set `NEXT_PUBLIC_API_MODE=real`, `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL` to use the backend team's API once the
+backend ships it.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server (Turbopack) |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run lint` | ESLint, including the shadcn-only, package and no-mock-import rules |
+| `npm run typecheck` | `tsc --noEmit` (strict, `noUncheckedIndexedAccess`) |
+| `npm test` | Vitest unit tests |
+| `npx playwright test` | E2E and acceptance tests (starts a mock-mode dev server unless `PLAYWRIGHT_BASE_URL` is set) |
+| `npm run check:deps` | Fails if `package.json` has a package outside the allowlist |
+| `npm run check:copy` | Fails on emoji, lorem ipsum or placeholder names in `src/` |
+| `npm run check` | All of the above except E2E |
+| `npm audit` | Dependency vulnerability check |
+
+## Package policy
+
+Only these packages are allowed. Ask the client before adding anything else.
+
+- `next`, `react`, `react-dom`, `typescript`, `tailwindcss` (and its build plugin)
+- shadcn/ui components and the packages the shadcn CLI installs for them (`@base-ui/react`, `cn`,
+  `class-variance-authority`, `cmdk`, `input-otp`, `react-day-picker`, `date-fns`, `recharts`, `tw-animate-css`,
+  `shadcn`, `@shadcn/react`)
+- `lucide-react`
+- `react-hook-form`, `zod`, `@hookform/resolvers`
+- Dev only: `eslint`, `prettier`, `vitest`, `@testing-library/react`, `@playwright/test`, `@axe-core/playwright`
+  (plus `eslint-config-next` and `@types/*` that came with the scaffold)
+
+What we build ourselves instead of adding libraries:
+
+| Need | Our approach |
+| --- | --- |
+| Server state | Server Components fetch; mutations are Server Actions followed by `revalidatePath` or `router.refresh()`; small custom hooks with React state on the client |
+| Data tables | shadcn `Table` + `Pagination`; sorting and filtering in our code, driven by URL search params |
+| Real-time | Native `WebSocket`; timers in mock mode |
+| Offline / PWA | Our own service worker with the Cache API and IndexedDB; manifest from `src/app/manifest.ts` |
+| Toasts | Our `Toast` built on the Base UI toast primitive |
+| Camp map | Image viewer; PDF maps show a backend-generated preview image and an "Open PDF" action |
+| QR codes | QR image returned by the backend; scanning with native `BarcodeDetector`, manual code entry as fallback |
+| Emoji picker | A short emoji list kept as a constant |
+| AI | AI Elements copied as shadcn-style components, fed by our own API |
+| Time zones | `Intl.DateTimeFormat` with the camp's `timeZone` |
+
+## Folder structure
+
+```
+src/
+  app/
+    (auth)/                 login, forgot/reset password, invite, join, register, verify
+    (public)/m/[token]/     maintenance email deep-link landing
+    communities/            community selector
+    setup/organization/     setup wizard step 2 (before a camp exists)
+    c/[camp]/               tenant root: resolves membership, branding, access
+      (shell)/              routes inside AppShell (home, explore, calendar, ...)
+      setup/                setup wizard steps 3-6
+      welcome/              resident onboarding
+    platform/               platform console
+    offline/                service worker fallback page
+    layout.tsx, globals.css, manifest.ts
+  components/
+    ui/                     shadcn CLI output only
+    layout/                 AppShell, AppSidebar, TopBar, BottomNav, CommunitySwitcher, PageHeader, ...
+    shared/                 states, display, overlays, data, feeds, gating
+    forms/                  field wrappers, SubmitButton, applyServerErrors
+  features/<feature>/
+    components/ hooks/ api.ts actions.ts schemas.ts types.ts copy.ts index.ts
+  lib/
+    api/                    service layer: index.ts (adapter switch), types.ts, errors.ts
+      mock/                 mock adapter: seed data, in-memory store, delay, rules, realtime timers
+      http/                 http adapter (built from api-contract.md when the backend ships)
+    auth/ tenant/ permissions/ entitlements/ realtime/ offline/ notifications/ uploads/ format/
+  hooks/
+  proxy.ts                  optimistic auth redirect and security headers (Next 16 "Proxy", formerly middleware)
+public/sw.js                our service worker
+tests/
+  unit/  e2e/  e2e/acceptance/
+scripts/                    check-deps.mjs, check-copy.mjs
+```
+
+Feature folders: `auth`, `onboarding`, `setup`, `home`, `explore`, `calendar`, `notifications`, `account`,
+`guide`, `map`, `directory`, `wall`, `committees`, `events`, `finance`, `messaging`, `groups`, `facilities`,
+`school`, `documents`, `rewards`, `marketplace`, `feedback`, `bus`, `home-connect`, `staff`, `maintenance`,
+`ai`, `coordinator`, `admin`, `billing`, `platform`.
+
+## Architecture
+
+### Data flow and the service layer
+
+```
+Server Component ─┐
+Server Action ────┼─> features/<f>/api.ts ─> lib/api (service layer) ─┬─> mock adapter (now)
+Client hook ──────┘     (zod-validated)                                └─> http adapter (later)
+```
+
+- All data goes through the typed service layer in `src/lib/api/`. Its interface is generated by hand from
+  [api-contract.md](api-contract.md): one function per endpoint, with request and response types.
+- Two adapters implement the same interface. `NEXT_PUBLIC_API_MODE=mock|real` picks one; the default is `mock`.
+- Components never import mock data. ESLint blocks `@/lib/api/mock` everywhere except inside `src/lib/api`.
+- **Mock adapter:** typed realistic seed data for two camps (houses, households, adults and children, committees,
+  events, budgets, bus terms, routes, shifts, manifests, groups, wall posts, maintenance requests, staff and
+  tasks). Every call waits 300-800ms, mutations update an in-memory store, and the same business rules the API
+  will enforce return 401, 403, 404, 409 and 422. Real-time events are simulated with timers. The store lives on
+  the server, in module scope, and is reset from "Reset demo data" in the top-bar account menu (mock mode only).
+- **Http adapter:** calls the external backend at `NEXT_PUBLIC_API_URL` from the server, forwarding the session cookie.
+- **Frontend only:** no route handlers (`src/app/api` does not exist), no business rules or storage. Server Actions
+  and `proxy.ts` are thin callers of the service layer; UI permission, tenant and plan checks mirror the backend's answers.
+- Every response is parsed with its zod schema in `features/<f>/api.ts`. A mismatch is a contract error and renders
+  the server error state with the request id. This is how mock/real differences surface during the switch.
+- **Reads** happen in Server Components. A session read with Cache Components on sits behind `<Suspense>`;
+  layouts never await the session at the top level.
+- **Writes** are Server Actions in `features/<f>/actions.ts`. They return `{ ok: true, data }` or
+  `{ ok: false, problem }` and call `revalidatePath` for the affected routes; client components call
+  `router.refresh()` when needed.
+- **Never optimistic:** shift claims, swaps, bookings, approvals, payments, publishing, live bus alerts and
+  boarding. They show a pending `SubmitButton`, then render the server's answer.
+- **Optimistic allowed** (with `useOptimistic`, reconciled with the response): reactions, read states, checklist
+  and task ticks, poll votes before close, Not riding before cutoff.
+- Every mutation sends an `Idempotency-Key`; updates to versioned records send `If-Match`. A 409 or 412 refreshes
+  the data and shows what changed ("Sara claimed this shift a moment ago. It's now full.").
+- Tables and lists keep sort, filter and page in URL search params (`?status=pending&sort=-createdAt&page=2`),
+  so the server renders the right page and links are shareable.
+
+### Error handling on every screen
+
+| Status | UI |
+| --- | --- |
+| 401 | Redirect to `/login?next=...`; forms keep their data |
+| 403 | `PermissionDenied` with the reason; access is re-read, since a role may have been revoked |
+| 404 | `PermissionDenied` on tenant routes (the API returns 404 for another camp's records) |
+| 409 / 412 | Refresh and explain what changed; keep the user's input where safe |
+| 422 | Errors mapped to fields; the rest in an `Alert` above the actions |
+| 423 | `PlanGate`, or the suspension banner |
+| 429 | Inline message with the retry time |
+| 5xx / network | `ErrorState` with the request id and "Try again"; offline shows the offline state |
+
+### Auth and session
+
+- httpOnly, `Secure`, `SameSite=Lax` session cookie. In real mode the sign-in Server Action stores the session the
+  backend returns; in mock mode the in-process mock auth sets it from the account switcher. No token is ever readable by
+  JavaScript.
+- Mutations are Server Actions, which Next protects against cross-site requests by checking the origin.
+- `src/proxy.ts` does only an optimistic check (no cookie on a protected path redirects to `/login?next=`) and sets
+  security headers (CSP with nonce, `Referrer-Policy: same-origin`, `Permissions-Policy` allowing camera and
+  microphone only on self). Authorisation is enforced by the API (or the mock rules).
+- Sign out clears the session, the outbox and this user's caches in Cache Storage and IndexedDB.
+
+### Tenant handling
+
+- `[camp]` is the camp slug. The camp layout resolves it against the user's memberships. No membership shows
+  `PermissionDenied` with the same neutral copy whether or not the camp exists ("You don't have access to this
+  community"), so URLs can't be used to discover camps.
+- The resolved camp provides `campId`, `timeZone`, `currency`, `locale`, `plan`, `features`, `status` and
+  `branding`. Every service-layer call takes `campId` from it, never from the URL or user input.
+- Branding is applied as inline CSS variables (`--brand`, `--brand-foreground`) on the camp layout root, so it
+  cannot leak into another camp.
+- Switching camp navigates to `/c/<slug>`, closes the WebSocket and opens a new one for that camp.
+
+### Permissions
+
+The server enforces; the UI mirrors it.
+
+- `getAccess(campId)` returns role grants, permission grants with scopes, blocked reasons, delegations, household
+  facts (house number, guardian, bus status) and flags (verified adult, minor). See
+  [api-contract.md](api-contract.md).
+- `can(access, key, scope?)` checks a permission; camp-wide grants satisfy any scope.
+- `<Can permission scope fallback="hide|disable">`: hide what a role can never do; disable what is blocked for
+  now, with the reason shown next to the control and in a Tooltip.
+- Multi-role users get the union of their grants. Explore and dashboards group tools by role.
+- Revocation is immediate: the `user:access` real-time event and any 403 re-read access, so write controls
+  disappear without a reload.
+- Coordinators hold delegations: an area, a mode (full or custom), a permission subset, an optional spending
+  limit, and start and expiry dates. A coordinator can never grant a permission they don't hold, and spending
+  above the limit is blocked with the remaining limit shown.
+
+### Plan gating
+
+Entitlements come with the camp as a `features[]` list, so the platform can change placement without a frontend
+release. `<PlanGate feature>` explains a locked feature and which plan includes it; admins get an upgrade link.
+A downgrade never deletes data.
+
+| Feature keys | Plan |
+| --- | --- |
+| `portal`, `events`, `messaging`, `committees.basic`, `wall`, `guide`, `map`, `directory`, `maintenance`, `documents`, `feedback` | Starter |
+| `finance`, `facilities`, `school`, `bus`, `home_connect`, `rewards`, `marketplace` | Plus |
+| `reports.advanced`, `ai`, `integrations`, `automation` | Premium |
+| `multi_camp`, `reports.consolidated`, `sso`, `policies.custom` | Enterprise |
+
+Placement of wall, guide, map, maintenance, documents, feedback, rewards and marketplace is an assumption (see
+open questions).
+
+### Child data
+
+- Child names and ages come only from the dedicated children endpoint, filtered by role and guardian-approved
+  visibility. They are never in directory or household list responses, so cached data holds no child details.
+- The service worker never caches the children endpoint.
+- No child data or date of birth in URLs, logs, push payloads or notification previews. Push payloads carry only a
+  notification id and a deep link.
+- Minors are hidden from message recipient search for non-guardians. Every conversation and post has "Report a
+  safety concern".
+- Consent is asked before event consent forms, meeting recording or transcription, group AI summaries and
+  location-based ETA.
+
+### Real-time
+
+- One native `WebSocket` per tab per camp, authenticated with a short-lived ticket. In mock mode, timers emit the
+  same events through the same client interface.
+- Envelope: `{ id, topic, type, version, occurredAt, actor?, data }`. Topics: `conversation:{id}`, `group:{id}`,
+  `wall`, `bus:{busId}:manifest:{date}:{dir}`, `bus:{busId}:status`, `bus:{busId}:channel`,
+  `user:notifications`, `camp:headcount`, `user:access`.
+- Reconnects with backoff (1 s to 30 s, with jitter) and resumes from the last event id; if it can't resume,
+  affected screens refresh.
+- Feeds buffer new items behind a "New posts" or "New messages" pill and never move the scroll position.
+- Bus status and manifest changes are announced with `aria-live="polite"`; emergencies with `assertive`.
+
+### Offline (PWA)
+
+- Our own service worker (`public/sw.js`) using the Cache API, with IndexedDB for the outbox. The manifest comes
+  from `src/app/manifest.ts`. Next 16's `experimental.useOffline` keeps soft navigations pending while offline.
+- Cached and readable: Home, Calendar, Camp Guide, Directory (no child details), Parent Bus Dashboard, the
+  volunteer's manifest, recent messages, household and staff checklists, the map. Network-first with a 3 second
+  timeout, in a cache named per user and camp.
+- Queued writes, each with an idempotency key, shown with a "Waiting to sync" badge: messages, wall posts, task and
+  checklist ticks, Not riding before cutoff, staff check-in and check-out.
+- Never queued: approvals, shift claims and swaps, bookings, payments, publishing, live bus alerts and boarding.
+  These controls are disabled offline with a reason.
+
+### Notifications and uploads
+
+- In-app notification center fed by the `user:notifications` topic. Web Push only after an explicit opt-in in
+  account settings.
+- Uploads: request an upload URL, upload with progress, confirm. The client checks type and size first; the server
+  checks again and virus-scans. EXIF location data is stripped server-side.
+
+### Formatting
+
+- Money: integer minor units plus an ISO 4217 code, formatted with `Intl.NumberFormat`. Never floats.
+- Dates: instants in UTC from the API, shown in the camp time zone with `Intl.DateTimeFormat`; local calendar dates
+  (`YYYY-MM-DD`) are never shifted.
+- House numbers: always the `HouseChip`, "House 214".
+
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_API_MODE` | `mock` (default) or `real` |
+| `NEXT_PUBLIC_API_URL` | External backend base URL, including version path (real mode) |
+| `NEXT_PUBLIC_WS_URL` | Backend WebSocket gateway (real mode) |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Web Push |
+| `NEXT_PUBLIC_APP_ENV` | `development`, `staging` or `production` |
+| `PLAYWRIGHT_BASE_URL` | Run E2E against a deployed environment |
+
+No secret is ever prefixed `NEXT_PUBLIC_`.
+
+## Progress
+
+Phase status:
+
+- [x] Phase 0: setup (shadcn CLI with base-rhea, components, lint guards, tests, docs)
+- [x] Phase 1: design system, app shell, core shared components, core shared components
+- [x] Phase 2: service layer (mock and http), sign-in with "Sign in as" test accounts, tenant isolation, permissions and plan gating via the sections registry, a real route for every nav item (`/c/[camp]/<section>`), Home at `/c/[camp]/home`, simulated real-time, offline (service worker and outbox), notifications, uploads, remaining shared components
+- [ ] Phase 2: plumbing (service layer and mock adapter, tenant, auth, permissions, plan gating, real-time,
+      offline, notifications, uploads, formatting)
+- [ ] Phase 3: screens, module by module (batch 1 done: auth, setup, onboarding, Home, Explore, Calendar, Notifications, My Account, Camp Guide, Directory)
+- [ ] Phase 4: hardening (all 41 tests, responsive, axe and keyboard, performance, copy)
+- [ ] Switch to the real API and tag the audit build
+
+One checkbox per screen (IDs match [screens.md](screens.md)). A screen is checked when it has all six states plus
+server error, its mobile layout and its tests.
+
+<!-- PROGRESS:START -->
+- [x] AUTH-01 Sign in (`/login`)
+- [x] AUTH-02 Forgot password (`/forgot-password`)
+- [x] AUTH-03 Reset password (`/reset-password?token=`)
+- [x] AUTH-04 Accept invitation (`/invite/[token]`)
+- [x] AUTH-05 Join with enrollment code (`/join`)
+- [x] AUTH-06 Camp admin registration (`/register`)
+- [x] AUTH-07 Account verification (code) (`/verify`)
+- [x] AUTH-08 Community selector (`/communities`)
+- [x] SET-01 Setup: create camp and choose plan (`/setup/organization`)
+- [x] SET-02 Setup: logo, colour, community profile (`/c/[camp]/setup/brand`)
+- [x] SET-03 Setup: facilities, committees, policies, school, finance (`/c/[camp]/setup/structure`)
+- [x] SET-04 Setup: invite residents (`/c/[camp]/setup/invite`)
+- [x] SET-05 Setup: review and publish portal (`/c/[camp]/setup/publish`)
+- [x] ONB-01 Verify household membership (`/c/[camp]/welcome/household`)
+- [x] ONB-02 Privacy settings (`/c/[camp]/welcome/privacy`)
+- [x] ONB-03 Interests (`/c/[camp]/welcome/interests`)
+- [x] ONB-04 Welcome checklist (`/c/[camp]/welcome/checklist`)
+- [ ] MNT-08 Maintenance email deep-link landing (`/m/[token]`)
+- [ ] SYS-01 Offline fallback (service worker) (`/offline`)
+- [ ] ~~SYS-02 Component kitchen sink~~ (retired in Phase 2)
+- [x] HOME-01 Home (`/c/[camp]/home`; wall preview and welcome card follow with the wall module)
+- [x] HOME-02 Notice detail (`/c/[camp]/notices/[noticeId]`)
+- [x] EXP-01 Explore (role-aware tools) (`/c/[camp]/explore`)
+- [x] CAL-01 Unified calendar (`/c/[camp]/calendar`)
+- [x] NTF-01 Notification center (`/c/[camp]/notifications`)
+- [x] ACC-01 Profile (`/c/[camp]/account`)
+- [x] ACC-02 Privacy settings (`/c/[camp]/account/privacy`)
+- [x] ACC-03 Interests (`/c/[camp]/account/interests`)
+- [x] ACC-04 Notification preferences (`/c/[camp]/account/notifications`)
+- [x] ACC-05 My household and correction requests (`/c/[camp]/account/household`)
+- [x] ACC-06 Password and sessions (`/c/[camp]/account/security`)
+- [x] ACC-07 My communities (`/c/[camp]/account/communities`)
+- [x] GDE-01 Camp Guide index and search (`/c/[camp]/guide`)
+- [x] GDE-02 Guide article / policy page (`/c/[camp]/guide/[slug]`)
+- [ ] MAP-01 Camp map viewer (`/c/[camp]/map`)
+- [x] DIR-01 Directory: people (`/c/[camp]/directory`)
+- [x] DIR-02 Directory: households (`/c/[camp]/directory/households`)
+- [x] DIR-03 Directory: groups and committees (`/c/[camp]/directory/groups`)
+- [x] DIR-04 Person profile (`/c/[camp]/directory/people/[personId]`)
+- [x] DIR-05 Household profile (`/c/[camp]/directory/households/[householdId]`)
+- [ ] WAL-01 Social wall feed and search (`/c/[camp]/wall`)
+- [ ] WAL-02 Post with threaded comments (`/c/[camp]/wall/[postId]`)
+- [ ] WAL-03 Moderation queue (wall, groups, feedback) (`/c/[camp]/admin/moderation`)
+- [ ] COM-01 Committee directory (`/c/[camp]/committees`)
+- [ ] COM-02 Create committee (`/c/[camp]/committees/new`)
+- [ ] COM-03 Committee workspace dashboard (`/c/[camp]/committees/[committeeId]`)
+- [ ] COM-04 Edit committee (`/c/[camp]/committees/[committeeId]/edit`)
+- [ ] COM-05 Members and membership audit (`/c/[camp]/committees/[committeeId]/members`)
+- [ ] COM-06 Projects board (`/c/[camp]/committees/[committeeId]/projects`)
+- [ ] COM-07 Project detail (`/c/[camp]/committees/[committeeId]/projects/[projectId]`)
+- [ ] COM-08 Meeting center (`/c/[camp]/committees/[committeeId]/meetings`)
+- [ ] COM-09 Meeting: agenda, attendance, minutes (`/c/[camp]/committees/[committeeId]/meetings/[meetingId]`)
+- [ ] COM-10 Volunteers (`/c/[camp]/committees/[committeeId]/volunteers`)
+- [ ] COM-11 Committee reports (`/c/[camp]/committees/[committeeId]/reports`)
+- [ ] COM-12 Committee documents (DOC-01 scoped) (`/c/[camp]/committees/[committeeId]/documents`)
+- [ ] EVT-01 Events list and calendar (`/c/[camp]/events`)
+- [ ] EVT-02 Event builder (create) (`/c/[camp]/events/new`)
+- [ ] EVT-03 Event detail and registration (`/c/[camp]/events/[eventId]`)
+- [ ] EVT-04 Event builder (edit draft / revision) (`/c/[camp]/events/[eventId]/edit`)
+- [ ] EVT-05 Approval tracking (`/c/[camp]/events/[eventId]/approval`)
+- [ ] EVT-06 Check-in (`/c/[camp]/events/[eventId]/check-in`)
+- [ ] EVT-07 Registrations, waitlist, attendance (`/c/[camp]/events/[eventId]/attendees`)
+- [ ] EVT-08 My ticket (QR) (`/c/[camp]/tickets/[registrationId]`)
+- [ ] FIN-01 Budget dashboard (`/c/[camp]/finance`)
+- [ ] FIN-02 Approval queue (`/c/[camp]/finance/approvals`)
+- [ ] FIN-03 Request / reimbursement detail and decision (`/c/[camp]/finance/requests/[requestId]`)
+- [ ] FIN-04 New request or reimbursement (`/c/[camp]/finance/requests/new`)
+- [ ] FIN-05 Receipt center (`/c/[camp]/finance/receipts`)
+- [ ] FIN-06 Allocations and fiscal-year rollover (`/c/[camp]/finance/allocations`)
+- [ ] FIN-07 Expenses and commitments (`/c/[camp]/finance/expenses`)
+- [ ] FIN-08 Expense detail (payments, refunds, cancellation) (`/c/[camp]/finance/expenses/[expenseId]`)
+- [ ] FIN-09 Reimbursements (`/c/[camp]/finance/reimbursements`)
+- [ ] FIN-10 Finance audit history and reversals (`/c/[camp]/finance/audit`)
+- [ ] FIN-11 Reports and closeout reconciliation (`/c/[camp]/finance/reports`)
+- [ ] FIN-12 Currencies, exchange rates, approval rules (`/c/[camp]/finance/settings`)
+- [ ] MSG-01 Inbox (direct, groups, channels) (`/c/[camp]/messages`)
+- [ ] MSG-02 Conversation thread (`/c/[camp]/messages/[conversationId]`)
+- [ ] MSG-03 New message (`/c/[camp]/messages/new`)
+- [ ] MSG-04 Channels and announcements (`/c/[camp]/messages/channels`)
+- [ ] GRP-01 Discover groups (`/c/[camp]/groups`)
+- [ ] GRP-02 Create group (`/c/[camp]/groups/new`)
+- [ ] GRP-03 Group chat (`/c/[camp]/groups/[groupId]`)
+- [ ] GRP-04 Group coordination: events, sign-ups, to-dos, lists (`/c/[camp]/groups/[groupId]/plan`)
+- [ ] GRP-05 Media gallery and links (`/c/[camp]/groups/[groupId]/media`)
+- [ ] GRP-06 Group admin: members, roles, posting, join requests (`/c/[camp]/groups/[groupId]/settings`)
+- [ ] GRP-07 Join group by invite link / QR (`/c/[camp]/groups/join/[inviteCode]`)
+- [ ] FAC-01 Facility directory (`/c/[camp]/facilities`)
+- [ ] FAC-02 Facility detail and booking calendar (`/c/[camp]/facilities/[facilityId]`)
+- [ ] FAC-03 My bookings (`/c/[camp]/facilities/bookings`)
+- [ ] FAC-04 Facility management: hours, blocks, approvals (`/c/[camp]/facilities/manage`)
+- [ ] FAC-05 Facility settings: details, hours, rules, equipment (`/c/[camp]/facilities/manage/[facilityId]`)
+- [ ] SCH-01 School hub (`/c/[camp]/school`)
+- [ ] SCH-02 School notice (`/c/[camp]/school/notices/[noticeId]`)
+- [ ] DOC-01 Document library (folder root) (`/c/[camp]/documents`)
+- [ ] DOC-02 Folder (`/c/[camp]/documents/folders/[folderId]`)
+- [ ] DOC-03 Document detail, versions, sharing (`/c/[camp]/documents/files/[documentId]`)
+- [ ] RWD-01 Rewards center (`/c/[camp]/rewards`)
+- [ ] RWD-02 Rewards admin: redemptions, catalogue, ledger, earning rules (`/c/[camp]/rewards/manage`)
+- [ ] MKT-01 Staff marketplace (verified listings) (`/c/[camp]/marketplace`)
+- [ ] MKT-02 Listing profile and contact (`/c/[camp]/marketplace/[listingId]`)
+- [ ] MKT-03 Staff directory (`/c/[camp]/marketplace/staff-directory`)
+- [ ] FBK-01 Feedback: ideas, polls, surveys (`/c/[camp]/feedback`)
+- [ ] FBK-02 Idea detail, votes, comments (`/c/[camp]/feedback/ideas/[ideaId]`)
+- [ ] FBK-03 Survey (Questionnaire) (`/c/[camp]/feedback/surveys/[surveyId]`)
+- [ ] FBK-04 Feedback settings and survey builder (`/c/[camp]/feedback/manage`)
+- [ ] FBK-05 Survey builder and results (`/c/[camp]/feedback/manage/surveys/[surveyId]`)
+- [ ] BUS-01 Parent bus dashboard (`/c/[camp]/bus`)
+- [ ] BUS-02 Term enrollment / decline (`/c/[camp]/bus/enroll`)
+- [ ] BUS-03 Change request / late enrollment (`/c/[camp]/bus/enrollment/change`)
+- [ ] BUS-04 Duty calendar: claim, release, swap (`/c/[camp]/bus/duty`)
+- [ ] BUS-05 Shift detail: check in, complete, report (`/c/[camp]/bus/shifts/[shiftId]`)
+- [ ] BUS-06 Daily manifest (`/c/[camp]/bus/manifest/[busId]/[date]/[direction]`)
+- [ ] BUS-07 Live status and timeline (`/c/[camp]/bus/live/[busId]`)
+- [ ] BUS-08 Bus participant channel (`/c/[camp]/bus/channel/[busId]`)
+- [ ] BUS-09 Coordinator dashboard (`/c/[camp]/bus/coordinator`)
+- [ ] BUS-10 Term planner (`/c/[camp]/bus/coordinator/term`)
+- [ ] BUS-11 Duty rules and exemptions (`/c/[camp]/bus/coordinator/rules`)
+- [ ] BUS-12 Routes, stops, vehicles, assignment (`/c/[camp]/bus/coordinator/routes`)
+- [ ] BUS-13 Shift release settings (`/c/[camp]/bus/coordinator/release`)
+- [ ] BUS-14 Roster generation (`/c/[camp]/bus/coordinator/roster`)
+- [ ] BUS-15 Approval queue (`/c/[camp]/bus/coordinator/approvals`)
+- [ ] BUS-16 Targeted notices (`/c/[camp]/bus/coordinator/notices`)
+- [ ] HCL-01 Household dashboard (`/c/[camp]/home-connect`)
+- [ ] HCL-02 Member or staff profile (`/c/[camp]/home-connect/people/[personId]`)
+- [ ] HCL-03 Add staff (`/c/[camp]/home-connect/staff/new`)
+- [ ] HCL-04 Tasks (list and recurrence) (`/c/[camp]/home-connect/tasks`)
+- [ ] HCL-05 Task detail and lifecycle (`/c/[camp]/home-connect/tasks/[taskId]`)
+- [ ] HCL-06 Checklist builder and templates (`/c/[camp]/home-connect/checklists`)
+- [ ] HCL-07 Grocery manager (`/c/[camp]/home-connect/groceries`)
+- [ ] HCL-08 Weekly meal plan (`/c/[camp]/home-connect/meals`)
+- [ ] HCL-09 Staff check-ins and leave requests (`/c/[camp]/home-connect/attendance`)
+- [ ] HCL-10 Recognition (`/c/[camp]/home-connect/recognition`)
+- [ ] STF-01 Staff workspace: my checklist and check in/out (`/c/[camp]/staff`)
+- [ ] STF-02 Work calendar (`/c/[camp]/staff/calendar`)
+- [ ] STF-03 Groceries (shopper view) (`/c/[camp]/staff/groceries`)
+- [ ] STF-04 Leave requests (`/c/[camp]/staff/leave`)
+- [ ] STF-05 My tasks (`/c/[camp]/staff/tasks`)
+- [ ] STF-06 Recognition received (`/c/[camp]/staff/recognition`)
+- [ ] MNT-01 My maintenance requests (`/c/[camp]/maintenance`)
+- [ ] MNT-02 New request (`/c/[camp]/maintenance/new`)
+- [ ] MNT-03 Request detail, thread, timeline (`/c/[camp]/maintenance/[requestId]`)
+- [ ] MNT-04 Coordinator console (`/c/[camp]/maintenance/console`)
+- [ ] MNT-05 Crew dashboard (`/c/[camp]/crew`)
+- [ ] MNT-06 Email routing settings and delivery log (`/c/[camp]/admin/maintenance-routing`)
+- [ ] MNT-07 Maintenance reports (`/c/[camp]/maintenance/reports`)
+- [ ] AI-01 Assistant home (agent picker) (`/c/[camp]/assistant`)
+- [ ] AI-02 Agent chat (`/c/[camp]/assistant/[agent]`)
+- [ ] COO-01 Coordinator dashboard (all my delegations) (`/c/[camp]/coordinator`)
+- [ ] COO-02 Delegation workspace (in-scope functions only) (`/c/[camp]/coordinator/[delegationId]`)
+- [ ] ADM-01 Admin overview and live headcount (`/c/[camp]/admin`)
+- [ ] ADM-02 Users and roles (`/c/[camp]/admin/users`)
+- [ ] ADM-03 Invitations and enrollment codes (`/c/[camp]/admin/invitations`)
+- [ ] ADM-04 Residents and households (`/c/[camp]/admin/residents`)
+- [ ] ADM-05 CSV import with preview (`/c/[camp]/admin/residents/import`)
+- [ ] ADM-06 Correction requests (`/c/[camp]/admin/residents/corrections`)
+- [ ] ADM-07 Branding with live preview (`/c/[camp]/admin/branding`)
+- [ ] ADM-08 Camp Guide and school content (`/c/[camp]/admin/content`)
+- [ ] ADM-22 New guide article or policy (`/c/[camp]/admin/content/new`)
+- [ ] ADM-23 Edit article and revisions (`/c/[camp]/admin/content/[articleId]`)
+- [ ] ADM-09 Camp map upload, versions, publish (`/c/[camp]/admin/map`)
+- [ ] ADM-10 Committees admin (`/c/[camp]/admin/committees`)
+- [ ] ADM-11 Policies (custom policies: E) (`/c/[camp]/admin/policies`)
+- [ ] ADM-12 Role permissions matrix (`/c/[camp]/admin/permissions`)
+- [ ] ADM-13 Coordinators and delegations (`/c/[camp]/admin/delegations`)
+- [ ] ADM-14 Appoint coordinator (`/c/[camp]/admin/delegations/new`)
+- [ ] ADM-15 Delegation detail: revoke, transfer, narrow, audit (`/c/[camp]/admin/delegations/[delegationId]`)
+- [ ] ADM-16 Staff directory verification (`/c/[camp]/admin/staff-verification`)
+- [ ] ADM-17 AI knowledge sources (`/c/[camp]/admin/ai-sources`)
+- [ ] ADM-18 Data exports (`/c/[camp]/admin/exports`)
+- [ ] ADM-19 Audit log (`/c/[camp]/admin/audit`)
+- [ ] ADM-20 Security settings (SSO: E) (`/c/[camp]/admin/security`)
+- [ ] ADM-21 Camp settings (time zone, currency, locale, features) (`/c/[camp]/admin/settings`)
+- [ ] BIL-01 Subscription, usage, payment status (`/c/[camp]/admin/billing`)
+- [ ] BIL-02 Change plan with impact preview (`/c/[camp]/admin/billing/plans`)
+- [ ] BIL-03 Invoices (`/c/[camp]/admin/billing/invoices`)
+- [ ] PLT-01 Platform overview (`/platform`)
+- [ ] PLT-02 Tenants (`/platform/tenants`)
+- [ ] PLT-03 Tenant detail, onboarding, support actions (`/platform/tenants/[tenantId]`)
+- [ ] PLT-04 Plans and feature entitlements (`/platform/plans`)
+- [ ] PLT-05 Subscription invoices (`/platform/invoices`)
+- [ ] PLT-06 Support operations (`/platform/support`)
+<!-- PROGRESS:END -->
+
+## Mock test data (mock mode only)
+
+Sign in on `/login` with "Sign in as", or with any seeded email and the password `connectmint-demo`.
+`newAdmin` (Leila Rahimi) is a verified user with no camp, for the setup wizard.
+
+| Flow | Value | Result |
+| --- | --- | --- |
+| Unverified account | tariq.aziz@example.com, code `246810` | verifies |
+| Expired verification code | chen.wei@example.com | 410 until "Send a new code" |
+| Locked account | bilal.qureshi@alder.example | 423 |
+| Rate-limited account | sofia.marin@alder.example | 429, wait 120 s |
+| No community | lena.fischer@example.com | community selector empty state |
+| Two camps | grace.mensah@example.com | two communities listed |
+| Breached passwords | `password1234`, `qwertyuiop12`, `123456789012`, `iloveyou1234`, `letmein12345` | 422 |
+| Reset links | `/reset-password?token=reset-valid-3h8k` (one use), `reset-expired-7d2m`, `reset-used-5q9w` | valid, expired, used |
+| Invitations | `/invite/inv-resident-8k2p` (Birch, House 27), `inv-admin-4m7q` (Alder admin), `inv-existing-2h6d` (Birch, for Noor), `inv-expired-9c1x`, `inv-used-5t3w`, `inv-revoked-1z4r` | per name |
+| Enrollment codes | `ALDER-JOIN-2026` (no approval), `BIRCH-NEWHOME` (needs approval), `ALDER-H305` (House 305 only), `ALDER-SPRING25` (expired), `BIRCH-OPEN-DAY` (used up) | per name |
+| Setup | slug `palm-grove` is taken (suggests `palm-grove-2`); a slug containing `retry` fails its first publish with 503; a logo named `infected…` is rejected | |
+| Emergency contacts | Alder has a security office and clinic; Birch has none | Birch shows the neutral fallback |
+
+All phone numbers in the seed are fictional (`+971 … 555` for Alder, Ofcom drama ranges for Birch).

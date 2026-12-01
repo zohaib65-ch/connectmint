@@ -1,0 +1,66 @@
+// Navigation model. Built on the server from access + entitlements (Phase 2), passed to the client shell.
+// Icons are referenced by name because components can't cross the server/client boundary.
+
+import {
+  BellIcon,
+  BuildingIcon,
+  BusFrontIcon,
+  CalendarDaysIcon,
+  CircleUserIcon,
+  ClipboardCheckIcon,
+  CompassIcon,
+  FileTextIcon,
+  GraduationCapIcon,
+  HouseIcon,
+  MapIcon,
+  MegaphoneIcon,
+  MessageSquareIcon,
+  SettingsIcon,
+  ShieldCheckIcon,
+  UsersRoundIcon,
+  WalletIcon,
+  WrenchIcon,
+  type LucideIcon,
+} from "lucide-react";
+
+export const navIcons = {
+  home: HouseIcon,
+  explore: CompassIcon,
+  calendar: CalendarDaysIcon,
+  messages: MessageSquareIcon,
+  account: CircleUserIcon,
+  bus: BusFrontIcon,
+  duty: ClipboardCheckIcon,
+  committees: UsersRoundIcon,
+  finance: WalletIcon,
+  facilities: BuildingIcon,
+  school: GraduationCapIcon,
+  documents: FileTextIcon,
+  maintenance: WrenchIcon,
+  map: MapIcon,
+  notices: MegaphoneIcon,
+  notifications: BellIcon,
+  admin: ShieldCheckIcon,
+  settings: SettingsIcon,
+} satisfies Record<string, LucideIcon>;
+
+export type NavIconName = keyof typeof navIcons;
+
+export type NavItem = { label: string; href: string; icon: NavIconName; badge?: number };
+
+export type NavModel = {
+  /** Residents get exactly five: Home, Explore, Calendar, Messages, My Account. */
+  primary: NavItem[];
+  /** Role tools grouped by role, e.g. "Committee chair", "Finance officer". */
+  tools: { group: string; items: NavItem[] }[];
+};
+
+export type CampSummary = { slug: string; name: string; logoUrl?: string; initials: string };
+
+export type Membership = CampSummary & { roleLabel: string };
+
+/** The active nav item is the longest href that prefixes the current path. */
+export function activeHref(items: NavItem[], pathname: string): string | undefined {
+  return items.filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`)).sort((a, b) => b.href.length - a.href.length)[0]
+    ?.href;
+}

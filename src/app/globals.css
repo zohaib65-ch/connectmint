@@ -1,0 +1,227 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* ConnectMint tokens — docs/design-system.md. Light theme only (no dark variant is shipped). */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-text);
+  --font-heading: var(--font-display);
+  --font-mono: var(--font-text);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-control-border: var(--control-border);
+  --color-ring: var(--ring);
+
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-attention: var(--attention);
+  --color-attention-soft: var(--attention-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Radius follows hierarchy: controls 8px, cards 12px, overlays 16px.
+     Semantic names for our components; Rhea's scale is remapped so its controls (rounded-2xl) are 8px,
+     inner menu items (rounded-xl) 6px, and popovers, dialogs and sheets (rounded-3xl / 4xl) 16px. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-overlay: 16px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 16px;
+  --radius-4xl: 16px;
+
+  --shadow-popover: 0 4px 12px rgb(18 48 43 / 0.1);
+  --shadow-overlay: 0 12px 32px rgb(18 48 43 / 0.16);
+  --shadow-toast: 0 6px 16px rgb(18 48 43 / 0.14);
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+  color-scheme: light;
+
+  /* Palette */
+  --pine: #12302b;
+  --spruce: #1f6b5c;
+  --mint: #a8e6cf;
+  --mist: #f5f8f7;
+  --marigold: #e8a317;
+  --brick: #b42318;
+  --harbor: #2563a8;
+
+  --background: var(--mist);
+  --foreground: var(--pine);
+  --card: #ffffff;
+  --card-foreground: var(--pine);
+  --popover: #ffffff;
+  --popover-foreground: var(--pine);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: #e6f0ed;
+  --secondary-foreground: var(--pine);
+  --muted: #edf2f0;
+  --muted-foreground: #5b6f6a;
+  --accent: #edf2f0;
+  --accent-foreground: var(--pine);
+  --destructive: var(--brick);
+  --destructive-foreground: #ffffff;
+  --border: #dce5e2;
+  /* Rhea draws filled controls: --input is the fill. The 3:1 boundary (WCAG 1.4.11) is --control-border. */
+  --input: #dce5e2;
+  --control-border: #7a8e89;
+  --ring: var(--spruce);
+
+  --highlight: var(--mint);
+  --highlight-soft: #e6f6ef;
+  --attention: var(--marigold);
+  --attention-soft: #fdf3dc;
+  --info: var(--harbor);
+  --info-soft: #e7eff8;
+  --destructive-soft: #fbe9e7;
+
+  /* Per-camp brand, overridden inline by CampThemeProvider on the camp layout root. */
+  --brand: var(--spruce);
+  --brand-foreground: #ffffff;
+
+  --chart-1: var(--spruce);
+  --chart-2: var(--harbor);
+  --chart-3: var(--marigold);
+  --chart-4: #5b6f6a;
+  --chart-5: var(--brick);
+
+  --radius: 12px;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--pine);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--brand-foreground);
+  --sidebar-accent: var(--highlight-soft);
+  --sidebar-accent-foreground: var(--pine);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--spruce);
+
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  @media (min-width: 1024px) {
+    body {
+      font-size: 15px;
+      line-height: 1.47;
+    }
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--spruce);
+    outline-offset: 2px;
+  }
+  /* 16px inputs on small screens so iOS does not zoom. */
+  @media (max-width: 767px) {
+    input,
+    textarea,
+    select,
+    [role="combobox"] {
+      font-size: 16px !important;
+    }
+  }
+}
+
+/* Control boundaries meet 3:1 against Mist and White without editing CLI output. */
+[data-slot="input"]:not([data-slot="input-group"] *),
+[data-slot="textarea"]:not([data-slot="input-group"] *),
+[data-slot="select-trigger"],
+[data-slot="combobox-trigger"],
+[data-slot="input-group"],
+[data-slot="input-otp-slot"],
+[data-slot="checkbox"],
+[data-slot="radio-group-item"],
+[data-slot="switch"][data-unchecked] {
+  border: 1px solid var(--control-border);
+}
+[aria-invalid="true"][data-slot],
+[data-slot="input-group"]:has([aria-invalid="true"]) {
+  border-color: var(--destructive);
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
