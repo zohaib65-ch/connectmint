@@ -16,6 +16,8 @@ export type WallCtx = {
 };
 
 export const wallHref = (ctx: Pick<WallCtx, "slug">, path = "") => `/c/${ctx.slug}/wall${path}`;
-export const profileHref = (ctx: Pick<WallCtx, "slug">, personId: string) => `/c/${ctx.slug}/directory/people/${encodeURIComponent(personId)}`;
-export const messageHref = (ctx: Pick<WallCtx, "slug">, personId: string) => `/c/${ctx.slug}/messages/new?to=${encodeURIComponent(personId)}`;
+export const profileHref = (ctx: Pick<WallCtx, "slug">, personId: string) =>
+  `/c/${ctx.slug}/directory/people/${encodeURIComponent(personId)}`;
+export const messageHref = (ctx: Pick<WallCtx, "slug">, personId: string) =>
+  `/c/${ctx.slug}/messages/new?to=${encodeURIComponent(personId)}`;
 export const eventHref = (ctx: Pick<WallCtx, "slug">, eventId: string) => `/c/${ctx.slug}/events/${encodeURIComponent(eventId)}`;

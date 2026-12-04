@@ -19,7 +19,9 @@ describe("maintenance requests", () => {
     const s = await as("resident");
     const open = await mockApi.maintenanceRequests(s, A, { scope: "household", queue: "open" });
     expect(open.items.every((r) => r.requester.houseNumber === "214")).toBe(true);
-    expect(new Set(open.items.map((r) => r.status))).toEqual(new Set(["submitted", "assigned", "in_progress", "awaiting_parts_or_access", "reopened"]));
+    expect(new Set(open.items.map((r) => r.status))).toEqual(
+      new Set(["submitted", "assigned", "in_progress", "awaiting_parts_or_access", "reopened"]),
+    );
     expect(open.items.some((r) => r.overdue)).toBe(true);
     expect(open.items[0]?.priority).toBeUndefined();
     const done = await mockApi.maintenanceRequests(s, A, { scope: "household", queue: "completed" });
@@ -51,14 +53,30 @@ describe("maintenance requests", () => {
     const created = (await mockApi.createMaintenanceRequest(
       s,
       A,
-      { categoryId: "cat_plumbing", description: "Shower drain is blocked again.", location: { type: "house" }, urgency: "normal", photoUploadIds: [], accessTimes: anyTime, someoneHome: true },
+      {
+        categoryId: "cat_plumbing",
+        description: "Shower drain is blocked again.",
+        location: { type: "house" },
+        urgency: "normal",
+        photoUploadIds: [],
+        accessTimes: anyTime,
+        someoneHome: true,
+      },
       "key-1",
     )) as MaintenanceRequest;
     expect(created.reference).toMatch(/^MR-\d+$/);
     const again = await mockApi.createMaintenanceRequest(
       s,
       A,
-      { categoryId: "cat_plumbing", description: "Shower drain is blocked again.", location: { type: "house" }, urgency: "normal", photoUploadIds: [], accessTimes: anyTime, someoneHome: true },
+      {
+        categoryId: "cat_plumbing",
+        description: "Shower drain is blocked again.",
+        location: { type: "house" },
+        urgency: "normal",
+        photoUploadIds: [],
+        accessTimes: anyTime,
+        someoneHome: true,
+      },
       "key-1",
     );
     expect((again as MaintenanceRequest).id).toBe(created.id);
@@ -71,31 +89,54 @@ describe("maintenance requests", () => {
 
   it("rejects likely access codes and rate limits quick submissions", async () => {
     const s = await as("resident");
-    const base = { categoryId: "cat_general", location: { type: "house" as const }, urgency: "low" as const, photoUploadIds: [], accessTimes: anyTime, someoneHome: true };
-    expect(await code(mockApi.createMaintenanceRequest(s, A, { ...base, description: "Cupboard door hinge broke.", accessNotes: "Gate code is 4471" }, "k0"))).toBe(
-      "422 possible_access_code",
+    const base = {
+      categoryId: "cat_general",
+      location: { type: "house" as const },
+      urgency: "low" as const,
+      photoUploadIds: [],
+      accessTimes: anyTime,
+      someoneHome: true,
+    };
+    expect(
+      await code(
+        mockApi.createMaintenanceRequest(
+          s,
+          A,
+          { ...base, description: "Cupboard door hinge broke.", accessNotes: "Gate code is 4471" },
+          "k0",
+        ),
+      ),
+    ).toBe("422 possible_access_code");
+    for (let i = 1; i <= 5; i += 1)
+      await mockApi.createMaintenanceRequest(s, A, { ...base, description: `Cupboard door hinge broke ${i}.` }, `k${i}`);
+    expect(await code(mockApi.createMaintenanceRequest(s, A, { ...base, description: "Cupboard door hinge broke 6." }, "k6"))).toBe(
+      "429 rate_limited",
     );
-    for (let i = 1; i <= 5; i += 1) await mockApi.createMaintenanceRequest(s, A, { ...base, description: `Cupboard door hinge broke ${i}.` }, `k${i}`);
-    expect(await code(mockApi.createMaintenanceRequest(s, A, { ...base, description: "Cupboard door hinge broke 6." }, "k6"))).toBe("429 rate_limited");
   });
 
   it("enforces transitions, notes and versions for crew", async () => {
     const crew = await as("crew");
     const job = await mockApi.maintenanceRequest(crew, A, "mnt_1042");
     expect(job.allowedTransitions).toEqual(["in_progress"]);
-    expect(await code(mockApi.updateMaintenanceStatus(crew, A, "mnt_1042", { to: "completed", photoUploadIds: [] }, job.version))).toBe("409 invalid_transition");
+    expect(await code(mockApi.updateMaintenanceStatus(crew, A, "mnt_1042", { to: "completed", photoUploadIds: [] }, job.version))).toBe(
+      "409 invalid_transition",
+    );
     const started = await mockApi.updateMaintenanceStatus(crew, A, "mnt_1042", { to: "in_progress", photoUploadIds: [] }, job.version);
     expect(started.request.status).toBe("in_progress");
-    expect(await code(mockApi.updateMaintenanceStatus(crew, A, "mnt_1042", { to: "completed", photoUploadIds: [] }, started.request.version))).toBe("422 note_required");
-    expect(await code(mockApi.updateMaintenanceStatus(crew, A, "mnt_1042", { to: "completed", note: "Done", photoUploadIds: [] }, job.version))).toBe(
-      "412 version_mismatch",
-    );
+    expect(
+      await code(mockApi.updateMaintenanceStatus(crew, A, "mnt_1042", { to: "completed", photoUploadIds: [] }, started.request.version)),
+    ).toBe("422 note_required");
+    expect(
+      await code(mockApi.updateMaintenanceStatus(crew, A, "mnt_1042", { to: "completed", note: "Done", photoUploadIds: [] }, job.version)),
+    ).toBe("412 version_mismatch");
   });
 
   it("simulates a reassignment by another coordinator on the next write", async () => {
     const crew = await as("crew");
     const job = await mockApi.maintenanceRequest(crew, A, "mnt_1036");
-    expect(await code(mockApi.updateMaintenanceStatus(crew, A, "mnt_1036", { to: "in_progress", photoUploadIds: [] }, job.version))).toBe("412 version_mismatch");
+    expect(await code(mockApi.updateMaintenanceStatus(crew, A, "mnt_1036", { to: "in_progress", photoUploadIds: [] }, job.version))).toBe(
+      "412 version_mismatch",
+    );
     expect(await code(mockApi.maintenanceRequest(crew, A, "mnt_1036"))).toBe("404 not_found");
   });
 
@@ -120,7 +161,9 @@ describe("maintenance requests", () => {
     });
     expect(res.results.map((r) => r.ok)).toEqual([true, false]);
     expect(res.results[1]?.detail).toBe("MR-1032 was closed by the resident");
-    expect(await code(mockApi.assignMaintenanceRequest(admin, A, "mnt_1033", { assigneeId: "crw_hassan" }, 3))).toBe("409 assignee_inactive");
+    expect(await code(mockApi.assignMaintenanceRequest(admin, A, "mnt_1033", { assigneeId: "crw_hassan" }, 3))).toBe(
+      "409 assignee_inactive",
+    );
   });
 });
 
@@ -132,7 +175,9 @@ describe("routing and deep links", () => {
     expect(await code(mockApi.deleteRoutingRule(admin, A, items.at(-1)!.id, items.at(-1)!.version))).toBe("409 default_rule_locked");
     const reordered = await mockApi.reorderRoutingRules(admin, A, [items[1]!.id, items[0]!.id, items[2]!.id], version);
     expect(reordered.items[0]?.id).toBe(items[1]?.id);
-    expect(await code(mockApi.reorderRoutingRules(admin, A, [items[0]!.id, items[1]!.id, items[2]!.id], version))).toBe("412 version_mismatch");
+    expect(await code(mockApi.reorderRoutingRules(admin, A, [items[0]!.id, items[1]!.id, items[2]!.id], version))).toBe(
+      "412 version_mismatch",
+    );
     expect(await code(mockApi.routingRules(await as("resident"), A))).toBe("403 forbidden");
   });
 

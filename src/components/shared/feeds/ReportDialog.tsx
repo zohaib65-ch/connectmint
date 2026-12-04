@@ -98,8 +98,8 @@ export function ReportDialog({ open, onOpenChange, onSubmit, subject = "post", e
               <RadioGroup value={field.value ?? null} onValueChange={(v) => field.onChange(v)} aria-invalid={fieldState.invalid}>
                 {reportCategories.map((option) => (
                   <Field key={option.value} orientation="horizontal">
-                    <RadioGroupItem id={`${formId}-${option.value}`} value={option.value} />
-                    <FieldLabel htmlFor={`${formId}-${option.value}`} className="font-normal">
+                    <RadioGroupItem id={`${formId}-${option.value}`} value={option.value} aria-labelledby={`${formId}-${option.value}-label`} />
+                    <FieldLabel id={`${formId}-${option.value}-label`} htmlFor={`${formId}-${option.value}`} className="font-normal">
                       {option.label}
                     </FieldLabel>
                   </Field>

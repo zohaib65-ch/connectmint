@@ -73,8 +73,9 @@ export function PollCard({ poll, timeZone, onVote, onClose }: PollCardProps) {
                 checked={selected.includes(option.id)}
                 onCheckedChange={(checked) => toggle(option.id, Boolean(checked))}
                 disabled={Boolean(blocked)}
+                aria-labelledby={`${groupId}-${option.id}-label`}
               />
-              <FieldLabel htmlFor={`${groupId}-${option.id}`} className="font-normal">
+              <FieldLabel id={`${groupId}-${option.id}-label`} htmlFor={`${groupId}-${option.id}`} className="font-normal">
                 {option.label}
               </FieldLabel>
             </Field>
@@ -89,8 +90,8 @@ export function PollCard({ poll, timeZone, onVote, onClose }: PollCardProps) {
         >
           {poll.options.map((option) => (
             <Field key={option.id} orientation="horizontal">
-              <RadioGroupItem id={`${groupId}-${option.id}`} value={option.id} />
-              <FieldLabel htmlFor={`${groupId}-${option.id}`} className="font-normal">
+              <RadioGroupItem id={`${groupId}-${option.id}`} value={option.id} aria-labelledby={`${groupId}-${option.id}-label`} />
+              <FieldLabel id={`${groupId}-${option.id}-label`} htmlFor={`${groupId}-${option.id}`} className="font-normal">
                 {option.label}
               </FieldLabel>
             </Field>

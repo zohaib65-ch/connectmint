@@ -1,4 +1,5 @@
 import "server-only";
+import { mockUploadUrl } from "../../mock/uploads";
 import { can } from "@/lib/permissions/access";
 import { conflict, forbidden, notFound, problem, validation } from "../../errors";
 import { accessIn, defineDomainStore, delay } from "../../mock/core";
@@ -128,8 +129,11 @@ export const mapMock: MapApi = {
     if (db.versions.some((v) => v.campId === campId && v.sha256 === `upload:${input.uploadId}`))
       throw conflict("duplicate", "This file is already uploaded as another version.");
     const fileType = MAP_TYPES[upload.contentType] ?? "image";
-    // Demo mode keeps no file bytes, so a labelled placeholder stands in for the uploaded map.
-    const preview = "/mock/maps/uploaded-preview.svg";
+    // Uploaded images come back as their data URL (D-053). PDFs have no rendered preview in demo mode, so a labelled
+    // placeholder stands in for the backend's page image.
+    const kept = mockUploadUrl(input.uploadId);
+    const image = fileType === "image" && kept.startsWith("data:image/") ? kept : null;
+    const preview = image ?? "/mock/maps/uploaded-preview.svg";
     const now = new Date();
     const created: SeedMapVersion = {
       id: `mapv_${crypto.randomUUID().slice(0, 10)}`,
@@ -140,7 +144,7 @@ export const mapMock: MapApi = {
       pageCount: fileType === "pdf" ? 1 : undefined,
       width: 640,
       height: 400,
-      url: fileType === "pdf" ? "/mock/maps/uploaded-map.pdf" : preview,
+      url: fileType === "pdf" ? (kept.startsWith("data:application/pdf") ? kept : "/mock/maps/uploaded-map.pdf") : preview,
       previewImageUrl: preview,
       pagePreviewUrls: [preview],
       status: "processing",

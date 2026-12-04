@@ -1,4 +1,5 @@
 import "server-only";
+import { mockUploadUrl } from "../../mock/uploads";
 import { localDateInZone, zonedToUtc } from "@/lib/format/date";
 import { can } from "@/lib/permissions/access";
 import type { Session } from "../../contract";
@@ -38,6 +39,12 @@ import type {
   TimelineEntry,
   ViewerRole,
 } from "./types";
+
+/** Uploaded photos come back as their data URL (D-053); the placeholder covers uploads with no kept bytes. */
+function photoUrl(uploadId: string, fileName: string, index: number): string {
+  const kept = mockUploadUrl(uploadId);
+  return kept.startsWith("data:image/") ? kept : photoPlaceholder(fileName, index);
+}
 
 const DAY = 86_400_000;
 const REOPEN_DAYS = 14;
@@ -124,7 +131,8 @@ function isOverdue(r: StoredRequest, now = Date.now()): boolean {
   return new Date(zonedToUtc(r.scheduledVisit.date, r.scheduledVisit.end, tzOf(r.campId))).getTime() < now;
 }
 
-const reopenUntil = (r: StoredRequest) => (r.completedAt ? new Date(new Date(r.completedAt).getTime() + REOPEN_DAYS * DAY).toISOString() : undefined);
+const reopenUntil = (r: StoredRequest) =>
+  r.completedAt ? new Date(new Date(r.completedAt).getTime() + REOPEN_DAYS * DAY).toISOString() : undefined;
 
 /** Timer-driven server behaviour: completed requests close 7 days after completion. */
 function tick() {
@@ -133,7 +141,13 @@ function tick() {
     if (r.status === "completed" && r.completedAt && new Date(r.completedAt).getTime() + AUTO_CLOSE_DAYS * DAY < now) {
       r.status = "closed";
       r.version += 1;
-      addEntry(r, { type: "status", from: "completed", to: "closed", note: "Closed automatically 7 days after completion.", actor: { id: "system", name: "ConnectMint", role: "System" } });
+      addEntry(r, {
+        type: "status",
+        from: "completed",
+        to: "closed",
+        note: "Closed automatically 7 days after completion.",
+        actor: { id: "system", name: "ConnectMint", role: "System" },
+      });
     }
   }
 }
@@ -159,7 +173,8 @@ function project(r: StoredRequest, role: ViewerRole, personId: string): Maintena
   if (transitions.length) actions.push("update_status");
   if (role === "household" && r.status === "submitted") actions.push("cancel", "edit");
   if (role === "household" && r.status === "completed") actions.push("confirm_resolved");
-  if ((r.status === "completed" || r.status === "closed") && ((role === "household" && inWindow) || role === "coordinator")) actions.push("reopen");
+  if ((r.status === "completed" || r.status === "closed") && ((role === "household" && inWindow) || role === "coordinator"))
+    actions.push("reopen");
   if (role !== "coordinator" && live) actions.push("add_photos");
   if (role === "coordinator") {
     if (!DONE.includes(r.status)) actions.push("assign");
@@ -189,7 +204,10 @@ function project(r: StoredRequest, role: ViewerRole, personId: string): Maintena
     someoneHome: r.someoneHome,
     ...(r.accessNotes ? { accessNotes: r.accessNotes } : {}),
     // Crew projection: first name and house only (rule 9). The server decides; the UI never hides fields itself.
-    requester: role === "crew" ? { firstName, houseNumber: r.houseNumber } : { firstName, houseNumber: r.houseNumber, name: personName(r.requesterId) },
+    requester:
+      role === "crew"
+        ? { firstName, houseNumber: r.houseNumber }
+        : { firstName, houseNumber: r.houseNumber, name: personName(r.requesterId) },
     ...(assignee ? { assignee: { id: assignee.id, name: assignee.name } } : {}),
     ...(r.scheduledVisit ? { scheduledVisit: r.scheduledVisit } : {}),
     overdue: isOverdue(r),
@@ -222,7 +240,14 @@ function addEntry(r: StoredRequest, e: Omit<TimelineEntry, "id" | "occurredAt">)
 }
 
 function actorOf(v: Viewer, role: ViewerRole) {
-  const label = role === "crew" ? "Maintenance crew" : role === "coordinator" ? (v.access.roles.some((x) => x.role === "camp_admin") ? "Camp admin" : "Coordinator") : "Resident";
+  const label =
+    role === "crew"
+      ? "Maintenance crew"
+      : role === "coordinator"
+        ? v.access.roles.some((x) => x.role === "camp_admin")
+          ? "Camp admin"
+          : "Coordinator"
+        : "Resident";
   return { id: v.person.id, name: v.person.name, role: label };
 }
 
@@ -248,16 +273,33 @@ function checkVersion(r: StoredRequest, version: number) {
       r.version += 1;
       addEntry(r, { type: "assignment", to: to.name, actor: { id: "u_samir", name: "Samir Tanaka", role: "Coordinator" } });
       notify(r, "maintenance.assignment", "Samir Tanaka", { assigneeId: to.id });
-      throw problem(412, "version_mismatch", "Changed by someone else", `Someone else assigned this request a moment ago. It's now with ${to.name.split(" ")[0]}.`, {
-        current: { status: r.status, statusLabel: statusLabels[r.status], assignee: to.name, by: "Samir" },
-      });
+      throw problem(
+        412,
+        "version_mismatch",
+        "Changed by someone else",
+        `Someone else assigned this request a moment ago. It's now with ${to.name.split(" ")[0]}.`,
+        {
+          current: { status: r.status, statusLabel: statusLabels[r.status], assignee: to.name, by: "Samir" },
+        },
+      );
     }
   }
   if (version !== r.version) {
     const last = [...db().timeline].reverse().find((t) => t.requestId === r.id);
-    throw problem(412, "version_mismatch", "Changed by someone else", `This request changed while you were working: it's now ${statusLabels[r.status]}${last ? ` by ${last.actor.name.split(" ")[0]}` : ""}. Review and try again.`, {
-      current: { status: r.status, statusLabel: statusLabels[r.status], assignee: r.assigneeId ? crewRecord(r.assigneeId)?.name : undefined, by: last?.actor.name },
-    });
+    throw problem(
+      412,
+      "version_mismatch",
+      "Changed by someone else",
+      `This request changed while you were working: it's now ${statusLabels[r.status]}${last ? ` by ${last.actor.name.split(" ")[0]}` : ""}. Review and try again.`,
+      {
+        current: {
+          status: r.status,
+          statusLabel: statusLabels[r.status],
+          assignee: r.assigneeId ? crewRecord(r.assigneeId)?.name : undefined,
+          by: last?.actor.name,
+        },
+      },
+    );
   }
 }
 
@@ -278,10 +320,12 @@ function validateAccessTimes(t: AccessTimes, errors: { field: string; code: stri
     errors.push({ field: "accessTimes", code: "required", message: "Add at least one time the crew can visit, or turn on Any time." });
   const seen = new Set<string>();
   t.slots.forEach((s, i) => {
-    if (!s.weekdays.length) errors.push({ field: `accessTimes.slots.${i}.weekdays`, code: "required", message: "Pick at least one day for this time window." });
+    if (!s.weekdays.length)
+      errors.push({ field: `accessTimes.slots.${i}.weekdays`, code: "required", message: "Pick at least one day for this time window." });
     for (const d of s.weekdays) {
       const key = `${d}:${s.window}`;
-      if (seen.has(key)) errors.push({ field: `accessTimes.slots.${i}.window`, code: "duplicate", message: "This day and time window is already listed." });
+      if (seen.has(key))
+        errors.push({ field: `accessTimes.slots.${i}.window`, code: "duplicate", message: "This day and time window is already listed." });
       seen.add(key);
     }
   });
@@ -290,8 +334,7 @@ function validateAccessTimes(t: AccessTimes, errors: { field: string; code: stri
 function readyUploads(campId: string, ids: string[]) {
   return ids.map((uid) => {
     const up = store().uploads.get(uid);
-    if (!up || up.campId !== campId || up.status !== "ready")
-      throw conflict("upload_not_ready", "Wait for photos to finish uploading.");
+    if (!up || up.campId !== campId || up.status !== "ready") throw conflict("upload_not_ready", "Wait for photos to finish uploading.");
     return { uid, up };
   });
 }
@@ -321,7 +364,10 @@ function logDelivery(d: Omit<StoredDelivery, "id" | "createdAt" | "settled" | "o
   return row;
 }
 
-function matchRule(campId: string, input: { categoryId: string; location: { type: "house" | "common"; areaId?: string }; urgency: string }): StoredRule {
+function matchRule(
+  campId: string,
+  input: { categoryId: string; location: { type: "house" | "common"; areaId?: string }; urgency: string },
+): StoredRule {
   const rules = orderedRules(campId);
   const loc = input.location.type === "house" ? "house" : (input.location.areaId ?? "");
   return (
@@ -348,20 +394,53 @@ function routeEmails(r: StoredRequest, type: EmailType) {
   if (!rule.emailTypes.includes(type)) return;
   const recipientIds = type === "escalation" ? [...new Set([...rule.recipientIds, ...rule.escalationRecipientIds])] : rule.recipientIds;
   const targets: { id: string; email: string; status: string; kind: "recipient" | "inbox" }[] = [
-    ...recipientIds.map((rid) => db().recipients.find((x) => x.id === rid)).filter((x): x is StoredRecipient => Boolean(x)).map((x) => ({ ...x, kind: "recipient" as const })),
-    ...rule.inboxIds.map((iid) => db().inboxes.find((x) => x.id === iid)).filter((x): x is StoredInbox => Boolean(x)).map((x) => ({ ...x, kind: "inbox" as const })),
+    ...recipientIds
+      .map((rid) => db().recipients.find((x) => x.id === rid))
+      .filter((x): x is StoredRecipient => Boolean(x))
+      .map((x) => ({ ...x, kind: "recipient" as const })),
+    ...rule.inboxIds
+      .map((iid) => db().inboxes.find((x) => x.id === iid))
+      .filter((x): x is StoredInbox => Boolean(x))
+      .map((x) => ({ ...x, kind: "inbox" as const })),
   ];
   for (const t of targets) {
     if (t.status !== "verified") {
-      logDelivery({ campId: r.campId, requestId: r.id, recipient: { id: t.id, email: t.email, kind: t.kind }, ruleId: rule.id, type, subject: subjectFor(r, type), outcome: "skipped_unverified", error: "Skipped until the address is verified." });
+      logDelivery({
+        campId: r.campId,
+        requestId: r.id,
+        recipient: { id: t.id, email: t.email, kind: t.kind },
+        ruleId: rule.id,
+        type,
+        subject: subjectFor(r, type),
+        outcome: "skipped_unverified",
+        error: "Skipped until the address is verified.",
+      });
       continue;
     }
     const token = newToken("ext");
-    db().links.push({ token, campId: r.campId, kind: "request_link", audience: "external", requestId: r.id, ...(t.kind === "inbox" ? { inboxId: t.id } : { recipientId: t.id }), email: t.email, expiresAt: new Date(Date.now() + 30 * DAY).toISOString() });
-    logDelivery({ campId: r.campId, requestId: r.id, recipient: { id: t.id, email: t.email, kind: t.kind }, ruleId: rule.id, type, subject: subjectFor(r, type), linkToken: token });
+    db().links.push({
+      token,
+      campId: r.campId,
+      kind: "request_link",
+      audience: "external",
+      requestId: r.id,
+      ...(t.kind === "inbox" ? { inboxId: t.id } : { recipientId: t.id }),
+      email: t.email,
+      expiresAt: new Date(Date.now() + 30 * DAY).toISOString(),
+    });
+    logDelivery({
+      campId: r.campId,
+      requestId: r.id,
+      recipient: { id: t.id, email: t.email, kind: t.kind },
+      ruleId: rule.id,
+      type,
+      subject: subjectFor(r, type),
+      linkToken: token,
+    });
   }
   if (type === "escalation") {
-    for (const admin of store().people.filter((p) => p.memberships.some((m) => m.campId === r.campId && m.roles.includes("camp_admin")))) emailMember(r, admin.id, "escalation", subjectFor(r, "escalation"));
+    for (const admin of store().people.filter((p) => p.memberships.some((m) => m.campId === r.campId && m.roles.includes("camp_admin"))))
+      emailMember(r, admin.id, "escalation", subjectFor(r, "escalation"));
   }
 }
 
@@ -370,7 +449,16 @@ function emailMember(r: StoredRequest, personId: string, type: DeliveryType, sub
   const email = store().people.find((p) => p.id === personId)?.email ?? crewRecord(personId)?.email;
   if (!email) return;
   const token = newToken("req");
-  db().links.push({ token, campId: r.campId, kind: "request_link", audience: "account", requestId: r.id, personId, email, expiresAt: new Date(Date.now() + 30 * DAY).toISOString() });
+  db().links.push({
+    token,
+    campId: r.campId,
+    kind: "request_link",
+    audience: "account",
+    requestId: r.id,
+    personId,
+    email,
+    expiresAt: new Date(Date.now() + 30 * DAY).toISOString(),
+  });
   logDelivery({ campId: r.campId, requestId: r.id, recipient: { id: personId, email, kind: "member" }, type, subject, linkToken: token });
 }
 
@@ -384,9 +472,23 @@ function deliveryStatus(d: StoredDelivery, now = Date.now()): DeliveryStatus {
 
 function verificationEmail(campId: string, target: { id: string; email: string }, kind: "recipient" | "inbox") {
   const token = newToken("verify");
-  db().links.push({ token, campId, kind: "recipient_verification", audience: "external", ...(kind === "inbox" ? { inboxId: target.id } : { recipientId: target.id }), email: target.email, expiresAt: new Date(Date.now() + 72 * 3_600_000).toISOString() });
+  db().links.push({
+    token,
+    campId,
+    kind: "recipient_verification",
+    audience: "external",
+    ...(kind === "inbox" ? { inboxId: target.id } : { recipientId: target.id }),
+    email: target.email,
+    expiresAt: new Date(Date.now() + 72 * 3_600_000).toISOString(),
+  });
   const campName = store().camps.find((c) => c.id === campId)?.name ?? "your camp";
-  logDelivery({ campId, recipient: { id: target.id, email: target.email, kind }, type: "verification", subject: `Confirm your address for ${campName} maintenance emails`, linkToken: token });
+  logDelivery({
+    campId,
+    recipient: { id: target.id, email: target.email, kind },
+    type: "verification",
+    subject: `Confirm your address for ${campName} maintenance emails`,
+    linkToken: token,
+  });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -422,7 +524,8 @@ const toRecipient = (x: StoredRecipient): Recipient => ({
   name: x.name,
   email: x.email,
   status: x.status,
-  ruleCount: db().rules.filter((r) => r.campId === x.campId && (r.recipientIds.includes(x.id) || r.escalationRecipientIds.includes(x.id))).length,
+  ruleCount: db().rules.filter((r) => r.campId === x.campId && (r.recipientIds.includes(x.id) || r.escalationRecipientIds.includes(x.id)))
+    .length,
   lastDeliveryAt: lastDelivery(x.id),
   version: x.version,
 });
@@ -448,26 +551,43 @@ function validateRule(campId: string, input: Partial<RoutingRuleInput>, isDefaul
   const errors: { field: string; code: string; message: string }[] = [];
   if (input.name !== undefined) {
     const name = input.name.trim();
-    if (name.length < 2 || name.length > 60) errors.push({ field: "name", code: "length", message: "Name the rule, for example Pool and gym." });
+    if (name.length < 2 || name.length > 60)
+      errors.push({ field: "name", code: "length", message: "Name the rule, for example Pool and gym." });
     else if (db().rules.some((r) => r.campId === campId && r.id !== selfId && r.name.toLowerCase() === name.toLowerCase()))
-      throw problem(409, "duplicate", "Conflict", "Another rule already uses this name.", { errors: [{ field: "name", code: "duplicate", message: "Another rule already uses this name." }] });
+      throw problem(409, "duplicate", "Conflict", "Another rule already uses this name.", {
+        errors: [{ field: "name", code: "duplicate", message: "Another rule already uses this name." }],
+      });
   }
   if (!isDefault && input.conditions) {
     const c = input.conditions;
     if (!c.categoryIds.length && !c.locations.length && !c.urgencies.length)
-      errors.push({ field: "conditions", code: "conditions_required", message: "Add at least one condition. Only the default rule matches everything." });
+      errors.push({
+        field: "conditions",
+        code: "conditions_required",
+        message: "Add at least one condition. Only the default rule matches everything.",
+      });
   }
   if (input.recipientIds || input.inboxIds) {
     const recips = (input.recipientIds ?? []).map((rid) => db().recipients.find((x) => x.id === rid && x.campId === campId));
     const boxes = (input.inboxIds ?? []).map((iid) => db().inboxes.find((x) => x.id === iid && x.campId === campId));
     const all = [...recips, ...boxes];
     if (all.some((x) => !x || x.status !== "verified"))
-      errors.push({ field: "recipientIds", code: "recipient_unverified", message: "Only verified recipients and inboxes can be added. Verify this address first." });
-    else if (!all.length) errors.push({ field: "recipientIds", code: "required", message: "Add at least one verified recipient or shared inbox." });
+      errors.push({
+        field: "recipientIds",
+        code: "recipient_unverified",
+        message: "Only verified recipients and inboxes can be added. Verify this address first.",
+      });
+    else if (!all.length)
+      errors.push({ field: "recipientIds", code: "required", message: "Add at least one verified recipient or shared inbox." });
   }
   if (input.escalationRecipientIds?.some((rid) => db().recipients.find((x) => x.id === rid)?.status !== "verified"))
-    errors.push({ field: "escalationRecipientIds", code: "recipient_unverified", message: "Only verified recipients can get escalations." });
-  if (input.emailTypes && !input.emailTypes.length) errors.push({ field: "emailTypes", code: "required", message: "Choose at least one kind of email to send." });
+    errors.push({
+      field: "escalationRecipientIds",
+      code: "recipient_unverified",
+      message: "Only verified recipients can get escalations.",
+    });
+  if (input.emailTypes && !input.emailTypes.length)
+    errors.push({ field: "emailTypes", code: "required", message: "Choose at least one kind of email to send." });
   if (errors.length) throw validation(errors);
 }
 
@@ -480,7 +600,10 @@ function guardDefaultRecipient(campId: string, targetId: string) {
   ];
   const usesIt = rule.recipientIds.includes(targetId) || rule.inboxIds.includes(targetId);
   if (usesIt && verified.length === 0)
-    throw conflict("last_recipient_on_default", "The default rule needs at least one verified recipient. Add another before removing this one.");
+    throw conflict(
+      "last_recipient_on_default",
+      "The default rule needs at least one verified recipient. Add another before removing this one.",
+    );
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -493,7 +616,13 @@ function checkVerifyRate(targetId: string) {
     .at(-1);
   if (last && Date.now() - last < 60_000) {
     const retryAfter = Math.ceil((60_000 - (Date.now() - last)) / 1000);
-    throw problem(429, "rate_limited", "Too many requests", `A verification email was sent a moment ago. Try again in ${retryAfter} seconds.`, { current: { retryAfter } });
+    throw problem(
+      429,
+      "rate_limited",
+      "Too many requests",
+      `A verification email was sent a moment ago. Try again in ${retryAfter} seconds.`,
+      { current: { retryAfter } },
+    );
   }
 }
 
@@ -507,7 +636,12 @@ function inQueue(r: StoredRequest, queue: RequestQueue, scope: "household" | "as
       return OPEN.includes(r.status);
     case "completed":
       if (scope === "household") return r.status === "completed" || r.status === "closed";
-      if (scope === "assigned") return (r.status === "completed" || r.status === "closed") && Boolean(r.completedAt) && Date.now() - new Date(r.completedAt!).getTime() <= 30 * DAY;
+      if (scope === "assigned")
+        return (
+          (r.status === "completed" || r.status === "closed") &&
+          Boolean(r.completedAt) &&
+          Date.now() - new Date(r.completedAt!).getTime() <= 30 * DAY
+        );
       return r.status === "completed";
     case "cancelled":
       return r.status === "cancelled";
@@ -543,7 +677,8 @@ export const maintenanceMock: MaintenanceApi = {
   async maintenanceStaffHouseholds(session, campId) {
     await delay();
     const v = viewerIn(session, campId);
-    if (!v.access.roles.some((r) => r.role === "household_staff")) throw forbidden("Only household staff can send requests on behalf of a household.");
+    if (!v.access.roles.some((r) => r.role === "household_staff"))
+      throw forbidden("Only household staff can send requests on behalf of a household.");
     return v.staffHouseholds
       .map((hid) => store().households.find((h) => h.id === hid && h.campId === campId))
       .filter((h): h is NonNullable<typeof h> => Boolean(h))
@@ -571,13 +706,23 @@ export const maintenanceMock: MaintenanceApi = {
       role = "coordinator";
     }
     const queues: RequestQueue[] =
-      scope === "household" ? ["open", "completed", "cancelled"] : scope === "assigned" ? ["today", "open", "awaiting", "completed"] : ["unassigned", "open", "overdue", "escalated", "awaiting", "completed", "all"];
+      scope === "household"
+        ? ["open", "completed", "cancelled"]
+        : scope === "assigned"
+          ? ["today", "open", "awaiting", "completed"]
+          : ["unassigned", "open", "overdue", "escalated", "awaiting", "completed", "all"];
     const counts = Object.fromEntries(queues.map((q) => [q, base.filter((r) => inQueue(r, q, scope, campId)).length]));
     const queue = query.queue ?? (scope === "assigned" ? "today" : scope === "all" ? "unassigned" : "open");
     let rows = base.filter((r) => inQueue(r, queue, scope, campId));
     if (scope === "all") {
       const q = query.q?.trim().toLowerCase();
-      if (q) rows = rows.filter((r) => r.reference.toLowerCase().includes(q) || r.description.toLowerCase().includes(q) || r.houseNumber === q.replace(/^house\s*/, ""));
+      if (q)
+        rows = rows.filter(
+          (r) =>
+            r.reference.toLowerCase().includes(q) ||
+            r.description.toLowerCase().includes(q) ||
+            r.houseNumber === q.replace(/^house\s*/, ""),
+        );
       if (query.categoryId) rows = rows.filter((r) => r.categoryId === query.categoryId);
       if (query.urgency) rows = rows.filter((r) => r.urgency === query.urgency);
       if (query.priority) rows = rows.filter((r) => r.priority === query.priority);
@@ -589,10 +734,12 @@ export const maintenanceMock: MaintenanceApi = {
     }
     const sort = query.sort;
     if (scope === "household") rows.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-    else if (scope === "assigned") rows.sort((a, b) => visitKey(a).localeCompare(visitKey(b)) || priorityRank(a.priority) - priorityRank(b.priority));
+    else if (scope === "assigned")
+      rows.sort((a, b) => visitKey(a).localeCompare(visitKey(b)) || priorityRank(a.priority) - priorityRank(b.priority));
     else if (sort === "-createdAt") rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     else if (sort === "createdAt") rows.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    else if (sort === "-priority") rows.sort((a, b) => priorityRank(b.priority) - priorityRank(a.priority) || a.createdAt.localeCompare(b.createdAt));
+    else if (sort === "-priority")
+      rows.sort((a, b) => priorityRank(b.priority) - priorityRank(a.priority) || a.createdAt.localeCompare(b.createdAt));
     else rows.sort((a, b) => priorityRank(a.priority) - priorityRank(b.priority) || a.createdAt.localeCompare(b.createdAt));
     const limit = Math.min(query.limit ?? 25, 100);
     const offset = Number(query.cursor ?? 0) || 0;
@@ -625,7 +772,8 @@ export const maintenanceMock: MaintenanceApi = {
     if (v.householdId) householdId = v.householdId;
     else if (v.access.roles.some((r) => r.role === "household_staff")) {
       if (!input.householdId || !v.staffHouseholds.includes(input.householdId)) {
-        if (!input.householdId) throw validation([{ field: "householdId", code: "required", message: "Choose the household this request is for." }]);
+        if (!input.householdId)
+          throw validation([{ field: "householdId", code: "required", message: "Choose the household this request is for." }]);
         throw forbidden("You can only send requests for households you work for.");
       }
       householdId = input.householdId;
@@ -634,29 +782,47 @@ export const maintenanceMock: MaintenanceApi = {
     if (db().idempotency.has(cacheKey)) return db().idempotency.get(cacheKey) as MaintenanceRequest;
 
     const errors: { field: string; code: string; message: string }[] = [];
-    if (!findCategory(campId, input.categoryId)?.active) errors.push({ field: "categoryId", code: "required", message: "Choose a category so the right crew sees it." });
+    if (!findCategory(campId, input.categoryId)?.active)
+      errors.push({ field: "categoryId", code: "required", message: "Choose a category so the right crew sees it." });
     const desc = input.description.trim();
-    if (desc.length < 10) errors.push({ field: "description", code: "too_short", message: "Describe the problem in at least 10 characters." });
+    if (desc.length < 10)
+      errors.push({ field: "description", code: "too_short", message: "Describe the problem in at least 10 characters." });
     if (desc.length > 2000) errors.push({ field: "description", code: "too_long", message: "Keep the description under 2000 characters." });
     if (input.location.type === "common" && !(input.location.areaId && findArea(campId, input.location.areaId)))
       errors.push({ field: "areaId", code: "required", message: "Choose the common area, for example Pool or Gate 2." });
-    if ((input.location.details ?? "").length > 120) errors.push({ field: "locationDetails", code: "too_long", message: "Keep location details under 120 characters." });
+    if ((input.location.details ?? "").length > 120)
+      errors.push({ field: "locationDetails", code: "too_long", message: "Keep location details under 120 characters." });
     validateAccessTimes(input.accessTimes, errors);
-    if ((input.accessNotes ?? "").length > 500) errors.push({ field: "accessNotes", code: "too_long", message: "Keep access notes under 500 characters." });
+    if ((input.accessNotes ?? "").length > 500)
+      errors.push({ field: "accessNotes", code: "too_long", message: "Keep access notes under 500 characters." });
     if (input.photoUploadIds.length > 6) errors.push({ field: "photos", code: "too_many", message: "Add up to 6 photos." });
     if (errors.length) throw validation(errors);
     if (input.accessNotes && ACCESS_CODE.test(input.accessNotes))
       throw problem(422, "possible_access_code", "Check the highlighted fields", undefined, {
-        errors: [{ field: "accessNotes", code: "possible_access_code", message: "This looks like an access code. Remove it and share access details in the thread instead." }],
+        errors: [
+          {
+            field: "accessNotes",
+            code: "possible_access_code",
+            message: "This looks like an access code. Remove it and share access details in the thread instead.",
+          },
+        ],
       });
     if (ACCESS_CODE.test(desc))
       throw problem(422, "possible_access_code", "Check the highlighted fields", undefined, {
-        errors: [{ field: "description", code: "possible_access_code", message: "This looks like an access code. Remove it and share access details in the thread instead." }],
+        errors: [
+          {
+            field: "description",
+            code: "possible_access_code",
+            message: "This looks like an access code. Remove it and share access details in the thread instead.",
+          },
+        ],
       });
     const now = Date.now();
     const recent = (db().submissions.get(v.person.id) ?? []).filter((t) => now - t < RATE_LIMIT.windowMs);
     if (recent.length >= RATE_LIMIT.count)
-      throw problem(429, "rate_limited", "Too many requests", "You've sent several requests in a few minutes. Try again in 2 minutes.", { current: { retryAfter: 120 } });
+      throw problem(429, "rate_limited", "Too many requests", "You've sent several requests in a few minutes. Try again in 2 minutes.", {
+        current: { retryAfter: 120 },
+      });
     const uploads = readyUploads(campId, input.photoUploadIds);
     db().submissions.set(v.person.id, [...recent, now]);
 
@@ -671,12 +837,16 @@ export const maintenanceMock: MaintenanceApi = {
       requesterId: v.householdId ? v.person.id : (household?.adultIds[0] ?? v.person.id),
       status: "submitted",
       categoryId: input.categoryId,
-      location: { type: input.location.type, ...(input.location.type === "common" ? { areaId: input.location.areaId } : {}), ...(input.location.details ? { details: input.location.details.trim() } : {}) },
+      location: {
+        type: input.location.type,
+        ...(input.location.type === "common" ? { areaId: input.location.areaId } : {}),
+        ...(input.location.details ? { details: input.location.details.trim() } : {}),
+      },
       urgency: input.urgency,
       priority: defaultPriority(input.urgency),
       description: desc,
       photos: uploads.map(({ uid, up }, i) => {
-        const url = photoPlaceholder(up.fileName, i);
+        const url = photoUrl(uid, up.fileName, i);
         return { uploadId: uid, url, thumbUrl: url };
       }),
       accessTimes: input.accessTimes.anyTime ? { anyTime: true, slots: [] } : input.accessTimes,
@@ -693,7 +863,12 @@ export const maintenanceMock: MaintenanceApi = {
     db().nextRef += 1;
     db().requests.push(r);
     const actor = { id: v.person.id, name: v.person.name, role: isStaff ? "Household staff" : "Resident" };
-    addEntry(r, { type: "status", to: "submitted", actor, ...(isStaff ? { note: `Sent by ${v.person.name} for House ${r.houseNumber}.` } : {}) });
+    addEntry(r, {
+      type: "status",
+      to: "submitted",
+      actor,
+      ...(isStaff ? { note: `Sent by ${v.person.name} for House ${r.houseNumber}.` } : {}),
+    });
     notify(r, "maintenance.created", v.person.name);
     routeEmails(r, "new_request");
     emailMember(r, r.requesterId, "confirmation", `We received your request ${r.reference}`);
@@ -714,21 +889,31 @@ export const maintenanceMock: MaintenanceApi = {
     const v = viewerIn(session, campId);
     const { r, role } = findRequest(v, requestId);
     if (role !== "household") throw forbidden("Only the household that sent this request can edit it.");
-    if (r.status !== "submitted") throw conflict("not_editable", "The team has started on this request, so it can't be edited. Send a message instead.");
+    if (r.status !== "submitted")
+      throw conflict("not_editable", "The team has started on this request, so it can't be edited. Send a message instead.");
     checkVersion(r, version);
     const errors: { field: string; code: string; message: string }[] = [];
     if (input.description !== undefined) {
       const d = input.description.trim();
-      if (d.length < 10) errors.push({ field: "description", code: "too_short", message: "Describe the problem in at least 10 characters." });
+      if (d.length < 10)
+        errors.push({ field: "description", code: "too_short", message: "Describe the problem in at least 10 characters." });
       if (d.length > 2000) errors.push({ field: "description", code: "too_long", message: "Keep the description under 2000 characters." });
     }
-    if ((input.locationDetails ?? "").length > 120) errors.push({ field: "locationDetails", code: "too_long", message: "Keep location details under 120 characters." });
+    if ((input.locationDetails ?? "").length > 120)
+      errors.push({ field: "locationDetails", code: "too_long", message: "Keep location details under 120 characters." });
     if (input.accessTimes) validateAccessTimes(input.accessTimes, errors);
-    if ((input.accessNotes ?? "").length > 500) errors.push({ field: "accessNotes", code: "too_long", message: "Keep access notes under 500 characters." });
+    if ((input.accessNotes ?? "").length > 500)
+      errors.push({ field: "accessNotes", code: "too_long", message: "Keep access notes under 500 characters." });
     if (errors.length) throw validation(errors);
     if (input.accessNotes && ACCESS_CODE.test(input.accessNotes))
       throw problem(422, "possible_access_code", "Check the highlighted fields", undefined, {
-        errors: [{ field: "accessNotes", code: "possible_access_code", message: "This looks like an access code. Remove it and share access details in the thread instead." }],
+        errors: [
+          {
+            field: "accessNotes",
+            code: "possible_access_code",
+            message: "This looks like an access code. Remove it and share access details in the thread instead.",
+          },
+        ],
       });
     if (input.description !== undefined) r.description = input.description.trim();
     if (input.locationDetails !== undefined) r.location = { ...r.location, details: input.locationDetails.trim() || undefined };
@@ -747,7 +932,11 @@ export const maintenanceMock: MaintenanceApi = {
     const { r, role } = findRequest(v, requestId);
     if (role !== "household") throw forbidden("Only the household that sent this request can cancel it.");
     if (r.status !== "submitted") {
-      if (r.assigneeId) throw conflict("already_assigned", "The team assigned this request a moment ago, so it can't be cancelled here. Send a message to let them know.");
+      if (r.assigneeId)
+        throw conflict(
+          "already_assigned",
+          "The team assigned this request a moment ago, so it can't be cancelled here. Send a message to let them know.",
+        );
       throw conflict("invalid_transition", "This request can no longer be cancelled.");
     }
     checkVersion(r, version);
@@ -766,17 +955,24 @@ export const maintenanceMock: MaintenanceApi = {
     checkVersion(r, version);
     const allowed = r.assigneeId ? crewTransitions(r.status) : [];
     if (!allowed.includes(input.to))
-      throw conflict("invalid_transition", `This request changed while you were working: it's now ${statusLabels[r.status]}. Review and try again.`, { status: r.status, statusLabel: statusLabels[r.status] });
+      throw conflict(
+        "invalid_transition",
+        `This request changed while you were working: it's now ${statusLabels[r.status]}. Review and try again.`,
+        { status: r.status, statusLabel: statusLabels[r.status] },
+      );
     const note = input.note?.trim();
     if ((input.to === "awaiting_parts_or_access" || input.to === "completed") && !note)
-      throw problem(422, "note_required", "Check the highlighted fields", undefined, { errors: [{ field: "note", code: "note_required", message: "Add a note so the resident knows what's happening." }] });
-    if ((note ?? "").length > 1000) throw validation([{ field: "note", code: "too_long", message: "Keep the note under 1000 characters." }]);
+      throw problem(422, "note_required", "Check the highlighted fields", undefined, {
+        errors: [{ field: "note", code: "note_required", message: "Add a note so the resident knows what's happening." }],
+      });
+    if ((note ?? "").length > 1000)
+      throw validation([{ field: "note", code: "too_long", message: "Keep the note under 1000 characters." }]);
     const uploads = readyUploads(campId, input.photoUploadIds ?? []);
     const from = r.status;
     r.status = input.to;
     if (input.to === "completed") r.completedAt = nowIso();
     for (const [i, { uid, up }] of uploads.entries()) {
-      const url = photoPlaceholder(up.fileName, i + r.photos.length);
+      const url = photoUrl(uid, up.fileName, i + r.photos.length);
       r.photos.push({ uploadId: uid, url, thumbUrl: url });
     }
     r.version += 1;
@@ -834,7 +1030,8 @@ export const maintenanceMock: MaintenanceApi = {
       const sv = input.scheduledVisit;
       const today = localDateInZone(new Date(), tzOf(campId));
       const errors: { field: string; code: string; message: string }[] = [];
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(sv.date) || sv.date < today) errors.push({ field: "date", code: "in_past", message: "Choose today or a later date." });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(sv.date) || sv.date < today)
+        errors.push({ field: "date", code: "in_past", message: "Choose today or a later date." });
       if (!(sv.end > sv.start)) errors.push({ field: "end", code: "before_start", message: "The visit must end after it starts." });
       if (errors.length) throw validation(errors);
     }
@@ -844,7 +1041,15 @@ export const maintenanceMock: MaintenanceApi = {
     }
     if (input.scheduledVisit !== undefined) {
       r.scheduledVisit = input.scheduledVisit;
-      entries.push(addEntry(r, { type: "schedule", to: input.scheduledVisit ? `${input.scheduledVisit.date} ${input.scheduledVisit.start}–${input.scheduledVisit.end}` : "Not scheduled", actor }));
+      entries.push(
+        addEntry(r, {
+          type: "schedule",
+          to: input.scheduledVisit
+            ? `${input.scheduledVisit.date} ${input.scheduledVisit.start}–${input.scheduledVisit.end}`
+            : "Not scheduled",
+          actor,
+        }),
+      );
       if (input.scheduledVisit) {
         emailMember(r, r.requesterId, "status_change", `Visit scheduled for ${r.reference}`);
         if (r.assigneeId) emailMember(r, r.assigneeId, "assignment", `Visit scheduled for ${r.reference}`);
@@ -867,7 +1072,8 @@ export const maintenanceMock: MaintenanceApi = {
     if (r.escalated) throw conflict("already_escalated", "This request is already escalated.");
     checkVersion(r, version);
     const text = reason.trim();
-    if (text.length < 10 || text.length > 500) throw validation([{ field: "reason", code: "length", message: "Say why this needs escalating." }]);
+    if (text.length < 10 || text.length > 500)
+      throw validation([{ field: "reason", code: "length", message: "Say why this needs escalating." }]);
     r.escalated = true;
     r.version += 1;
     const entry = addEntry(r, { type: "escalation", note: text, actor: actorOf(v, role) });
@@ -881,14 +1087,21 @@ export const maintenanceMock: MaintenanceApi = {
     const v = viewerIn(session, campId);
     const { r, role } = findRequest(v, requestId);
     if (role === "crew") throw forbidden("Crew can't reopen requests.");
-    if (r.status !== "completed" && r.status !== "closed") throw conflict("invalid_transition", `This request is ${statusLabels[r.status]}, so it can't be reopened.`);
+    if (r.status !== "completed" && r.status !== "closed")
+      throw conflict("invalid_transition", `This request is ${statusLabels[r.status]}, so it can't be reopened.`);
     const until = reopenUntil(r);
     if (role === "household" && (!until || Date.now() > new Date(until).getTime()))
       throw conflict("reopen_window_closed", "You can reopen a request for 14 days after it's completed. Send a new request instead.");
     checkVersion(r, version);
     const text = reason.trim();
     if (text.length < 10 || text.length > 500)
-      throw validation([{ field: "reason", code: "length", message: role === "household" ? "Tell the team what still isn't working." : "Say why the request is being reopened." }]);
+      throw validation([
+        {
+          field: "reason",
+          code: "length",
+          message: role === "household" ? "Tell the team what still isn't working." : "Say why the request is being reopened.",
+        },
+      ]);
     const from = r.status;
     r.status = "reopened";
     r.completedAt = undefined;
@@ -905,11 +1118,18 @@ export const maintenanceMock: MaintenanceApi = {
     const v = viewerIn(session, campId);
     const { r, role } = findRequest(v, requestId);
     if (role !== "household") throw forbidden("Only the household that sent this request can confirm it's fixed.");
-    if (r.status !== "completed") throw conflict("invalid_transition", `This request is ${statusLabels[r.status]}, so there's nothing to confirm.`);
+    if (r.status !== "completed")
+      throw conflict("invalid_transition", `This request is ${statusLabels[r.status]}, so there's nothing to confirm.`);
     checkVersion(r, version);
     r.status = "closed";
     r.version += 1;
-    const entry = addEntry(r, { type: "status", from: "completed", to: "closed", note: "Confirmed fixed by the household.", actor: actorOf(v, role) });
+    const entry = addEntry(r, {
+      type: "status",
+      from: "completed",
+      to: "closed",
+      note: "Confirmed fixed by the household.",
+      actor: actorOf(v, role),
+    });
     notify(r, "maintenance.status", v.person.name, { statusLabel: "Closed" });
     return { request: project(r, role, v.person.id), entry };
   },
@@ -951,7 +1171,13 @@ export const maintenanceMock: MaintenanceApi = {
       if (CLOSED.includes(r.status)) throw conflict("request_closed", "This request is closed. Reopen it to send a message.");
       const body = input.body.trim();
       if ((!body && !input.attachmentUploadIds.length) || body.length > 4000)
-        throw validation([{ field: "body", code: "required", message: body.length > 4000 ? "Keep the message under 4000 characters." : "Write a message or attach a file." }]);
+        throw validation([
+          {
+            field: "body",
+            code: "required",
+            message: body.length > 4000 ? "Keep the message under 4000 characters." : "Write a message or attach a file.",
+          },
+        ]);
       const uploads = readyUploads(campId, input.attachmentUploadIds);
       const message: MaintenanceMessage = {
         id: id("msg"),
@@ -959,7 +1185,11 @@ export const maintenanceMock: MaintenanceApi = {
         body,
         attachments: uploads.map(({ uid, up }, i) => ({
           uploadId: uid,
-          url: up.contentType.startsWith("image/") ? photoPlaceholder(up.fileName, i) : "#",
+          url: up.contentType.startsWith("image/")
+            ? photoUrl(uid, up.fileName, i)
+            : mockUploadUrl(uid).startsWith("data:")
+              ? mockUploadUrl(uid)
+              : "#",
           name: up.fileName,
           contentType: up.contentType,
           size: up.size,
@@ -973,7 +1203,8 @@ export const maintenanceMock: MaintenanceApi = {
       r.updatedAt = message.createdAt;
       notify(r, "maintenance.message", v.person.name, { visibility: input.visibility, messageId: message.id });
       if (input.visibility === "resident") {
-        if (role === "household" && r.assigneeId) emailMember(r, r.assigneeId, "message_reply", `New message on ${r.reference} from ${v.person.name.split(" ")[0]}`);
+        if (role === "household" && r.assigneeId)
+          emailMember(r, r.assigneeId, "message_reply", `New message on ${r.reference} from ${v.person.name.split(" ")[0]}`);
         if (role !== "household") emailMember(r, r.requesterId, "message_reply", `New message on ${r.reference} from the maintenance team`);
       }
       return message;
@@ -992,11 +1223,15 @@ export const maintenanceMock: MaintenanceApi = {
     if (r.photos.length + photoUploadIds.length > 12) throw conflict("photo_limit_reached", "A request can have up to 12 photos.");
     const uploads = readyUploads(campId, photoUploadIds);
     for (const [i, { uid, up }] of uploads.entries()) {
-      const url = photoPlaceholder(up.fileName, r.photos.length + i);
+      const url = photoUrl(uid, up.fileName, r.photos.length + i);
       r.photos.push({ uploadId: uid, url, thumbUrl: url });
     }
     r.version += 1;
-    const entry = addEntry(r, { type: "photo", note: `${uploads.length} photo${uploads.length === 1 ? "" : "s"} added.`, actor: actorOf(v, role) });
+    const entry = addEntry(r, {
+      type: "photo",
+      note: `${uploads.length} photo${uploads.length === 1 ? "" : "s"} added.`,
+      actor: actorOf(v, role),
+    });
     notify(r, "maintenance.photos", v.person.name);
     return { photos: r.photos, entry };
   },
@@ -1054,12 +1289,24 @@ export const maintenanceMock: MaintenanceApi = {
     manager(session, campId);
     const rule = db().rules.find((r) => r.id === ruleId && r.campId === campId);
     if (!rule) throw notFound();
-    if (rule.version !== version) throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed this rule. Here's the latest version.");
+    if (rule.version !== version)
+      throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed this rule. Here's the latest version.");
     const patch: Partial<RoutingRuleInput> = rule.isDefault
-      ? { recipientIds: input.recipientIds, inboxIds: input.inboxIds, escalationRecipientIds: input.escalationRecipientIds, emailTypes: input.emailTypes }
+      ? {
+          recipientIds: input.recipientIds,
+          inboxIds: input.inboxIds,
+          escalationRecipientIds: input.escalationRecipientIds,
+          emailTypes: input.emailTypes,
+        }
       : input;
-    validateRule(campId, { ...patch, conditions: patch.conditions ?? (rule.isDefault ? undefined : rule.conditions) }, rule.isDefault, rule.id);
-    for (const [k, val] of Object.entries(patch)) if (val !== undefined) (rule as Record<string, unknown>)[k] = k === "name" ? String(val).trim() : structuredClone(val);
+    validateRule(
+      campId,
+      { ...patch, conditions: patch.conditions ?? (rule.isDefault ? undefined : rule.conditions) },
+      rule.isDefault,
+      rule.id,
+    );
+    for (const [k, val] of Object.entries(patch))
+      if (val !== undefined) (rule as Record<string, unknown>)[k] = k === "name" ? String(val).trim() : structuredClone(val);
     rule.version += 1;
     return toRule(rule, orderedRules(campId).indexOf(rule));
   },
@@ -1069,7 +1316,8 @@ export const maintenanceMock: MaintenanceApi = {
     const rule = db().rules.find((r) => r.id === ruleId && r.campId === campId);
     if (!rule) throw notFound();
     if (rule.isDefault) throw conflict("default_rule_locked", "The default rule can't be deleted.");
-    if (rule.version !== version) throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed this rule. Review it and try again.");
+    if (rule.version !== version)
+      throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed this rule. Review it and try again.");
     db().rules = db().rules.filter((r) => r !== rule);
     db().ruleOrderVersion.set(campId, (db().ruleOrderVersion.get(campId) ?? 1) + 1);
   },
@@ -1077,7 +1325,8 @@ export const maintenanceMock: MaintenanceApi = {
     await delay();
     manager(session, campId);
     const current = db().ruleOrderVersion.get(campId) ?? 1;
-    if (version !== current) throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed the rule order. Here's the latest order.");
+    if (version !== current)
+      throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed the rule order. Here's the latest order.");
     const rules = db().rules.filter((r) => r.campId === campId);
     if (ruleIds.length !== rules.length || !rules.every((r) => ruleIds.includes(r.id)))
       throw validation([{ field: "ruleIds", code: "mismatch", message: "The rule list is out of date. Refresh and try again." }]);
@@ -1139,7 +1388,9 @@ export const maintenanceMock: MaintenanceApi = {
   async routingRecipients(session, campId) {
     await delay();
     manager(session, campId);
-    const items = db().recipients.filter((x) => x.campId === campId).map(toRecipient);
+    const items = db()
+      .recipients.filter((x) => x.campId === campId)
+      .map(toRecipient);
     return { items, nextCursor: null, total: items.length };
   },
   async createRoutingRecipient(session, campId, input) {
@@ -1149,10 +1400,13 @@ export const maintenanceMock: MaintenanceApi = {
     const email = input.email.trim().toLowerCase();
     const errors: { field: string; code: string; message: string }[] = [];
     if (name.length < 2 || name.length > 80) errors.push({ field: "name", code: "length", message: "Enter the recipient's name." });
-    if (!EMAIL.test(email) || email.length > 254) errors.push({ field: "email", code: "invalid", message: "Enter a valid email address, like name@example.com." });
+    if (!EMAIL.test(email) || email.length > 254)
+      errors.push({ field: "email", code: "invalid", message: "Enter a valid email address, like name@example.com." });
     if (errors.length) throw validation(errors);
     if (db().recipients.some((x) => x.campId === campId && x.email === email))
-      throw problem(409, "duplicate", "Conflict", "This address is already a recipient.", { errors: [{ field: "email", code: "duplicate", message: "This address is already a recipient." }] });
+      throw problem(409, "duplicate", "Conflict", "This address is already a recipient.", {
+        errors: [{ field: "email", code: "duplicate", message: "This address is already a recipient." }],
+      });
     const rec: StoredRecipient = { id: id("rcp"), campId, name, email, status: "pending_verification", version: 1 };
     db().recipients.push(rec);
     verificationEmail(campId, rec, "recipient");
@@ -1163,9 +1417,11 @@ export const maintenanceMock: MaintenanceApi = {
     manager(session, campId);
     const rec = db().recipients.find((x) => x.id === recipientId && x.campId === campId);
     if (!rec) throw notFound();
-    if (rec.version !== version) throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed this recipient. Here's the latest version.");
+    if (rec.version !== version)
+      throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed this recipient. Here's the latest version.");
     if (input.name !== undefined) {
-      if (input.name.trim().length < 2 || input.name.trim().length > 80) throw validation([{ field: "name", code: "length", message: "Enter the recipient's name." }]);
+      if (input.name.trim().length < 2 || input.name.trim().length > 80)
+        throw validation([{ field: "name", code: "length", message: "Enter the recipient's name." }]);
       rec.name = input.name.trim();
     }
     if (input.disabled === true && rec.status !== "disabled") {
@@ -1183,7 +1439,8 @@ export const maintenanceMock: MaintenanceApi = {
     manager(session, campId);
     const rec = db().recipients.find((x) => x.id === recipientId && x.campId === campId);
     if (!rec) throw notFound();
-    if (rec.version !== version) throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed this recipient. Review it and try again.");
+    if (rec.version !== version)
+      throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed this recipient. Review it and try again.");
     guardDefaultRecipient(campId, rec.id);
     db().recipients = db().recipients.filter((x) => x !== rec);
     for (const rule of db().rules.filter((r) => r.campId === campId)) {
@@ -1204,7 +1461,9 @@ export const maintenanceMock: MaintenanceApi = {
   async routingInboxes(session, campId) {
     await delay();
     manager(session, campId);
-    const items = db().inboxes.filter((x) => x.campId === campId).map(toInbox);
+    const items = db()
+      .inboxes.filter((x) => x.campId === campId)
+      .map(toInbox);
     return { items, nextCursor: null, total: items.length };
   },
   async createRoutingInbox(session, campId, input) {
@@ -1213,12 +1472,24 @@ export const maintenanceMock: MaintenanceApi = {
     const label = input.label.trim();
     const email = input.email.trim().toLowerCase();
     const errors: { field: string; code: string; message: string }[] = [];
-    if (label.length < 2 || label.length > 60) errors.push({ field: "label", code: "length", message: "Name the inbox, for example Maintenance desk." });
-    if (!EMAIL.test(email) || email.length > 254) errors.push({ field: "email", code: "invalid", message: "Enter a valid email address, like name@example.com." });
+    if (label.length < 2 || label.length > 60)
+      errors.push({ field: "label", code: "length", message: "Name the inbox, for example Maintenance desk." });
+    if (!EMAIL.test(email) || email.length > 254)
+      errors.push({ field: "email", code: "invalid", message: "Enter a valid email address, like name@example.com." });
     if (errors.length) throw validation(errors);
     if (db().inboxes.some((x) => x.campId === campId && x.email === email))
-      throw problem(409, "duplicate", "Conflict", "This address is already a shared inbox.", { errors: [{ field: "email", code: "duplicate", message: "This address is already a shared inbox." }] });
-    const box: StoredInbox = { id: id("inb"), campId, name: label, email, status: "pending_verification", useAsReplyTo: input.useAsReplyTo, version: 1 };
+      throw problem(409, "duplicate", "Conflict", "This address is already a shared inbox.", {
+        errors: [{ field: "email", code: "duplicate", message: "This address is already a shared inbox." }],
+      });
+    const box: StoredInbox = {
+      id: id("inb"),
+      campId,
+      name: label,
+      email,
+      status: "pending_verification",
+      useAsReplyTo: input.useAsReplyTo,
+      version: 1,
+    };
     db().inboxes.push(box);
     verificationEmail(campId, box, "inbox");
     return toInbox(box);
@@ -1228,7 +1499,8 @@ export const maintenanceMock: MaintenanceApi = {
     manager(session, campId);
     const box = db().inboxes.find((x) => x.id === inboxId && x.campId === campId);
     if (!box) throw notFound();
-    if (box.version !== version) throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed this inbox. Here's the latest version.");
+    if (box.version !== version)
+      throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed this inbox. Here's the latest version.");
     if (input.label !== undefined) box.name = input.label.trim();
     if (input.useAsReplyTo !== undefined) box.useAsReplyTo = input.useAsReplyTo;
     if (input.disabled === true && box.status !== "disabled") {
@@ -1246,7 +1518,8 @@ export const maintenanceMock: MaintenanceApi = {
     manager(session, campId);
     const box = db().inboxes.find((x) => x.id === inboxId && x.campId === campId);
     if (!box) throw notFound();
-    if (box.version !== version) throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed this inbox. Review it and try again.");
+    if (box.version !== version)
+      throw problem(412, "version_mismatch", "Changed by someone else", "Someone else changed this inbox. Review it and try again.");
     guardDefaultRecipient(campId, box.id);
     db().inboxes = db().inboxes.filter((x) => x !== box);
     for (const rule of db().rules.filter((r) => r.campId === campId)) rule.inboxIds = rule.inboxIds.filter((x) => x !== box.id);
@@ -1290,7 +1563,11 @@ export const maintenanceMock: MaintenanceApi = {
     rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const limit = query.limit ?? 25;
     const offset = Number(query.cursor ?? 0) || 0;
-    return { items: rows.slice(offset, offset + limit), nextCursor: offset + limit < rows.length ? String(offset + limit) : null, total: rows.length };
+    return {
+      items: rows.slice(offset, offset + limit),
+      nextCursor: offset + limit < rows.length ? String(offset + limit) : null,
+      total: rows.length,
+    };
   },
   async retryRoutingDelivery(session, campId, deliveryId) {
     await delay();
@@ -1299,10 +1576,24 @@ export const maintenanceMock: MaintenanceApi = {
     if (!d) throw notFound();
     const status = deliveryStatus(d);
     if (status !== "failed" && status !== "bounced") throw conflict("not_retryable", "Only failed or bounced emails can be retried.");
-    const target = d.recipient.kind === "recipient" ? db().recipients.find((x) => x.id === d.recipient.id) : d.recipient.kind === "inbox" ? db().inboxes.find((x) => x.id === d.recipient.id) : undefined;
+    const target =
+      d.recipient.kind === "recipient"
+        ? db().recipients.find((x) => x.id === d.recipient.id)
+        : d.recipient.kind === "inbox"
+          ? db().inboxes.find((x) => x.id === d.recipient.id)
+          : undefined;
     if (d.recipient.kind !== "member" && target?.status !== "verified")
       throw conflict("recipient_unverified", "This recipient isn't verified, so we can't send to them. Resend verification first.");
-    const row = logDelivery({ campId, requestId: d.requestId, recipient: d.recipient, ruleId: d.ruleId, type: d.type, subject: d.subject, linkToken: d.linkToken, outcome: "delivered" });
+    const row = logDelivery({
+      campId,
+      requestId: d.requestId,
+      recipient: d.recipient,
+      ruleId: d.ruleId,
+      type: d.type,
+      subject: d.subject,
+      linkToken: d.linkToken,
+      outcome: "delivered",
+    });
     return { deliveryId: row.id };
   },
   async routingInbound(session, campId) {
@@ -1325,7 +1616,8 @@ export const maintenanceMock: MaintenanceApi = {
     const campInfo = { name: camp.name, slug: camp.slug, initials: camp.initials, brandColor: camp.brandColor };
     const base = { kind: link.kind, camp: campInfo, audience: link.audience, expiresAt: link.expiresAt };
     if (link.kind === "recipient_verification") {
-      if (link.usedAt) throw conflict("link_used", "This address is already confirmed. You don't need to do anything else.", { kind: link.kind });
+      if (link.usedAt)
+        throw conflict("link_used", "This address is already confirmed. You don't need to do anything else.", { kind: link.kind });
       return { ...base, email: maskEmail(link.email) };
     }
     const r = db().requests.find((x) => x.id === link.requestId)!;
@@ -1345,7 +1637,10 @@ export const maintenanceMock: MaintenanceApi = {
     const link = findLink(token);
     if (link.kind !== "request_link" || link.audience !== "external") throw forbidden("This link can't acknowledge a request.");
     if (link.acknowledgedAt)
-      throw conflict("already_acknowledged", "This request was already acknowledged.", { acknowledgedAt: link.acknowledgedAt, by: link.acknowledgedBy });
+      throw conflict("already_acknowledged", "This request was already acknowledged.", {
+        acknowledgedAt: link.acknowledgedAt,
+        by: link.acknowledgedBy,
+      });
     link.acknowledgedAt = nowIso();
     link.acknowledgedBy = link.email;
     return { acknowledgedAt: link.acknowledgedAt };
@@ -1354,8 +1649,11 @@ export const maintenanceMock: MaintenanceApi = {
     await delay();
     const link = findLink(token);
     if (link.kind !== "recipient_verification") throw forbidden("This link isn't a verification link.");
-    if (link.usedAt) throw conflict("link_used", "This address is already confirmed. You don't need to do anything else.", { kind: link.kind });
-    const target = link.recipientId ? db().recipients.find((x) => x.id === link.recipientId) : db().inboxes.find((x) => x.id === link.inboxId);
+    if (link.usedAt)
+      throw conflict("link_used", "This address is already confirmed. You don't need to do anything else.", { kind: link.kind });
+    const target = link.recipientId
+      ? db().recipients.find((x) => x.id === link.recipientId)
+      : db().inboxes.find((x) => x.id === link.inboxId);
     if (target) {
       target.status = "verified";
       target.version += 1;
@@ -1368,7 +1666,8 @@ export const maintenanceMock: MaintenanceApi = {
 function assignOne(v: Viewer, r: StoredRequest, input: { assigneeId: string | null; note?: string }, version: number) {
   if (DONE.includes(r.status)) throw conflict("request_closed", "This request is closed, so it can't be assigned.");
   checkVersion(r, version);
-  if ((input.note ?? "").length > 500) throw validation([{ field: "note", code: "too_long", message: "Keep the note under 500 characters." }]);
+  if ((input.note ?? "").length > 500)
+    throw validation([{ field: "note", code: "too_long", message: "Keep the note under 500 characters." }]);
   const actor = actorOf(v, "coordinator");
   if (input.assigneeId === null) {
     const from = r.status;
@@ -1400,7 +1699,13 @@ function findLink(token: string): StoredLink {
   const link = db().links.find((l) => l.token === token);
   if (!link) throw notFound();
   if (new Date(link.expiresAt).getTime() < Date.now())
-    throw problem(410, "link_expired", "Link expired", link.kind === "recipient_verification" ? "This verification link has expired." : "This link has expired.", { current: { kind: link.kind } });
+    throw problem(
+      410,
+      "link_expired",
+      "Link expired",
+      link.kind === "recipient_verification" ? "This verification link has expired." : "This link has expired.",
+      { current: { kind: link.kind } },
+    );
   return link;
 }
 
@@ -1414,7 +1719,10 @@ function externalSummary(r: StoredRequest, link: StoredLink) {
   return {
     reference: r.reference,
     category: findCategory(r.campId, r.categoryId)?.name ?? "General",
-    location: r.location.type === "house" ? { type: "house" as const, houseNumber: r.houseNumber } : { type: "common" as const, areaName: area?.name },
+    location:
+      r.location.type === "house"
+        ? { type: "house" as const, houseNumber: r.houseNumber }
+        : { type: "common" as const, areaName: area?.name },
     urgency: r.urgency,
     status: r.status,
     description: r.description,

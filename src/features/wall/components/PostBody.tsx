@@ -4,7 +4,17 @@ import type { PersonRef } from "@/lib/api/domains/wall/types";
 import { profileHref, type WallCtx } from "../context";
 
 /** Body text with "@Name" mentions linked to the person's profile (DIR-04). */
-export function PostBody({ ctx, body, mentions, className }: { ctx: Pick<WallCtx, "slug">; body: string; mentions: PersonRef[]; className?: string }) {
+export function PostBody({
+  ctx,
+  body,
+  mentions,
+  className,
+}: {
+  ctx: Pick<WallCtx, "slug">;
+  body: string;
+  mentions: PersonRef[];
+  className?: string;
+}) {
   if (!body) return null;
   const names = mentions.filter((m) => body.includes(`@${m.name}`)).sort((a, b) => b.name.length - a.name.length);
   if (names.length === 0) return <p className={className ?? "whitespace-pre-wrap text-sm"}>{body}</p>;

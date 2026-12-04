@@ -1,5 +1,5 @@
-import { SectionLoading } from "@/components/layout/SectionStates";
+import { WallSkeleton } from "@/features/wall/components/Skeletons";
 
 export default function Loading() {
-  return <SectionLoading />;
+  return <WallSkeleton />;
 }

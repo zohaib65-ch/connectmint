@@ -303,7 +303,10 @@ const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues, mod
 - **Naming:** components `PascalCase.tsx`, hooks `use-thing.ts`, other files `kebab-case.ts`. One component per
   file. Feature folders: `components/`, `hooks/`, `api.ts`, `schemas.ts`, `types.ts`, `copy.ts`.
 - **Imports:** `@/` alias for `src/`. Features may import from `components`, `lib` and their own folder; a feature
-  never imports another feature's internals (only its `index.ts` public exports).
+  never imports another feature's internals (only its `index.ts` public exports). Forms used by more than one
+  feature live in a feature of their own, e.g. `features/profile-forms` (privacy, child visibility, interests,
+  correction request) for My Account and onboarding. The caller passes the Server Action, footer and success
+  handler.
 - **Money:** integer minor units + ISO 4217 currency code (`{ amountMinor: 12500, currency: "AED" }`). Never a
   float. Format with `MoneyText` / `formatMoney`. Arithmetic uses integers only.
 - **Dates:** API sends ISO 8601 UTC instants and `YYYY-MM-DD` local dates; display in the camp time zone through

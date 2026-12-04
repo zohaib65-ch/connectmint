@@ -1,6 +1,7 @@
 import "server-only";
 import { forbidden, notFound, problem } from "../../errors";
 import { accessIn, defineDomainStore, delay } from "../../mock/core";
+import { publishedMapOf } from "../map/mock";
 import type { GuideApi } from "./contract";
 import { emergencyContactsSeed, guideSeed, type SeedArticle } from "./seed";
 import type { GuideArticleSummary, GuideCategory, GuideCategoryCount, Range } from "./types";
@@ -167,7 +168,8 @@ export const guideMock: GuideApi = {
 
   async guideMapEntry(session, campId) {
     await delay();
-    const { camp } = accessIn(session, campId);
-    return camp.mapVersionDate ? { versionId: `map_${camp.id}_${camp.mapVersionDate}`, versionDate: camp.mapVersionDate } : null;
+    accessIn(session, campId);
+    const map = publishedMapOf(campId);
+    return map ? { versionId: map.versionId, versionDate: map.versionDate } : null;
   },
 };

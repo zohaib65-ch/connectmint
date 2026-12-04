@@ -1,13 +1,15 @@
 import "server-only";
+import { mockUploadUrl } from "../../mock/uploads";
 import { addDaysToLocalDate, localDateInZone, zonedToUtc } from "@/lib/format/date";
 import { can, hasRole } from "@/lib/permissions/access";
 import { conflict, forbidden, notFound, problem, validation } from "../../errors";
 import { accessIn, defineDomainStore, delay } from "../../mock/core";
 import { emit, store } from "../../mock/store";
-import { blocks as directoryBlocks, extraHouseholds, extraPeople } from "../directory/seed";
+import { addBlock, blockedBy, blocksOf, removeBlock, whoBlocked } from "../../mock/blocks";
+import { extraHouseholds, extraPeople } from "../directory/seed";
 import { privacyOf } from "../privacy/mock";
 import type { WallApi } from "./contract";
-import { seedAnswers, seedBlocks, seedComments, seedPosts, seedReports, svgPhoto, timerPosts } from "./seed";
+import { seedAnswers, seedComments, seedPosts, seedReports, svgPhoto, timerPosts } from "./seed";
 import {
   WALL_REACTIONS,
   type AuditEntry,
@@ -153,15 +155,6 @@ const db = defineDomainStore("wall", () => {
       version: 1,
     });
   }
-  const blocks = new Map<string, Map<string, number>>();
-  const addBlock = (campId: string, by: string, target: string, at: number) => {
-    const key = `${campId}:${by}`;
-    const m = blocks.get(key) ?? new Map<string, number>();
-    m.set(target, at);
-    blocks.set(key, m);
-  };
-  for (const b of seedBlocks) addBlock("camp_alder", b.by, b.target, now - b.daysAgo * DAY);
-  for (const b of directoryBlocks) addBlock("camp_alder", b.by, b.target, now - 20 * DAY);
 
   const moderation = new Map<string, ModRec>();
   for (const r of seedReports) {
@@ -183,7 +176,12 @@ const db = defineDomainStore("wall", () => {
       targetId: r.targetId,
       authorId: r.authorId,
       excerpt: r.excerpt,
-      reports: r.reports.map((x) => ({ reporterId: x.reporterId, category: x.category, details: x.details, createdAt: now - x.hoursAgo * HOUR })),
+      reports: r.reports.map((x) => ({
+        reporterId: x.reporterId,
+        category: x.category,
+        details: x.details,
+        createdAt: now - x.hoursAgo * HOUR,
+      })),
       status: r.status ?? "open",
       history,
       version: 1,
@@ -193,8 +191,6 @@ const db = defineDomainStore("wall", () => {
   return {
     posts,
     comments,
-    blocks,
-    addBlock,
     moderation,
     idempotency: new Map<string, unknown>(),
     postTimes: new Map<string, number[]>(),
@@ -275,15 +271,6 @@ function requireVerified(verified: boolean) {
   if (!verified) throw problem(403, "not_verified", "Verify your household", "Verify your household to post on the wall.");
 }
 
-function blockedBy(campId: string, personId: string): Set<string> {
-  return new Set(db().blocks.get(`${campId}:${personId}`)?.keys() ?? []);
-}
-
-function whoBlocked(campId: string, personId: string): Set<string> {
-  const out = new Set<string>();
-  for (const [key, targets] of db().blocks) if (key.startsWith(`${campId}:`) && targets.has(personId)) out.add(key.slice(campId.length + 1));
-  return out;
-}
 
 function rateLimit(personId: string) {
   const now = Date.now();
@@ -307,7 +294,8 @@ const idem = <T>(key: string | undefined, run: () => T): T => {
   return value;
 };
 
-const stale = () => problem(412, "version_mismatch", "Changed elsewhere", "This changed while you were editing. Review the latest version and try again.");
+const stale = () =>
+  problem(412, "version_mismatch", "Changed elsewhere", "This changed while you were editing. Review the latest version and try again.");
 const checkVersion = (ifMatch: string, version: number) => {
   if (ifMatch.replace(/^W\/"|"$/g, "") !== String(version)) throw stale();
 };
@@ -442,11 +430,29 @@ function attachmentsFrom(campId: string, uploadIds: string[] = []): WallAttachme
   return uploadIds.map((id) => {
     const upload = store().uploads.get(id);
     if (!upload || upload.campId !== campId || upload.status !== "ready")
-      throw validation([{ field: "attachments", code: "upload_missing", message: "An attachment didn't finish uploading. Remove it and try again." }]);
+      throw validation([
+        { field: "attachments", code: "upload_missing", message: "An attachment didn't finish uploading. Remove it and try again." },
+      ]);
     const type = upload.contentType.startsWith("image/") ? "image" : upload.contentType.startsWith("video/") ? "video" : "file";
-    // Mock uploads keep no bytes, so images show an illustrated stand-in named after the file.
-    const url = type === "image" ? svgPhoto(upload.fileName.slice(0, 28), "#DCEFE9", "#B9D8C7") : "#";
-    return { id: `att_${id}`, type, url, name: upload.fileName, size: upload.size, width: type === "image" ? 800 : undefined, height: type === "image" ? 600 : undefined };
+    // Uploads come back as their data URL (D-053); an illustrated stand-in covers uploads with no kept bytes.
+    const kept = mockUploadUrl(id);
+    const url =
+      type === "image"
+        ? kept.startsWith("data:image/")
+          ? kept
+          : svgPhoto(upload.fileName.slice(0, 28), "#DCEFE9", "#B9D8C7")
+        : kept.startsWith("data:")
+          ? kept
+          : "#";
+    return {
+      id: `att_${id}`,
+      type,
+      url,
+      name: upload.fileName,
+      size: upload.size,
+      width: type === "image" ? 800 : undefined,
+      height: type === "image" ? 600 : undefined,
+    };
   });
 }
 
@@ -587,7 +593,8 @@ function removeTarget(m: ModRec) {
 
 const reasonCheck = (reason: string) => {
   const r = reason.trim();
-  if (r.length < 5 || r.length > 500) throw validation([{ field: "reason", code: "length", message: "Give a reason of at least 5 characters." }]);
+  if (r.length < 5 || r.length > 500)
+    throw validation([{ field: "reason", code: "length", message: "Give a reason of at least 5 characters." }]);
   return r;
 };
 
@@ -616,8 +623,7 @@ export const wallMock: WallApi = {
     }
     list.sort((a, b) => b.createdAt - a.createdAt);
     const page = list.slice(offset, offset + limit);
-    const pinned =
-      showPinned && offset === 0 ? live.filter((p) => p.pinned).sort((a, b) => b.pinnedAt - a.pinnedAt) : [];
+    const pinned = showPinned && offset === 0 ? live.filter((p) => p.pinned).sort((a, b) => b.pinnedAt - a.pinnedAt) : [];
     return {
       pinned: pinned.map((p) => postOut(p, person.id, moderator)),
       items: page.map((p) => postOut(p, person.id, moderator)),
@@ -828,7 +834,8 @@ export const wallMock: WallApi = {
     if (p.authorId !== person.id) throw forbidden("Only the person who asked can mark an answer.");
     if (p.kind !== "question") throw conflict("not_a_question", "Only questions have answers.");
     const c = commentIn(campId, commentId, person.id);
-    if (c.postId !== postId || c.parentId || c.deleted) throw validation([{ field: "commentId", code: "invalid", message: "Choose a comment on this question." }]);
+    if (c.postId !== postId || c.parentId || c.deleted)
+      throw validation([{ field: "commentId", code: "invalid", message: "Choose a comment on this question." }]);
     p.answerCommentId = commentId;
     p.version += 1;
     fire(campId, "post.updated", { postId, version: p.version });
@@ -890,7 +897,8 @@ export const wallMock: WallApi = {
       let parentId: string | undefined;
       if (input.parentId) {
         const parent = commentIn(campId, input.parentId, person.id);
-        if (parent.postId !== postId) throw validation([{ field: "parentId", code: "invalid", message: "Reply to a comment on this post." }]);
+        if (parent.postId !== postId)
+          throw validation([{ field: "parentId", code: "invalid", message: "Reply to a comment on this post." }]);
         parentId = parent.parentId ?? parent.id; // One level of replies (WALL-4).
       }
       rateLimit(person.id);
@@ -1017,7 +1025,8 @@ export const wallMock: WallApi = {
       throw validation([{ field: "targetType", code: "invalid", message: "Choose what you're reporting." }]);
     if (!categories.includes(input.category)) throw validation([{ field: "category", code: "required", message: "Choose a reason" }]);
     const details = input.details?.trim() || undefined;
-    if (details && details.length > 1000) throw validation([{ field: "details", code: "too_long", message: "Keep it under 1000 characters" }]);
+    if (details && details.length > 1000)
+      throw validation([{ field: "details", code: "too_long", message: "Keep it under 1000 characters" }]);
 
     let authorId: string;
     let excerpt: string;
@@ -1038,7 +1047,8 @@ export const wallMock: WallApi = {
       authorId = person.id === input.targetId ? person.id : "unknown";
       excerpt = `Reported ${input.targetType.replace("_", " ")}`;
     }
-    if (authorId === person.id) throw validation([{ field: "targetId", code: "own_content", message: "You can't report your own content." }]);
+    if (authorId === person.id)
+      throw validation([{ field: "targetId", code: "own_content", message: "You can't report your own content." }]);
 
     const state = db();
     let item = [...state.moderation.values()].find(
@@ -1077,11 +1087,9 @@ export const wallMock: WallApi = {
   async myBlocks(session, campId) {
     await delay();
     const { person } = accessIn(session, campId);
-    const entries = [...(db().blocks.get(`${campId}:${person.id}`) ?? new Map<string, number>()).entries()];
+    const entries = [...blocksOf(campId, person.id).entries()];
     return {
-      items: entries
-        .sort((a, b) => b[1] - a[1])
-        .map(([id, at]) => ({ person: ref(campId, id), blockedAt: new Date(at).toISOString() })),
+      items: entries.sort((a, b) => b[1] - a[1]).map(([id, at]) => ({ person: ref(campId, id), blockedAt: new Date(at).toISOString() })),
     };
   },
 
@@ -1091,14 +1099,14 @@ export const wallMock: WallApi = {
     if (personId === person.id) throw problem(422, "cannot_block_self", "Can't block yourself", "You can't block yourself.");
     const target = memberOf(campId, personId);
     if (!target) throw notFound();
-    if (db().blocks.get(`${campId}:${person.id}`)?.has(personId)) throw conflict("duplicate", `You've already blocked ${target.name}.`);
-    db().addBlock(campId, person.id, personId, Date.now());
+    if (blocksOf(campId, person.id).has(personId)) throw conflict("duplicate", `You've already blocked ${target.name}.`);
+    addBlock(campId, person.id, personId);
   },
 
   async unblockPerson(session, campId, personId) {
     await delay();
     const { person } = accessIn(session, campId);
-    db().blocks.get(`${campId}:${person.id}`)?.delete(personId);
+    removeBlock(campId, person.id, personId);
   },
 
   async moderationItems(session, campId, query) {
@@ -1135,7 +1143,12 @@ export const wallMock: WallApi = {
       reports: m.reports
         .slice()
         .sort((a, b) => a.createdAt - b.createdAt)
-        .map((r) => ({ reporter: ref(campId, r.reporterId), category: r.category, details: r.details, createdAt: new Date(r.createdAt).toISOString() })),
+        .map((r) => ({
+          reporter: ref(campId, r.reporterId),
+          category: r.category,
+          details: r.details,
+          createdAt: new Date(r.createdAt).toISOString(),
+        })),
       history: m.history,
       version: m.version,
       viewer: { canEscalate: !admin && hasRole(access, "coordinator"), canReopen: admin },
@@ -1150,7 +1163,8 @@ export const wallMock: WallApi = {
     const reason = reasonCheck(input.reason ?? "");
     if (!["keep", "remove", "escalate"].includes(input.action))
       throw validation([{ field: "action", code: "required", message: "Choose what to do with this content." }]);
-    if (input.action === "escalate" && (admin || !hasRole(access, "coordinator"))) throw forbidden("Only coordinators escalate to the camp admin.");
+    if (input.action === "escalate" && (admin || !hasRole(access, "coordinator")))
+      throw forbidden("Only coordinators escalate to the camp admin.");
     if (m.race && m.status === "open") {
       // Another moderator got there first.
       m.race = false;
@@ -1189,7 +1203,13 @@ export const wallMock: WallApi = {
     const reason = reasonCheck(reasonText ?? "");
     m.status = "open";
     m.version += 1;
-    m.history.push({ id: `${m.id}_h${m.history.length + 1}`, actor: ref(campId, person.id), action: "reopened", reason, at: new Date().toISOString() });
+    m.history.push({
+      id: `${m.id}_h${m.history.length + 1}`,
+      actor: ref(campId, person.id),
+      action: "reopened",
+      reason,
+      at: new Date().toISOString(),
+    });
     return { item: itemOut(m), history: m.history };
   },
 };

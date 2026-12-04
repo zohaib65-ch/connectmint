@@ -38,7 +38,10 @@ async function call<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
   }
 }
 
-function parse<S extends z.ZodType>(schema: S, input: unknown): { ok: true; data: z.infer<S> } | { ok: false; result: ActionResult<never> } {
+function parse<S extends z.ZodType>(
+  schema: S,
+  input: unknown,
+): { ok: true; data: z.infer<S> } | { ok: false; result: ActionResult<never> } {
   const parsed = schema.safeParse(input);
   return parsed.success ? { ok: true, data: parsed.data } : { ok: false, result: invalid(parsed.error.issues) };
 }
@@ -69,7 +72,12 @@ export async function loadPostAction(input: unknown) {
 
 export async function updatePostAction(input: unknown) {
   const p = parse(
-    camp.extend({ postId: id, version: z.number().int(), body: z.string().max(5000), mentions: z.array(z.string().max(64)).max(50).optional() }),
+    camp.extend({
+      postId: id,
+      version: z.number().int(),
+      body: z.string().max(5000),
+      mentions: z.array(z.string().max(64)).max(50).optional(),
+    }),
     input,
   );
   if (!p.ok) return p.result;
@@ -176,7 +184,12 @@ export async function loadRepliesAction(input: unknown) {
 
 export async function updateCommentAction(input: unknown) {
   const p = parse(
-    camp.extend({ commentId: id, version: z.number().int(), body: z.string().max(2000), mentions: z.array(z.string().max(64)).max(50).optional() }),
+    camp.extend({
+      commentId: id,
+      version: z.number().int(),
+      body: z.string().max(2000),
+      mentions: z.array(z.string().max(64)).max(50).optional(),
+    }),
     input,
   );
   if (!p.ok) return p.result;
@@ -195,8 +208,22 @@ export async function deleteCommentAction(input: unknown) {
 
 // ---- Reports and blocks (shared by every module) ----
 
-const targetTypes = ["wall_post", "wall_comment", "group_message", "feedback_idea", "feedback_comment", "profile"] as const satisfies readonly ReportTargetType[];
-const categories = ["spam", "harassment", "inappropriate", "misinformation", "safety", "other"] as const satisfies readonly ReportCategory[];
+const targetTypes = [
+  "wall_post",
+  "wall_comment",
+  "group_message",
+  "feedback_idea",
+  "feedback_comment",
+  "profile",
+] as const satisfies readonly ReportTargetType[];
+const categories = [
+  "spam",
+  "harassment",
+  "inappropriate",
+  "misinformation",
+  "safety",
+  "other",
+] as const satisfies readonly ReportCategory[];
 
 /** POST /camps/{campId}/reports. Usable for any target type (wall, groups, feedback, directory profiles). */
 export async function reportContentAction(input: unknown) {
@@ -263,4 +290,11 @@ export async function reopenModerationAction(input: unknown) {
   const r = await call(() => api.reopenModerationItem(session, campId, itemId, reason));
   if (r.ok) revalidatePath(`/c/${slug}/admin/moderation`);
   return r;
+}
+
+export async function loadCommentsAction(input: unknown) {
+  const p = parse(camp.extend({ postId: id, cursor: z.string().max(10) }), input);
+  if (!p.ok) return p.result;
+  const session = await getSession();
+  return call(() => api.wallComments(session, p.data.campId, p.data.postId, { cursor: p.data.cursor, limit: 20 }));
 }

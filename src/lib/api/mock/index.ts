@@ -4,6 +4,7 @@
 import "server-only";
 import type { ConnectMintApi, CoreApi, MockControls } from "../contract";
 import { domainMocks, resetDomainStores } from "../domains/mock";
+import { publishedMapOf } from "../domains/map/mock";
 import { authDb, isVerified, passwordOf, signInGuard } from "../domains/onboarding/mock";
 import { forbidden, notFound, problem, validation } from "../errors";
 import type { AppNotification, DemoAccount, HomeSummary } from "../types";
@@ -108,7 +109,11 @@ const coreMock: CoreApi = {
       today: todayFor(camp, person, `/c/${camp.slug}`),
       notices: noticesFor(camp, person),
       headcount: isStaffOnly ? null : headcount(campId),
-      map: { imageUrl: camp.mapImageUrl, previewImageUrl: camp.mapImageUrl, versionDate: camp.mapVersionDate },
+      map: (() => {
+        const m = publishedMapOf(campId);
+        const image = m?.imageUrl ?? m?.previewImageUrl;
+        return m && image ? { imageUrl: image, previewImageUrl: m.previewImageUrl ?? image, versionDate: m.versionDate } : null;
+      })(),
       quickLinks: quickLinksFor(camp, access, featuresForPlan(camp.plan)),
       setup: null,
     };

@@ -71,7 +71,9 @@ describe("posting", () => {
     expect(await err(mockApi.createWallPost(s, A, { kind: "announcement", body: "Hello" }))).toMatchObject({ status: 403 });
     expect(await err(mockApi.createWallPost(s, A, { kind: "post", body: " " }))).toEqual({ status: 422, code: "validation_failed" });
     expect(
-      await err(mockApi.createWallPost(s, A, { kind: "poll", poll: { question: "Q?", options: ["A", "a"], multiple: false, anonymous: false } })),
+      await err(
+        mockApi.createWallPost(s, A, { kind: "poll", poll: { question: "Q?", options: ["A", "a"], multiple: false, anonymous: false } }),
+      ),
     ).toEqual({ status: 422, code: "validation_failed" });
     expect(await err(mockApi.createWallPost(s, A, { kind: "post", body: "Fair", eventId: "evt_movie" }))).toEqual({
       status: 409,

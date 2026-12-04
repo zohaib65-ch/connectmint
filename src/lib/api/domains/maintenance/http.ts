@@ -23,7 +23,8 @@ function qs(params: Record<string, string | number | boolean | undefined | null>
 export const maintenanceHttp: MaintenanceApi = {
   maintenanceCategories: async (s, campId) => (await get<{ items: MaintenanceCategory[] }>(s, `${base(campId)}/categories`)).items,
   maintenanceLocations: async (s, campId) => (await get<{ items: MaintenanceLocation[] }>(s, `${base(campId)}/locations`)).items,
-  maintenanceStaffHouseholds: async (s, campId) => (await get<{ items: StaffHousehold[] }>(s, `${base(campId)}/households-for-staff`)).items,
+  maintenanceStaffHouseholds: async (s, campId) =>
+    (await get<{ items: StaffHousehold[] }>(s, `${base(campId)}/households-for-staff`)).items,
   maintenanceRequests: (s, campId, query: RequestQuery) => get(s, `${base(campId)}/requests${qs(query)}`),
   // The shared request helper sets a fresh Idempotency-Key per call; the key from the form is used by the mock only.
   createMaintenanceRequest: (s, campId, input) => post(s, `${base(campId)}/requests`, input),

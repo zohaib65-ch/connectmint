@@ -68,7 +68,8 @@ export const committeeChairGrants = ["committee.manage", "event.create", "financ
 export const committeeMemberGrants = ["committee.view", "event.create"];
 
 /** Coordinator delegation areas and their full-control keys. */
-export const coordinatorAreaGrants: Record<"social" | "children" | "bus", string[]> = {
+export const coordinatorAreaGrants: Record<"social" | "children" | "bus" | "maintenance", string[]> = {
+  maintenance: ["maintenance.manage"],
   social: ["event.create", "event.publish", "members.manage", "calendar.manage", "notices.send", "documents.manage", "reports.view"],
   children: ["committee.manage", "event.create", "notices.send", "documents.manage"],
   bus: ["bus.coordinate", "bus.term.manage", "bus.shift.assign", "bus.approve", "notices.send", "reports.view"],

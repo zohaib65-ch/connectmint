@@ -1,7 +1,9 @@
 "use client";
 
-import { SectionError } from "@/components/layout/SectionStates";
+import { ErrorState } from "@/components/shared/states/ErrorState";
 
-export default function Error(props: { error: Error & { digest?: string }; reset: () => void }) {
-  return <SectionError {...props} />;
+export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  return (
+    <ErrorState description="We couldn't load the wall. Check your connection and try again." onRetry={reset} retryLabel="Try again" />
+  );
 }

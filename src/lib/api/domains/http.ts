@@ -10,6 +10,9 @@ import { maintenanceHttp } from "./maintenance/http";
 import { mapHttp } from "./map/http";
 import { setupHttp } from "./setup/http";
 import { wallHttp } from "./wall/http";
+import { committeesHttp } from "./committees/http";
+import { meetingsHttp } from "./meetings/http";
+import { eventsHttp } from "./events/http";
 import { privacyHttp } from "./privacy/http";
 
 export const domainHttp: DomainApis = {
@@ -24,4 +27,7 @@ export const domainHttp: DomainApis = {
   ...mapHttp,
   ...maintenanceHttp,
   ...wallHttp,
+  ...committeesHttp,
+  ...meetingsHttp,
+  ...eventsHttp,
 };

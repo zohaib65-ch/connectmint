@@ -45,6 +45,8 @@ export type Membership = {
   membershipStatus: "active" | "pending_verification";
   roles: RoleKey[];
   roleLabel: string;
+  /** The member's own household in this camp, when they belong to one (MNT-02 "My house"). */
+  household?: { id: string; houseNumber: string };
 };
 
 export type Camp = Membership & { graceEndsAt?: string; headcountVisible: boolean };

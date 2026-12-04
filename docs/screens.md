@@ -459,7 +459,7 @@ development-only component kitchen sink. Public screens use the auth layout (no 
 - Gating: `Can`, `PlanGate`, `OnlineOnly`
 - From other features (public `index.ts` exports only): `BrandPreview` (admin), `InviteDialog`,
   `EnrollmentCodeDialog`, `EnrollmentCodeCard` (admin), `PrivacySettingsForm`, `ChildVisibilityForm`,
-  `InterestPicker`, `CorrectionRequestDialog` (account)
+  `InterestsForm`, `InterestPicker`, `CorrectionRequestDialog` (profile-forms, shared with My Account)
 
 Module components:
 
@@ -1155,7 +1155,7 @@ Module components:
   - `Confirm household` — the resident — `POST …/me/household/confirm` with `version`, then
     `PATCH …/me/onboarding` `{ step: "household", status: "complete" }`. Navigate to ONB-02 (no toast). 412: refetch
     and `Alert` "Your household details changed a moment ago. Check them again, then confirm."
-  - `Something's not right` — the resident — `CorrectionRequestDialog` (account) → `POST …/me/household/corrections`.
+  - `Something's not right` — the resident — `CorrectionRequestDialog` (profile-forms) → `POST …/me/household/corrections`.
     Toast "Correction requested". The step is then marked complete and the resident continues to ONB-02.
 - **Form fields and validation:** see ACC-05 (`CorrectionRequestDialog`).
 - **shadcn components:** Card, Avatar, Badge, Item, Button, Alert, Dialog, Drawer, Progress, Skeleton, Spinner
@@ -1189,8 +1189,8 @@ Module components:
   1. `WizardShell`, "Step 2 of 4: Privacy".
   2. Intro "You decide what neighbours see. Everything starts private, and you can change it any time in My
      Account."
-  3. `PrivacySettingsForm` (account) — the same fields and validation as ACC-02.
-  4. Guardians: `ChildVisibilityForm` (account) — per child, as ACC-02.
+  3. `PrivacySettingsForm` (profile-forms) — the same fields and validation as ACC-02.
+  4. Guardians: `ChildVisibilityForm` (profile-forms) — per child, as ACC-02.
   5. Footer: `Back` (ONB-01), `Save and continue`.
 - **Actions:**
   - `Save and continue` — the resident — `PUT …/me/privacy` (and `PUT …/me/children-visibility` for guardians), each
@@ -1226,7 +1226,7 @@ Module components:
   1. `WizardShell`, "Step 3 of 4: Interests".
   2. "Pick what you enjoy. We'll use it to suggest groups and events. Interests show on your profile only if you
      chose that in privacy."
-  3. `InterestPicker` (account) from `GET …/interests`, with the current selection from `GET …/me/interests`.
+  3. `InterestsForm` with `InterestPicker` (profile-forms) from `GET …/interests`, with the current selection from `GET …/me/interests`.
   4. Footer: `Back`, `Skip for now`, `Save and continue`.
 - **Actions:**
   - `Save and continue` — `PUT …/me/interests`, then `PATCH …/me/onboarding` `{ step: "interests", status:
@@ -1742,12 +1742,18 @@ camp.
   `TextareaField`, `SelectField`, `SwitchField`, `RadioCardField`, `ToggleGroupField`, `TimeField`
 - Gating: `Can`, `OnlineOnly`
 
-Module components (`features/account/components`, the first four exported through `index.ts` for onboarding):
+Shared form components (`features/profile-forms`, used by My Account and onboarding; each screen passes its own
+Server Action, footer, success handler and copy):
 
 - `PrivacySettingsForm` — directory listing, visible fields, message policy.
 - `ChildVisibilityForm` — per-child name and age switches (guardians).
-- `InterestPicker` — interests by category as multi-select `ToggleGroup`s with a selected count.
+- `InterestsForm` and `InterestPicker` — interests by category as multi-select `ToggleGroup`s with a selected count.
 - `CorrectionRequestDialog` — request a household correction.
+
+Module components (`features/account/components`):
+
+- `ProfileForms` — My Account wiring of the shared forms (`AccountPrivacyForm`, `AccountInterestsForm`,
+  `AccountCorrectionRequest`).
 - `AccountNav` — vertical `Tabs` of the account pages on desktop; `Item` list hub on mobile ACC-01.
 - `NotificationMatrix` — category rows with In-app / Push / Email switches and mentions-only where allowed.
 - `PushDeviceCard` — push permission state for this device with turn on / off.

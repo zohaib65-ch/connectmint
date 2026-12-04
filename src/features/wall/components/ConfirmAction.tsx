@@ -79,7 +79,13 @@ export function ConfirmAction({ open, onOpenChange, title, description, confirmL
           <AlertDialogCancel className="h-11" disabled={pending}>
             Cancel
           </AlertDialogCancel>
-          <Button variant={destructive ? "destructive" : "default"} className="h-11" onClick={confirm} disabled={pending} aria-busy={pending}>
+          <Button
+            variant={destructive ? "destructive" : "default"}
+            className="h-11"
+            onClick={confirm}
+            disabled={pending}
+            aria-busy={pending}
+          >
             {pending ? <Spinner aria-hidden /> : null}
             {confirmLabel}
           </Button>

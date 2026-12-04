@@ -607,33 +607,83 @@ export function buildSeed(now: number) {
   for (const r of requests) {
     const t0 = new Date(r.createdAt).getTime();
     const at = (h: number) => new Date(Math.min(t0 + h * HOUR, now - 60_000)).toISOString();
-    add(r, { type: "status", to: "submitted", actor: { id: r.requesterId, name: names[r.requesterId] ?? "Resident", role: "Resident" }, occurredAt: r.createdAt });
+    add(r, {
+      type: "status",
+      to: "submitted",
+      actor: { id: r.requesterId, name: names[r.requesterId] ?? "Resident", role: "Resident" },
+      occurredAt: r.createdAt,
+    });
     if (r.status === "cancelled") {
-      add(r, { type: "status", from: "submitted", to: "cancelled", actor: { id: r.requesterId, name: names[r.requesterId] ?? "Resident", role: "Resident" }, occurredAt: at(3) });
+      add(r, {
+        type: "status",
+        from: "submitted",
+        to: "cancelled",
+        actor: { id: r.requesterId, name: names[r.requesterId] ?? "Resident", role: "Resident" },
+        occurredAt: at(3),
+      });
       continue;
     }
     if (!r.assigneeId) continue;
     add(r, { type: "assignment", to: crewName(r.assigneeId), actor: coordinator, occurredAt: at(1) });
     add(r, { type: "status", from: "submitted", to: "assigned", actor: coordinator, occurredAt: at(1) });
-    if (r.scheduledVisit) add(r, { type: "schedule", to: `${r.scheduledVisit.date} ${r.scheduledVisit.start}–${r.scheduledVisit.end}`, actor: coordinator, occurredAt: at(1.5) });
+    if (r.scheduledVisit)
+      add(r, {
+        type: "schedule",
+        to: `${r.scheduledVisit.date} ${r.scheduledVisit.start}–${r.scheduledVisit.end}`,
+        actor: coordinator,
+        occurredAt: at(1.5),
+      });
     if (r.status === "assigned") continue;
     const crew = { id: r.assigneeId, name: crewName(r.assigneeId), role: "Maintenance crew" };
     add(r, { type: "status", from: "assigned", to: "in_progress", actor: crew, occurredAt: at(4) });
     if (r.status === "in_progress") {
-      if (r.escalated) add(r, { type: "escalation", note: "Water near a live socket. Needs an electrician as well.", actor: coordinator, occurredAt: at(5) });
+      if (r.escalated)
+        add(r, {
+          type: "escalation",
+          note: "Water near a live socket. Needs an electrician as well.",
+          actor: coordinator,
+          occurredAt: at(5),
+        });
       continue;
     }
     if (r.status === "awaiting_parts_or_access") {
-      add(r, { type: "status", from: "in_progress", to: "awaiting_parts_or_access", note: "Replacement part ordered from the supplier, due in 3 days.", actor: crew, occurredAt: at(6) });
+      add(r, {
+        type: "status",
+        from: "in_progress",
+        to: "awaiting_parts_or_access",
+        note: "Replacement part ordered from the supplier, due in 3 days.",
+        actor: crew,
+        occurredAt: at(6),
+      });
       continue;
     }
     const completed = r.completedAt ?? at(8);
-    add(r, { type: "status", from: "in_progress", to: "completed", note: "Fixed and tested with the resident.", actor: crew, occurredAt: completed });
+    add(r, {
+      type: "status",
+      from: "in_progress",
+      to: "completed",
+      note: "Fixed and tested with the resident.",
+      actor: crew,
+      occurredAt: completed,
+    });
     if (r.status === "closed") {
-      add(r, { type: "status", from: "completed", to: "closed", actor: { id: r.requesterId, name: names[r.requesterId] ?? "Resident", role: "Resident" }, occurredAt: new Date(new Date(completed).getTime() + DAY).toISOString() });
+      add(r, {
+        type: "status",
+        from: "completed",
+        to: "closed",
+        actor: { id: r.requesterId, name: names[r.requesterId] ?? "Resident", role: "Resident" },
+        occurredAt: new Date(new Date(completed).getTime() + DAY).toISOString(),
+      });
     }
     if (r.status === "reopened") {
-      add(r, { type: "reopen", from: "completed", to: "reopened", note: "The lock is sticking again since the weekend.", actor: { id: r.requesterId, name: names[r.requesterId] ?? "Resident", role: "Resident" }, occurredAt: iso(2 * DAY) });
+      add(r, {
+        type: "reopen",
+        from: "completed",
+        to: "reopened",
+        note: "The lock is sticking again since the weekend.",
+        actor: { id: r.requesterId, name: names[r.requesterId] ?? "Resident", role: "Resident" },
+        occurredAt: iso(2 * DAY),
+      });
     }
   }
 
@@ -774,13 +824,36 @@ export function buildSeed(now: number) {
   const recipients: StoredRecipient[] = [
     { id: "rcp_amina", campId: "camp_alder", name: "Amina Rauf", email: "amina.rauf@alder.example", status: "verified", version: 1 },
     { id: "rcp_sam", campId: "camp_alder", name: "Sam Kirby", email: "sam.kirby@example.com", status: "pending_verification", version: 1 },
-    { id: "rcp_tariq", campId: "camp_alder", name: "Tariq Aziz", email: "tariq.aziz@coolair-services.example", status: "bounced", version: 2 },
+    {
+      id: "rcp_tariq",
+      campId: "camp_alder",
+      name: "Tariq Aziz",
+      email: "tariq.aziz@coolair-services.example",
+      status: "bounced",
+      version: 2,
+    },
     { id: "rcp_helen", campId: "camp_alder", name: "Helen Brooks", email: "helen.brooks@alder.example", status: "disabled", version: 3 },
   ];
 
   const inboxes: StoredInbox[] = [
-    { id: "inb_desk", campId: "camp_alder", name: "Maintenance desk", email: "maintenance@alder.example", status: "verified", useAsReplyTo: true, version: 1 },
-    { id: "inb_pool", campId: "camp_alder", name: "Pool contractor", email: "service@bluewave-pools.example", status: "pending_verification", useAsReplyTo: false, version: 1 },
+    {
+      id: "inb_desk",
+      campId: "camp_alder",
+      name: "Maintenance desk",
+      email: "maintenance@alder.example",
+      status: "verified",
+      useAsReplyTo: true,
+      version: 1,
+    },
+    {
+      id: "inb_pool",
+      campId: "camp_alder",
+      name: "Pool contractor",
+      email: "service@bluewave-pools.example",
+      status: "pending_verification",
+      useAsReplyTo: false,
+      version: 1,
+    },
   ];
 
   const d = (
@@ -791,47 +864,170 @@ export function buildSeed(now: number) {
     recipient: StoredDelivery["recipient"],
     outcome: DeliveryStatus,
     extra: Partial<StoredDelivery> = {},
-  ): StoredDelivery => ({ id, campId: "camp_alder", createdAt: iso(hoursAgo * HOUR), type, subject, recipient, outcome, settled: true, ...extra });
+  ): StoredDelivery => ({
+    id,
+    campId: "camp_alder",
+    createdAt: iso(hoursAgo * HOUR),
+    type,
+    subject,
+    recipient,
+    outcome,
+    settled: true,
+    ...extra,
+  });
   const amina = { id: "rcp_amina", email: "amina.rauf@alder.example", kind: "recipient" as const };
   const desk = { id: "inb_desk", email: "maintenance@alder.example", kind: "inbox" as const };
   const deliveries: StoredDelivery[] = [
-    d("dlv_01", 22, "new_request", "New maintenance request MR-1039: Air conditioning", amina, "delivered", { requestId: "mnt_1039", ruleId: "rule_urgent", linkToken: "ext-1039" }),
-    d("dlv_02", 22, "new_request", "New maintenance request MR-1039: Air conditioning", { id: "rcp_tariq", email: "tariq.aziz@coolair-services.example", kind: "recipient" }, "bounced", {
+    d("dlv_01", 22, "new_request", "New maintenance request MR-1039: Air conditioning", amina, "delivered", {
       requestId: "mnt_1039",
       ruleId: "rule_urgent",
-      error: "Mailbox does not exist (550 5.1.1).",
+      linkToken: "ext-1039",
     }),
-    d("dlv_03", 21, "escalation", "Escalated: MR-1039 Air conditioning", amina, "delivered", { requestId: "mnt_1039", ruleId: "rule_urgent" }),
+    d(
+      "dlv_02",
+      22,
+      "new_request",
+      "New maintenance request MR-1039: Air conditioning",
+      { id: "rcp_tariq", email: "tariq.aziz@coolair-services.example", kind: "recipient" },
+      "bounced",
+      {
+        requestId: "mnt_1039",
+        ruleId: "rule_urgent",
+        error: "Mailbox does not exist (550 5.1.1).",
+      },
+    ),
+    d("dlv_03", 21, "escalation", "Escalated: MR-1039 Air conditioning", amina, "delivered", {
+      requestId: "mnt_1039",
+      ruleId: "rule_urgent",
+    }),
     d("dlv_04", 30, "new_request", "New maintenance request MR-1033: Electrical", desk, "failed", {
       requestId: "mnt_1033",
       ruleId: "rule_urgent",
       error: "The email provider timed out. Retry to send it again.",
     }),
-    d("dlv_05", 30, "new_request", "New maintenance request MR-1033: Electrical", { id: "rcp_sam", email: "sam.kirby@example.com", kind: "recipient" }, "skipped_unverified", {
-      requestId: "mnt_1033",
-      ruleId: "rule_default_alder",
-      error: "Skipped until the address is verified.",
-    }),
-    d("dlv_06", 48, "verification", "Confirm your address for Alder Grove maintenance emails", { id: "rcp_sam", email: "sam.kirby@example.com", kind: "recipient" }, "delivered"),
-    d("dlv_07", 72, "status_change", "MR-1038 is now Completed", { id: "u_karim", email: "karim.haddad@alder.example", kind: "member" }, "delivered", { requestId: "mnt_1038", linkToken: "req-karim-1038" }),
+    d(
+      "dlv_05",
+      30,
+      "new_request",
+      "New maintenance request MR-1033: Electrical",
+      { id: "rcp_sam", email: "sam.kirby@example.com", kind: "recipient" },
+      "skipped_unverified",
+      {
+        requestId: "mnt_1033",
+        ruleId: "rule_default_alder",
+        error: "Skipped until the address is verified.",
+      },
+    ),
+    d(
+      "dlv_06",
+      48,
+      "verification",
+      "Confirm your address for Alder Grove maintenance emails",
+      { id: "rcp_sam", email: "sam.kirby@example.com", kind: "recipient" },
+      "delivered",
+    ),
+    d(
+      "dlv_07",
+      72,
+      "status_change",
+      "MR-1038 is now Completed",
+      { id: "u_karim", email: "karim.haddad@alder.example", kind: "member" },
+      "delivered",
+      { requestId: "mnt_1038", linkToken: "req-karim-1038" },
+    ),
     d("dlv_08", 80, "test", "Test email from rule Pool and gym", amina, "delivered", { ruleId: "rule_pool" }),
-    d("dlv_09", 5, "new_request", "New maintenance request MR-1037: Landscaping", desk, "sent", { requestId: "mnt_1037", ruleId: "rule_urgent" }),
-    d("dlv_10", 5, "confirmation", "We received your request MR-1037", { id: "u_fatima", email: "fatima.almansoori@alder.example", kind: "member" }, "delivered", { requestId: "mnt_1037" }),
+    d("dlv_09", 5, "new_request", "New maintenance request MR-1037: Landscaping", desk, "sent", {
+      requestId: "mnt_1037",
+      ruleId: "rule_urgent",
+    }),
+    d(
+      "dlv_10",
+      5,
+      "confirmation",
+      "We received your request MR-1037",
+      { id: "u_fatima", email: "fatima.almansoori@alder.example", kind: "member" },
+      "delivered",
+      { requestId: "mnt_1037" },
+    ),
   ];
 
   const inbound: StoredInbound[] = [
-    { id: "inb_r1", campId: "camp_alder", receivedAt: iso(2.8 * DAY), from: "karim.haddad@alder.example", request: { id: "mnt_1038", reference: "MR-1038" }, status: "posted", messageId: "msg_1038_2" },
-    { id: "inb_r2", campId: "camp_alder", receivedAt: iso(20 * HOUR), from: "maintenance@alder.example", request: { id: "mnt_1039", reference: "MR-1039" }, status: "posted", messageId: "msg_1039_1" },
-    { id: "inb_r3", campId: "camp_alder", receivedAt: iso(30 * HOUR), from: "j•••@gmail.example", request: { id: "mnt_1033", reference: "MR-1033" }, status: "rejected_unknown_sender" },
-    { id: "inb_r4", campId: "camp_alder", receivedAt: iso(4 * DAY), from: "noor.haddad@alder.example", request: { id: "mnt_1030", reference: "MR-1030" }, status: "rejected_expired_link" },
-    { id: "inb_r5", campId: "camp_alder", receivedAt: iso(26 * HOUR), from: "amina.rauf@alder.example", request: { id: "mnt_1039", reference: "MR-1039" }, status: "attachment_quarantined" },
+    {
+      id: "inb_r1",
+      campId: "camp_alder",
+      receivedAt: iso(2.8 * DAY),
+      from: "karim.haddad@alder.example",
+      request: { id: "mnt_1038", reference: "MR-1038" },
+      status: "posted",
+      messageId: "msg_1038_2",
+    },
+    {
+      id: "inb_r2",
+      campId: "camp_alder",
+      receivedAt: iso(20 * HOUR),
+      from: "maintenance@alder.example",
+      request: { id: "mnt_1039", reference: "MR-1039" },
+      status: "posted",
+      messageId: "msg_1039_1",
+    },
+    {
+      id: "inb_r3",
+      campId: "camp_alder",
+      receivedAt: iso(30 * HOUR),
+      from: "j•••@gmail.example",
+      request: { id: "mnt_1033", reference: "MR-1033" },
+      status: "rejected_unknown_sender",
+    },
+    {
+      id: "inb_r4",
+      campId: "camp_alder",
+      receivedAt: iso(4 * DAY),
+      from: "noor.haddad@alder.example",
+      request: { id: "mnt_1030", reference: "MR-1030" },
+      status: "rejected_expired_link",
+    },
+    {
+      id: "inb_r5",
+      campId: "camp_alder",
+      receivedAt: iso(26 * HOUR),
+      from: "amina.rauf@alder.example",
+      request: { id: "mnt_1039", reference: "MR-1039" },
+      status: "attachment_quarantined",
+    },
     { id: "inb_r6", campId: "camp_alder", receivedAt: iso(50 * HOUR), from: "amina.rauf@alder.example", status: "unreadable" },
   ];
 
   const links: StoredLink[] = [
-    { token: "req-noor-1042", campId: "camp_alder", kind: "request_link", audience: "account", requestId: "mnt_1042", personId: "u_noor", email: "noor.haddad@alder.example", expiresAt: iso(-29 * DAY) },
-    { token: "req-karim-1038", campId: "camp_alder", kind: "request_link", audience: "account", requestId: "mnt_1038", personId: "u_karim", email: "karim.haddad@alder.example", expiresAt: iso(-27 * DAY) },
-    { token: "ext-1039", campId: "camp_alder", kind: "request_link", audience: "external", requestId: "mnt_1039", recipientId: "rcp_amina", email: "amina.rauf@alder.example", expiresAt: iso(-29 * DAY) },
+    {
+      token: "req-noor-1042",
+      campId: "camp_alder",
+      kind: "request_link",
+      audience: "account",
+      requestId: "mnt_1042",
+      personId: "u_noor",
+      email: "noor.haddad@alder.example",
+      expiresAt: iso(-29 * DAY),
+    },
+    {
+      token: "req-karim-1038",
+      campId: "camp_alder",
+      kind: "request_link",
+      audience: "account",
+      requestId: "mnt_1038",
+      personId: "u_karim",
+      email: "karim.haddad@alder.example",
+      expiresAt: iso(-27 * DAY),
+    },
+    {
+      token: "ext-1039",
+      campId: "camp_alder",
+      kind: "request_link",
+      audience: "external",
+      requestId: "mnt_1039",
+      recipientId: "rcp_amina",
+      email: "amina.rauf@alder.example",
+      expiresAt: iso(-29 * DAY),
+    },
     {
       token: "ext-1037-ack",
       campId: "camp_alder",
@@ -844,10 +1040,44 @@ export function buildSeed(now: number) {
       acknowledgedAt: iso(3 * HOUR),
       acknowledgedBy: "maintenance@alder.example",
     },
-    { token: "verify-sam", campId: "camp_alder", kind: "recipient_verification", audience: "external", recipientId: "rcp_sam", email: "sam.kirby@example.com", expiresAt: iso(-48 * HOUR) },
-    { token: "verify-used", campId: "camp_alder", kind: "recipient_verification", audience: "external", recipientId: "rcp_amina", email: "amina.rauf@alder.example", expiresAt: iso(-24 * HOUR), usedAt: iso(30 * DAY) },
-    { token: "req-expired", campId: "camp_alder", kind: "request_link", audience: "account", requestId: "mnt_1030", personId: "u_noor", email: "noor.haddad@alder.example", expiresAt: iso(2 * DAY) },
-    { token: "verify-expired", campId: "camp_alder", kind: "recipient_verification", audience: "external", inboxId: "inb_pool", email: "service@bluewave-pools.example", expiresAt: iso(DAY) },
+    {
+      token: "verify-sam",
+      campId: "camp_alder",
+      kind: "recipient_verification",
+      audience: "external",
+      recipientId: "rcp_sam",
+      email: "sam.kirby@example.com",
+      expiresAt: iso(-48 * HOUR),
+    },
+    {
+      token: "verify-used",
+      campId: "camp_alder",
+      kind: "recipient_verification",
+      audience: "external",
+      recipientId: "rcp_amina",
+      email: "amina.rauf@alder.example",
+      expiresAt: iso(-24 * HOUR),
+      usedAt: iso(30 * DAY),
+    },
+    {
+      token: "req-expired",
+      campId: "camp_alder",
+      kind: "request_link",
+      audience: "account",
+      requestId: "mnt_1030",
+      personId: "u_noor",
+      email: "noor.haddad@alder.example",
+      expiresAt: iso(2 * DAY),
+    },
+    {
+      token: "verify-expired",
+      campId: "camp_alder",
+      kind: "recipient_verification",
+      audience: "external",
+      inboxId: "inb_pool",
+      email: "service@bluewave-pools.example",
+      expiresAt: iso(DAY),
+    },
   ];
 
   return { requests, timeline, messages, rules, recipients, inboxes, deliveries, inbound, links, crew: structuredClone(crewSeed) };

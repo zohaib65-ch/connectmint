@@ -323,9 +323,7 @@ export const onboardingMock: OnboardingApi = {
           message: `House ${house} isn't in this camp. Check the number or ask your camp admin.`,
         },
       ]);
-    const db = authDb();
-    if (person.memberships.some((m) => m.campId === c.id))
-      throw conflict("already_member", `You're already a member of ${c.name}.`);
+    if (person.memberships.some((m) => m.campId === c.id)) throw conflict("already_member", `You're already a member of ${c.name}.`);
     entry.uses += 1;
     if (entry.requiresApproval) {
       person.memberships.push({ campId: c.id, roles: ["resident"], householdId: household.id, status: "pending_verification" });

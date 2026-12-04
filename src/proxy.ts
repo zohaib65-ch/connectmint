@@ -37,6 +37,11 @@ export function proxy(request: NextRequest) {
   }
 
   const response = withHeaders(NextResponse.next());
+  // MNT-08 email deep links carry a one-time token in the path: never leak it as a referrer or cache the page.
+  if (pathname.startsWith("/m/")) {
+    response.headers.set("Referrer-Policy", "no-referrer");
+    response.headers.set("Cache-Control", "no-store");
+  }
   const campSlug = pathname.match(/^\/c\/([^/]+)/)?.[1];
   if (signedIn && campSlug && SLUG.test(campSlug) && request.cookies.get(LAST_CAMP_COOKIE)?.value !== campSlug) {
     // Remembered so "/" reopens the last camp. The camp layout still checks membership on every request.

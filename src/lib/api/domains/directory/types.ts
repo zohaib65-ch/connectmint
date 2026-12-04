@@ -16,6 +16,8 @@ export type PersonCard = {
   memberships: DirectoryMembership[];
   canMessage: boolean;
   blocked: BlockedReason[];
+  /** The viewer blocked this person (shared camp block list). The profile stays visible with Unblock. */
+  youBlocked: boolean;
 };
 
 export type DirectoryPeopleQuery = {
@@ -59,6 +61,8 @@ export type PersonProfile = {
     /** YYYY-MM-DD, when a declined request may be repeated. */
     introductionRetryAfter?: string;
     blocked: BlockedReason[];
+    /** The viewer blocked this person: show "You blocked this person" with Unblock, and no Message or Invite. */
+    youBlocked: boolean;
   };
 };
 

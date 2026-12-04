@@ -57,7 +57,9 @@ export function toFeedEvent(e: SharedEvent): FeedEvent {
 }
 
 export const newKey = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
 /** "Try again in n seconds" from a 429 problem. */
 export function retryAfter(problem: { current?: unknown; detail?: string }): number | null {

@@ -3,6 +3,7 @@ import { can } from "@/lib/permissions/access";
 import type { BlockedReason } from "@/lib/permissions/access";
 import type { Problem } from "../../problem";
 import { conflict, forbidden, notFound, problem, validation } from "../../errors";
+import { blockedEitherWay, hasBlocked } from "../../mock/blocks";
 import { accessIn, defineDomainStore, delay } from "../../mock/core";
 import { store } from "../../mock/store";
 import { interestsDb } from "../interests/mock";
@@ -10,7 +11,6 @@ import { privacyDb, privacyOf } from "../privacy/mock";
 import type { VisibleField } from "../privacy/types";
 import type { DirectoryApi } from "./contract";
 import {
-  blocks,
   extraHouseholds,
   extraPeople,
   groupDescriptions,
@@ -167,15 +167,17 @@ function canSee(viewer: Viewer, target: DirPerson, field: VisibleField): boolean
 
 function blockedFor(viewer: Viewer, target: DirPerson): BlockedReason[] {
   const first = target.name.split(" ")[0];
-  if (blocks.some((b) => b.by === viewer.person.id && b.target === target.id))
+  if (hasBlocked(viewer.camp.id, viewer.person.id, target.id))
     return [{ key: "messages.send", reason: `You've blocked ${first}. Unblock them to send a message.` }];
-  if (blocks.some((b) => b.by === target.id && b.target === viewer.person.id))
+  if (hasBlocked(viewer.camp.id, target.id, viewer.person.id))
     return [{ key: "messages.send", reason: `${target.name} isn't accepting messages from you.` }];
   return [];
 }
 
 function canMessage(viewer: Viewer, target: DirPerson): boolean {
   if (target.id === viewer.person.id || target.minor || !target.listed) return false;
+  // Shared camp block list: no messages either way.
+  if (blockedEitherWay(viewer.camp.id, viewer.person.id, target.id)) return false;
   if (target.messageAudience === "everyone" || viewer.isAdmin) return true;
   if (target.messageAudience === "admins") return false;
   if (target.householdId === viewer.membership.householdId) return true;
@@ -310,6 +312,7 @@ export const directoryMock: DirectoryApi = {
         memberships: memberships.slice(0, 2),
         canMessage: canMessage(viewer, p),
         blocked: blockedFor(viewer, p),
+        youBlocked: hasBlocked(viewer.camp.id, viewer.person.id, p.id),
       })),
       facets: {
         interests: interestLabels(viewer.camp.id, [...allInterests]).sort((a, b) => a.label.localeCompare(b.label)),
@@ -344,6 +347,7 @@ export const directoryMock: DirectoryApi = {
         canIntroduce: reachable && !messageable && p.profile.introductions !== false,
         ...(isSelf ? {} : introductionState(viewer, p.id)),
         blocked,
+        youBlocked: !isSelf && hasBlocked(viewer.camp.id, viewer.person.id, p.id),
       },
     };
   },

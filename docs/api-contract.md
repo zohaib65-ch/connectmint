@@ -415,10 +415,12 @@ Shapes used below:
 | GET | `/camps/{campId}/me/blocks` | — | `{ items: [{ person: PersonRef, blockedAt }] }` | — | WAL-01 |
 | POST | `/camps/{campId}/me/blocks` | `{ personId }` + `Idempotency-Key` | `201` | 409 `duplicate`; 422 `cannot_block_self` | WAL-01, WAL-02 |
 | DELETE | `/camps/{campId}/me/blocks/{personId}` | — | `204` | — | WAL-01 |
-| GET | `/camps/{campId}/moderation/items` | `?status=open\|resolved&source=wall\|groups\|feedback&category&safety=true&sort=-reportCount\|firstReportedAt\|-firstReportedAt&page&limit` | `{ items: [{ id, source, targetType, targetId, excerpt, author: PersonRef, reportCount, categories[], safety, firstReportedAt, status: "open" \| "kept" \| "removed" \| "escalated", contentState }], page, total, counts: { open, resolved } }` | 403 `forbidden` | WAL-03 |
+| GET | `/camps/{campId}/moderation/items` | `?status=open\|resolved&source=wall\|groups\|feedback\|directory_profile&category&safety=true&sort=-reportCount\|firstReportedAt\|-firstReportedAt&page&limit` | `{ items: [{ id, source, targetType, targetId, excerpt, author: PersonRef, reportCount, categories[], safety, firstReportedAt, status: "open" \| "kept" \| "removed" \| "escalated", contentState }], page, total, counts: { open, resolved } }` | 403 `forbidden` | WAL-03 |
 | GET | `/camps/{campId}/moderation/items/{itemId}` | — | `{ ...item, content: { body, attachments }` (the reported item only; never surrounding group messages)`, reports: [{ reporter: PersonRef, category, details?, createdAt }], history: AuditEntry[], version, viewer: { canEscalate, canReopen } }` + `ETag` | 403; 404 | WAL-03 |
 | POST | `/camps/{campId}/moderation/items/{itemId}/decision` | `{ action: "keep" \| "remove" \| "escalate", reason (5–500), notifyAuthor? }` + `If-Match` + `Idempotency-Key` | `{ item, history }` | 403 `forbidden`, `delegation_revoked`; 409 `already_decided`; 412 | WAL-03 |
 | POST | `/camps/{campId}/moderation/items/{itemId}/reopen` | `{ reason }` + `Idempotency-Key` | `{ item, history }` | 403 (ADM only); 409 `already_open` | WAL-03 |
+
+> **Request for the backend team:** reports with `targetType: "profile"` (from DIR-04) should land in the moderation queue with a new `source: "directory_profile"`, shown as "Directory profile" in WAL-03. The mock already does this (decision D-059).
 
 Uses from other modules:
 

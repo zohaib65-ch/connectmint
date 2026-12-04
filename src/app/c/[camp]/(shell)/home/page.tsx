@@ -20,8 +20,10 @@ import {
   WelcomeSection,
   UrgentNoticeBanner,
 } from "@/features/home/components/HomeSections";
+import { PostSkeleton, WallPreview, wallCtx } from "@/features/wall";
 import { formatInZone } from "@/lib/format/date";
 import { can } from "@/lib/permissions/access";
+import type { CampContext } from "@/lib/tenant/resolve";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -37,11 +39,19 @@ const homeRoles = new Set([
   "bus_volunteer",
 ]);
 
+// HOME-01 section 9: the wall preview is for residents, admins and coordinators.
+const wallRoles = new Set(["resident", "guardian", "camp_admin", "coordinator"]);
+
+async function HomeWall({ campCtx }: { campCtx: CampContext }) {
+  return <WallPreview ctx={await wallCtx(campCtx)} />;
+}
+
 /** HOME-01. Route kept at /c/[camp]/home (the camp index redirects here). */
 export default function HomePage({ params }: { params: Promise<{ camp: string }> }) {
   return (
     <SectionGate params={params} section="home">
-      {({ camp, me, access }) => {
+      {(campCtx) => {
+        const { camp, me, access } = campCtx;
         const base = `/c/${camp.slug}`;
         // Rule 1: crew land on MNT-05 and household staff on STF-01, unless they hold a role that uses Home.
         if (!access.roles.some((r) => homeRoles.has(r.role))) {
@@ -71,6 +81,11 @@ export default function HomePage({ params }: { params: Promise<{ camp: string }>
                   <Suspense fallback={<RowsSkeleton rows={4} title="coming up" />}>
                     <ComingUpSection {...ctx} />
                   </Suspense>
+                  {access.roles.some((r) => wallRoles.has(r.role)) ? (
+                    <Suspense fallback={<PostSkeleton />}>
+                      <HomeWall campCtx={campCtx} />
+                    </Suspense>
+                  ) : null}
                 </div>
                 <div className="space-y-6 lg:col-span-4">
                   <Suspense fallback={<GridSkeleton />}>

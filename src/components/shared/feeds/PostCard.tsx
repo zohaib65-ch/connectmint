@@ -146,9 +146,7 @@ export function PostCard({
           <DropdownMenu>
             <Tooltip>
               <TooltipTrigger
-                render={
-                  <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-11" aria-label={menuLabel} />} />
-                }
+                render={<DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-11" aria-label={menuLabel} />} />}
               >
                 <MoreHorizontalIcon aria-hidden />
               </TooltipTrigger>

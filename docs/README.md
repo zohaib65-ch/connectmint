@@ -291,7 +291,7 @@ Phase status:
 - [x] Phase 2: service layer (mock and http), sign-in with "Sign in as" test accounts, tenant isolation, permissions and plan gating via the sections registry, a real route for every nav item (`/c/[camp]/<section>`), Home at `/c/[camp]/home`, simulated real-time, offline (service worker and outbox), notifications, uploads, remaining shared components
 - [ ] Phase 2: plumbing (service layer and mock adapter, tenant, auth, permissions, plan gating, real-time,
       offline, notifications, uploads, formatting)
-- [ ] Phase 3: screens, module by module (batch 1 done: auth, setup, onboarding, Home, Explore, Calendar, Notifications, My Account, Camp Guide, Directory)
+- [ ] Phase 3: screens, module by module (batch 1 done: auth, setup, onboarding, Home, Explore, Calendar, Notifications, My Account, Camp Guide, Directory; batch 2 done: camp map, maintenance, social wall)
 - [ ] Phase 4: hardening (all 41 tests, responsive, axe and keyboard, performance, copy)
 - [ ] Switch to the real API and tag the audit build
 
@@ -316,10 +316,10 @@ server error, its mobile layout and its tests.
 - [x] ONB-02 Privacy settings (`/c/[camp]/welcome/privacy`)
 - [x] ONB-03 Interests (`/c/[camp]/welcome/interests`)
 - [x] ONB-04 Welcome checklist (`/c/[camp]/welcome/checklist`)
-- [ ] MNT-08 Maintenance email deep-link landing (`/m/[token]`)
+- [x] MNT-08 Maintenance email deep-link landing (`/m/[token]`)
 - [ ] SYS-01 Offline fallback (service worker) (`/offline`)
 - [ ] ~~SYS-02 Component kitchen sink~~ (retired in Phase 2)
-- [x] HOME-01 Home (`/c/[camp]/home`; wall preview and welcome card follow with the wall module)
+- [x] HOME-01 Home (`/c/[camp]/home`, with the wall preview and welcome card)
 - [x] HOME-02 Notice detail (`/c/[camp]/notices/[noticeId]`)
 - [x] EXP-01 Explore (role-aware tools) (`/c/[camp]/explore`)
 - [x] CAL-01 Unified calendar (`/c/[camp]/calendar`)
@@ -333,15 +333,15 @@ server error, its mobile layout and its tests.
 - [x] ACC-07 My communities (`/c/[camp]/account/communities`)
 - [x] GDE-01 Camp Guide index and search (`/c/[camp]/guide`)
 - [x] GDE-02 Guide article / policy page (`/c/[camp]/guide/[slug]`)
-- [ ] MAP-01 Camp map viewer (`/c/[camp]/map`)
+- [x] MAP-01 Camp map viewer (`/c/[camp]/map`)
 - [x] DIR-01 Directory: people (`/c/[camp]/directory`)
 - [x] DIR-02 Directory: households (`/c/[camp]/directory/households`)
 - [x] DIR-03 Directory: groups and committees (`/c/[camp]/directory/groups`)
 - [x] DIR-04 Person profile (`/c/[camp]/directory/people/[personId]`)
 - [x] DIR-05 Household profile (`/c/[camp]/directory/households/[householdId]`)
-- [ ] WAL-01 Social wall feed and search (`/c/[camp]/wall`)
-- [ ] WAL-02 Post with threaded comments (`/c/[camp]/wall/[postId]`)
-- [ ] WAL-03 Moderation queue (wall, groups, feedback) (`/c/[camp]/admin/moderation`)
+- [x] WAL-01 Social wall feed and search (`/c/[camp]/wall`)
+- [x] WAL-02 Post with threaded comments (`/c/[camp]/wall/[postId]`)
+- [x] WAL-03 Moderation queue (wall, groups, feedback) (`/c/[camp]/admin/moderation`)
 - [ ] COM-01 Committee directory (`/c/[camp]/committees`)
 - [ ] COM-02 Create committee (`/c/[camp]/committees/new`)
 - [ ] COM-03 Committee workspace dashboard (`/c/[camp]/committees/[committeeId]`)
@@ -437,12 +437,12 @@ server error, its mobile layout and its tests.
 - [ ] STF-04 Leave requests (`/c/[camp]/staff/leave`)
 - [ ] STF-05 My tasks (`/c/[camp]/staff/tasks`)
 - [ ] STF-06 Recognition received (`/c/[camp]/staff/recognition`)
-- [ ] MNT-01 My maintenance requests (`/c/[camp]/maintenance`)
-- [ ] MNT-02 New request (`/c/[camp]/maintenance/new`)
-- [ ] MNT-03 Request detail, thread, timeline (`/c/[camp]/maintenance/[requestId]`)
-- [ ] MNT-04 Coordinator console (`/c/[camp]/maintenance/console`)
-- [ ] MNT-05 Crew dashboard (`/c/[camp]/crew`)
-- [ ] MNT-06 Email routing settings and delivery log (`/c/[camp]/admin/maintenance-routing`)
+- [x] MNT-01 My maintenance requests (`/c/[camp]/maintenance`)
+- [x] MNT-02 New request (`/c/[camp]/maintenance/new`)
+- [x] MNT-03 Request detail, thread, timeline (`/c/[camp]/maintenance/[requestId]`)
+- [x] MNT-04 Coordinator console (`/c/[camp]/maintenance/console`)
+- [x] MNT-05 Crew dashboard (`/c/[camp]/crew`)
+- [x] MNT-06 Email routing settings and delivery log (`/c/[camp]/admin/maintenance-routing`)
 - [ ] MNT-07 Maintenance reports (`/c/[camp]/maintenance/reports`)
 - [ ] AI-01 Assistant home (agent picker) (`/c/[camp]/assistant`)
 - [ ] AI-02 Agent chat (`/c/[camp]/assistant/[agent]`)
@@ -458,7 +458,7 @@ server error, its mobile layout and its tests.
 - [ ] ADM-08 Camp Guide and school content (`/c/[camp]/admin/content`)
 - [ ] ADM-22 New guide article or policy (`/c/[camp]/admin/content/new`)
 - [ ] ADM-23 Edit article and revisions (`/c/[camp]/admin/content/[articleId]`)
-- [ ] ADM-09 Camp map upload, versions, publish (`/c/[camp]/admin/map`)
+- [x] ADM-09 Camp map upload, versions, publish (`/c/[camp]/admin/map`)
 - [ ] ADM-10 Committees admin (`/c/[camp]/admin/committees`)
 - [ ] ADM-11 Policies (custom policies: E) (`/c/[camp]/admin/policies`)
 - [ ] ADM-12 Role permissions matrix (`/c/[camp]/admin/permissions`)
@@ -494,7 +494,10 @@ Sign in on `/login` with "Sign in as", or with any seeded email and the password
 | Locked account | bilal.qureshi@alder.example | 423 |
 | Rate-limited account | sofia.marin@alder.example | 429, wait 120 s |
 | No community | lena.fischer@example.com | community selector empty state |
-| Two camps | grace.mensah@example.com | two communities listed |
+| Two camps, one pending | grace.mensah@example.com | Birch active; Alder "Waiting for verification" (no Open button, Alder URLs answer 404) |
+| First sign-in | `firstSignIn` (Yusuf Rahman, yusuf.rahman@alder.example, House 310) | sent to the welcome steps until they finish |
+| Child visibility | `admin` (Aiko) or `childrenCoord` (Kwame) see approved children's names on DIR-05; `chair` (Marta) and `residentNoBus` (Priya) see "2 children" only | D-045 |
+| Uploads | any image | stored in memory as a data URL and shown back; cleared by Reset demo data |
 | Breached passwords | `password1234`, `qwertyuiop12`, `123456789012`, `iloveyou1234`, `letmein12345` | 422 |
 | Reset links | `/reset-password?token=reset-valid-3h8k` (one use), `reset-expired-7d2m`, `reset-used-5q9w` | valid, expired, used |
 | Invitations | `/invite/inv-resident-8k2p` (Birch, House 27), `inv-admin-4m7q` (Alder admin), `inv-existing-2h6d` (Birch, for Noor), `inv-expired-9c1x`, `inv-used-5t3w`, `inv-revoked-1z4r` | per name |

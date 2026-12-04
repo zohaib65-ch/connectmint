@@ -114,11 +114,9 @@ test("ADM-09 admin uploads, previews and publishes with the sensitive details co
   // Processing becomes Draft through polling, then preview it.
   const row = page.getByRole("button", { name: `Preview ${label}` });
   await expect(row).toBeVisible({ timeout: 30_000 });
-  await expect(async () => {
-    await row.click();
-    const preview = page.getByRole("dialog", { name: label });
-    await expect(preview.getByRole("button", { name: "Publish this version" })).toBeVisible({ timeout: 3_000 });
-  }).toPass({ timeout: 60_000 });
+  const item = page.getByText(label, { exact: true }).filter({ visible: true }).locator("..");
+  await expect(item.getByText("Draft", { exact: true })).toBeVisible({ timeout: 60_000 });
+  await row.click();
 
   const preview = page.getByRole("dialog", { name: label });
   await preview.getByRole("button", { name: "Publish this version" }).click();

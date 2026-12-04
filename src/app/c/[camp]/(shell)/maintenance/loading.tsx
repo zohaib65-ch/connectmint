@@ -1,5 +1,5 @@
-import { SectionLoading } from "@/components/layout/SectionStates";
+import { ListSkeleton } from "@/features/maintenance/components/Skeletons";
 
 export default function Loading() {
-  return <SectionLoading />;
+  return <ListSkeleton label="Loading maintenance requests" rows={5} />;
 }

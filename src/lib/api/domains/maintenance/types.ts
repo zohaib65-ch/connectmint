@@ -1,14 +1,7 @@
 // Maintenance domain shapes (docs/api-contract.md § Maintenance).
 
 export type RequestStatus =
-  | "submitted"
-  | "assigned"
-  | "in_progress"
-  | "awaiting_parts_or_access"
-  | "completed"
-  | "closed"
-  | "reopened"
-  | "cancelled";
+  "submitted" | "assigned" | "in_progress" | "awaiting_parts_or_access" | "completed" | "closed" | "reopened" | "cancelled";
 
 export type Urgency = "low" | "normal" | "high" | "emergency";
 export type Priority = "P1" | "P2" | "P3" | "P4";
@@ -164,7 +157,15 @@ export type TriageInput = { priority?: Priority; scheduledVisit?: ScheduledVisit
 
 export type BulkAssignResult = { results: { requestId: string; reference: string; ok: boolean; code?: string; detail?: string }[] };
 
-export type CrewMember = { id: string; name: string; avatarUrl?: string; active: boolean; open: number; inProgress: number; overdue: number };
+export type CrewMember = {
+  id: string;
+  name: string;
+  avatarUrl?: string;
+  active: boolean;
+  open: number;
+  inProgress: number;
+  overdue: number;
+};
 
 // Routing
 
@@ -211,7 +212,8 @@ export type Inbox = {
  * Contract types plus the resident and crew emails the flow sends (confirmation, assignment, message_reply):
  * added so every email shows in the delivery log (see the report's contract notes).
  */
-export type DeliveryType = "new_request" | "status_change" | "escalation" | "verification" | "test" | "confirmation" | "assignment" | "message_reply";
+export type DeliveryType =
+  "new_request" | "status_change" | "escalation" | "verification" | "test" | "confirmation" | "assignment" | "message_reply";
 export type DeliveryStatus = "queued" | "sent" | "delivered" | "bounced" | "failed" | "skipped_unverified";
 
 export type Delivery = {
@@ -229,7 +231,14 @@ export type Delivery = {
   previewLink?: string;
 };
 
-export type DeliveryQuery = { status?: DeliveryStatus; type?: DeliveryType; recipientId?: string; requestId?: string; cursor?: string; limit?: number };
+export type DeliveryQuery = {
+  status?: DeliveryStatus;
+  type?: DeliveryType;
+  recipientId?: string;
+  requestId?: string;
+  cursor?: string;
+  limit?: number;
+};
 
 export type InboundReply = {
   id: string;

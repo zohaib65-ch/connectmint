@@ -78,7 +78,9 @@ export function ReactionBar({ ctx, target, targetId, reactions, disabledReason, 
           <TooltipTrigger
             render={
               <PopoverTrigger
-                render={<Button type="button" variant="ghost" size="icon" className="size-11" aria-label="Add reaction" disabled={disabled} />}
+                render={
+                  <Button type="button" variant="ghost" size="icon" className="size-11" aria-label="Add reaction" disabled={disabled} />
+                }
               />
             }
           >

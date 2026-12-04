@@ -1,5 +1,5 @@
-import { SectionLoading } from "@/components/layout/SectionStates";
+import { CardsSkeleton } from "@/features/maintenance/components/Skeletons";
 
 export default function Loading() {
-  return <SectionLoading />;
+  return <CardsSkeleton />;
 }

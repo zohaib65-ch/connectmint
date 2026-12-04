@@ -146,9 +146,33 @@ function posts(): SeedPost[] {
       body: "Photos from the beach clean-up on Saturday, plus the sign-up sheet for next month. 41 bags collected.",
       minutesAgo: 26 * H,
       attachments: [
-        { id: "att_beach1", type: "image", name: "Volunteers on the beach at sunrise", url: svgPhoto("Beach clean-up", "#BFE3F2", "#E9D8A6"), size: 412_000, width: 800, height: 600 },
-        { id: "att_beach2", type: "image", name: "Bags of collected rubbish by the car park", url: svgPhoto("41 bags", "#CDE7F0", "#D8C38E"), size: 388_000, width: 800, height: 600 },
-        { id: "att_beach3", type: "image", name: "Children sorting plastic for recycling", url: svgPhoto("Sorting", "#D6EEF5", "#C9E4CA"), size: 401_000, width: 800, height: 600 },
+        {
+          id: "att_beach1",
+          type: "image",
+          name: "Volunteers on the beach at sunrise",
+          url: svgPhoto("Beach clean-up", "#BFE3F2", "#E9D8A6"),
+          size: 412_000,
+          width: 800,
+          height: 600,
+        },
+        {
+          id: "att_beach2",
+          type: "image",
+          name: "Bags of collected rubbish by the car park",
+          url: svgPhoto("41 bags", "#CDE7F0", "#D8C38E"),
+          size: 388_000,
+          width: 800,
+          height: 600,
+        },
+        {
+          id: "att_beach3",
+          type: "image",
+          name: "Children sorting plastic for recycling",
+          url: svgPhoto("Sorting", "#D6EEF5", "#C9E4CA"),
+          size: 401_000,
+          width: 800,
+          height: 600,
+        },
         { id: "att_beach_pdf", type: "file", name: "Clean-up sign-up sheet.pdf", url: "#", size: 96_000 },
       ],
       reactions: { heart: ["u_noor", "x_amara", "u_grace", "x_wei"], thanks: ["u_aiko"] },
@@ -326,7 +350,15 @@ function comments(): SeedComment[] {
   );
   list.push(
     { id: "wr_d1", postId: "wp_ladder", parentId: "wc_deleted", authorId: "x_hassan", body: "What was this about?", minutesAgo: 22 },
-    { id: "wr_d2", postId: "wp_ladder", parentId: "wc_deleted", authorId: "x_tariq", body: "Wrong thread, sorry.", minutesAgo: 21, mentions: ["x_hassan"] },
+    {
+      id: "wr_d2",
+      postId: "wp_ladder",
+      parentId: "wc_deleted",
+      authorId: "x_tariq",
+      body: "Wrong thread, sorry.",
+      minutesAgo: 21,
+      mentions: ["x_hassan"],
+    },
   );
   // Short threads elsewhere.
   list.push(

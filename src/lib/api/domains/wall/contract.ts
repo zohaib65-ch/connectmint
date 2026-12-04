@@ -58,7 +58,13 @@ export interface WallApi {
   // GET /camps/{campId}/wall/comments/{commentId}/replies?cursor&limit (404)
   wallCommentReplies(session: Session, campId: string, commentId: string, query: PageQuery): Promise<ReplyPage>;
   // POST /camps/{campId}/wall/posts/{postId}/comments + Idempotency-Key (403 not_verified; 409 post_removed; 422; 429)
-  createWallComment(session: Session, campId: string, postId: string, input: CreateCommentInput, idempotencyKey?: string): Promise<WallComment>;
+  createWallComment(
+    session: Session,
+    campId: string,
+    postId: string,
+    input: CreateCommentInput,
+    idempotencyKey?: string,
+  ): Promise<WallComment>;
   // PATCH /camps/{campId}/wall/comments/{commentId} { body, mentions? } + If-Match (403; 412)
   updateWallComment(
     session: Session,

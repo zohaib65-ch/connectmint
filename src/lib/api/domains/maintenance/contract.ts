@@ -49,7 +49,13 @@ export interface MaintenanceApi {
   // GET /camps/{campId}/maintenance/requests/{requestId} (role projection; 404 outside the caller's reach)
   maintenanceRequest(session: Session, campId: string, requestId: string): Promise<MaintenanceRequest>;
   // PATCH /camps/{campId}/maintenance/requests/{requestId} (If-Match; requester household while submitted)
-  editMaintenanceRequest(session: Session, campId: string, requestId: string, input: EditRequestInput, version: number): Promise<MaintenanceRequest>;
+  editMaintenanceRequest(
+    session: Session,
+    campId: string,
+    requestId: string,
+    input: EditRequestInput,
+    version: number,
+  ): Promise<MaintenanceRequest>;
   // POST /camps/{campId}/maintenance/requests/{requestId}/cancel (If-Match; 409 already_assigned)
   cancelMaintenanceRequest(session: Session, campId: string, requestId: string, version: number): Promise<MaintenanceRequest>;
   // POST /camps/{campId}/maintenance/requests/{requestId}/status (If-Match; 409 invalid_transition, 422 note_required)
@@ -89,7 +95,13 @@ export interface MaintenanceApi {
   // POST /camps/{campId}/maintenance/requests/{requestId}/confirm-resolved (If-Match)
   confirmMaintenanceResolved(session: Session, campId: string, requestId: string, version: number): Promise<RequestChange>;
   // POST /camps/{campId}/maintenance/requests/{requestId}/close (If-Match)
-  closeMaintenanceRequest(session: Session, campId: string, requestId: string, note: string | undefined, version: number): Promise<RequestChange>;
+  closeMaintenanceRequest(
+    session: Session,
+    campId: string,
+    requestId: string,
+    note: string | undefined,
+    version: number,
+  ): Promise<RequestChange>;
   // GET /camps/{campId}/maintenance/requests/{requestId}/messages?visibility
   maintenanceMessages(
     session: Session,
@@ -106,7 +118,12 @@ export interface MaintenanceApi {
     idempotencyKey: string,
   ): Promise<MaintenanceMessage>;
   // POST /camps/{campId}/maintenance/requests/{requestId}/photos (Idempotency-Key; 409 photo_limit_reached)
-  addMaintenancePhotos(session: Session, campId: string, requestId: string, photoUploadIds: string[]): Promise<{ photos: MaintenanceRequest["photos"]; entry: TimelineEntry }>;
+  addMaintenancePhotos(
+    session: Session,
+    campId: string,
+    requestId: string,
+    photoUploadIds: string[],
+  ): Promise<{ photos: MaintenanceRequest["photos"]; entry: TimelineEntry }>;
   // GET /camps/{campId}/maintenance/requests/{requestId}/timeline (oldest first)
   maintenanceTimeline(session: Session, campId: string, requestId: string): Promise<{ items: TimelineEntry[]; nextCursor: string | null }>;
   // GET /camps/{campId}/maintenance/crew (requires maintenance.manage)
@@ -117,11 +134,22 @@ export interface MaintenanceApi {
   // POST /camps/{campId}/maintenance/routing/rules
   createRoutingRule(session: Session, campId: string, input: RoutingRuleInput): Promise<RoutingRule>;
   // PATCH /camps/{campId}/maintenance/routing/rules/{ruleId} (If-Match)
-  updateRoutingRule(session: Session, campId: string, ruleId: string, input: Partial<RoutingRuleInput>, version: number): Promise<RoutingRule>;
+  updateRoutingRule(
+    session: Session,
+    campId: string,
+    ruleId: string,
+    input: Partial<RoutingRuleInput>,
+    version: number,
+  ): Promise<RoutingRule>;
   // DELETE /camps/{campId}/maintenance/routing/rules/{ruleId} (If-Match)
   deleteRoutingRule(session: Session, campId: string, ruleId: string, version: number): Promise<void>;
   // PUT /camps/{campId}/maintenance/routing/rules/order (If-Match: list version)
-  reorderRoutingRules(session: Session, campId: string, ruleIds: string[], version: number): Promise<{ items: RoutingRule[]; version: number }>;
+  reorderRoutingRules(
+    session: Session,
+    campId: string,
+    ruleIds: string[],
+    version: number,
+  ): Promise<{ items: RoutingRule[]; version: number }>;
   // POST /camps/{campId}/maintenance/routing/test-match
   testRoutingMatch(
     session: Session,

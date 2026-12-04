@@ -14,6 +14,7 @@ export function toMembership(camp: SeedCamp, person: SeedPerson): Membership | n
   const m = person.memberships.find((x) => x.campId === camp.id);
   if (!m) return null;
   const labels = m.roles.filter((r) => r !== "guardian" || m.roles.length === 1).map((r) => roleLabels[r]);
+  const household = m.householdId ? store().households.find((h) => h.id === m.householdId) : undefined;
   return {
     campId: camp.id,
     slug: camp.slug,
@@ -29,6 +30,7 @@ export function toMembership(camp: SeedCamp, person: SeedPerson): Membership | n
     membershipStatus: m.status ?? "active",
     roles: m.roles,
     roleLabel: labels.join(", "),
+    ...(household ? { household: { id: household.id, houseNumber: household.houseNumber } } : {}),
   };
 }
 
@@ -58,7 +60,7 @@ export function deriveAccess(camp: SeedCamp, person: SeedPerson): Access {
     roles: m.roles.map((role) => ({ role, scope: camp_ })),
     permissions,
     blocked: [],
-    flags: { isVerifiedAdult: m.roles.includes("resident"), isMinor: false },
+    flags: { isVerifiedAdult: m.roles.includes("resident") && !m.unverified, isMinor: false },
     version: s.sequence,
   };
 }

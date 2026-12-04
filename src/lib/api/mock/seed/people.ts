@@ -251,7 +251,9 @@ export type SeedPerson = {
     roles: RoleKey[];
     householdId?: string;
     committeeIds?: string[];
-    coordinatorArea?: "social" | "children" | "bus";
+    coordinatorArea?: "social" | "children" | "bus" | "maintenance";
+    /** Resident whose adult verification is still pending (flags.isVerifiedAdult false). */
+    unverified?: boolean;
     employerHouseholdIds?: string[];
     /** Waiting for a camp admin to verify the household; absent means active. */
     status?: "pending_verification";
@@ -402,6 +404,41 @@ export const people: SeedPerson[] = [
     directoryVisible: true,
     memberships: [{ campId: "camp_birch", roles: ["resident"], householdId: "hh_b27" }],
   },
+  {
+    id: "u_hana",
+    name: "Hana Yilmaz",
+    email: "hana.yilmaz@alder.example",
+    directoryVisible: false,
+    memberships: [{ campId: "camp_alder", roles: ["coordinator"], coordinatorArea: "maintenance" }],
+  },
+  {
+    id: "crw_omar",
+    name: "Omar Farouk",
+    email: "omar.farouk@alder.example",
+    directoryVisible: false,
+    memberships: [{ campId: "camp_alder", roles: ["maintenance_crew"] }],
+  },
+  {
+    id: "u_mei",
+    name: "Mei Lin",
+    email: "mei.lin@alder.example",
+    directoryVisible: false,
+    memberships: [{ campId: "camp_alder", roles: ["resident"], householdId: "hh_310", unverified: true }],
+  },
+  {
+    id: "u_maribel",
+    name: "Maribel Santos",
+    email: "maribel.santos@alder.example",
+    directoryVisible: false,
+    memberships: [{ campId: "camp_alder", roles: ["household_staff"], employerHouseholdIds: ["hh_214", "hh_305"] }],
+  },
+  {
+    id: "u_joy",
+    name: "Joy Mwangi",
+    email: "joy.mwangi@alder.example",
+    directoryVisible: false,
+    memberships: [{ campId: "camp_alder", roles: ["household_staff"], employerHouseholdIds: [] }],
+  },
 ];
 
 /** Account switcher entries (mock mode). Keys match docs/api-contract.md § Staging seed where they overlap. */
@@ -422,6 +459,11 @@ export const demoAccounts: { key: string; personId: string; description: string 
   { key: "crew", personId: "u_ravi", description: "Maintenance crew" },
   { key: "adminB", personId: "u_eleanor", description: "Camp admin, Birch Hollow" },
   { key: "residentB", personId: "u_ama", description: "Resident, Birch Hollow" },
+  { key: "maintenanceCoord", personId: "u_hana", description: "Maintenance coordinator (maintenance.manage), not a resident" },
+  { key: "crew2", personId: "crw_omar", description: "Second maintenance crew member" },
+  { key: "unverifiedResident", personId: "u_mei", description: "Resident awaiting adult verification, House 310" },
+  { key: "staffTwoHouseholds", personId: "u_maribel", description: "Household staff for Houses 214 and 305" },
+  { key: "staffNoHousehold", personId: "u_joy", description: "Household staff not linked to a household yet" },
 ];
 
 export const DEMO_PASSWORD = "connectmint-demo";

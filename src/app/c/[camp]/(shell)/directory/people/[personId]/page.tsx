@@ -16,6 +16,8 @@ import { getInviteTargets, getPerson } from "@/features/directory/api";
 import { ContactActions } from "@/features/directory/components/ContactActions";
 import { PersonAvatar } from "@/features/directory/components/PersonAvatar";
 import { RetryError } from "@/features/directory/components/RetryError";
+import { getEmergencyContacts } from "@/features/guide/api";
+import { ReportPersonAction } from "@/features/wall";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -26,7 +28,11 @@ export default function PersonPage({ params }: { params: Promise<{ camp: string;
       {async ({ camp }) => {
         const base = `/c/${camp.slug}`;
         const { personId } = await params;
-        const [result, targets] = await Promise.all([getPerson(camp.campId, personId), getInviteTargets(camp.campId, personId)]);
+        const [result, targets, emergencyContacts] = await Promise.all([
+          getPerson(camp.campId, personId),
+          getInviteTargets(camp.campId, personId),
+          getEmergencyContacts(camp.campId),
+        ]);
         const back = { label: "Directory", href: `${base}/directory` };
         if (!result.ok && result.problem.status === 404)
           return (
@@ -86,7 +92,20 @@ export default function PersonPage({ params }: { params: Promise<{ camp: string;
               const sharesMore = Boolean(person.bio || person.phone || person.email || interests?.length || memberships.length);
               return (
                 <div className="mx-auto max-w-[960px]">
-                  <PageHeader title={person.name} breadcrumbs={[back, { label: person.name }]} />
+                  <PageHeader
+                    title={person.name}
+                    breadcrumbs={[back, { label: person.name }]}
+                    actions={
+                      viewer.isSelf ? null : (
+                        <ReportPersonAction
+                          campId={camp.campId}
+                          personId={person.id}
+                          personName={person.name}
+                          emergencyContacts={emergencyContacts}
+                        />
+                      )
+                    }
+                  />
                   <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
                     <SectionCard title="Contact" className="h-fit">
                       <div className="flex flex-col gap-4">
