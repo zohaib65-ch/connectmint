@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export function ContactList({ contacts }: { contacts: GuideContact[] }) {
   const action = cn(buttonVariants({ variant: "outline" }), "h-11 w-full sm:w-auto");
   return (
-    <ul aria-label="Contacts" className="divide-y rounded-card border bg-card">
+    <ul aria-label="Contacts" className="divide-y rounded-card border bg-card shadow-card">
       {contacts.map((c) => (
         <li key={c.id} className="flex flex-col gap-3 p-4">
           <div>

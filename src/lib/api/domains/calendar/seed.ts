@@ -155,7 +155,7 @@ const H = 60;
 const D = 24 * 60;
 const noorHome = ["u_noor", "u_karim"];
 const bus2 = { type: "bus" as const, id: "bus_2", label: "Bus 2" };
-const social = { type: "committee" as const, id: "com_social", label: "Social committee" };
+const social = { type: "committee" as const, id: "cmt_social", label: "Social committee" };
 const runners = { type: "group" as const, id: "grp_runners", label: "Morning runners" };
 
 /** 27 more for House 214, so Noor has 30 over a week with 6 unread and 2 urgent. */
@@ -521,7 +521,7 @@ export const calendarSeed = {
     {
       id: "evt_desert",
       campId: "camp_alder",
-      committeeId: "com_social",
+      committeeId: "cmt_social",
       title: "Desert camping weekend",
       dayOffset: 11,
       start: "16:00",
@@ -532,7 +532,7 @@ export const calendarSeed = {
     {
       id: "evt_yoga",
       campId: "camp_alder",
-      committeeId: "com_social",
+      committeeId: "cmt_social",
       title: "Sunrise yoga on the lawn",
       dayOffset: 2,
       start: "06:30",
@@ -543,7 +543,7 @@ export const calendarSeed = {
     {
       id: "evt_seed_swap",
       campId: "camp_birch",
-      committeeId: "com_garden",
+      committeeId: "cmt_birch_garden",
       title: "Seed swap",
       dayOffset: 8,
       start: "14:00",
@@ -556,7 +556,7 @@ export const calendarSeed = {
     {
       id: "mtg_social_next",
       campId: "camp_alder",
-      committeeId: "com_social",
+      committeeId: "cmt_social",
       title: "Social committee meeting",
       dayOffset: 7,
       start: "17:00",
@@ -565,7 +565,7 @@ export const calendarSeed = {
     {
       id: "mtg_children_1",
       campId: "camp_alder",
-      committeeId: "com_children",
+      committeeId: "cmt_children",
       title: "Children's committee meeting",
       dayOffset: 3,
       start: "19:30",
@@ -574,7 +574,7 @@ export const calendarSeed = {
     {
       id: "mtg_children_2",
       campId: "camp_alder",
-      committeeId: "com_children",
+      committeeId: "cmt_children",
       title: "Children's committee meeting",
       dayOffset: 17,
       start: "19:30",
@@ -583,7 +583,7 @@ export const calendarSeed = {
     {
       id: "mtg_garden",
       campId: "camp_birch",
-      committeeId: "com_garden",
+      committeeId: "cmt_birch_garden",
       title: "Garden club planning",
       dayOffset: 5,
       start: "18:00",

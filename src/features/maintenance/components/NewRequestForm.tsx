@@ -171,7 +171,7 @@ export function NewRequestForm({ campId, base, isStaff, houseNumber, categories,
   );
 
   return (
-    <form noValidate onSubmit={submit} className="mx-auto flex w-full max-w-[720px] flex-col gap-8 pb-24 lg:pb-0">
+    <form noValidate onSubmit={submit} className="flex w-full max-w-[720px] flex-col gap-8 pb-24 lg:pb-0">
       {!online ? (
         <Alert>
           <WifiOffIcon aria-hidden />

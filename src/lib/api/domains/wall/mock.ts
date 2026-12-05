@@ -1,6 +1,6 @@
 import "server-only";
+import { publishedEvent } from "../events/mock";
 import { mockUploadUrl } from "../../mock/uploads";
-import { addDaysToLocalDate, localDateInZone, zonedToUtc } from "@/lib/format/date";
 import { can, hasRole } from "@/lib/permissions/access";
 import { conflict, forbidden, notFound, problem, validation } from "../../errors";
 import { accessIn, defineDomainStore, delay } from "../../mock/core";
@@ -271,7 +271,6 @@ function requireVerified(verified: boolean) {
   if (!verified) throw problem(403, "not_verified", "Verify your household", "Verify your household to post on the wall.");
 }
 
-
 function rateLimit(personId: string) {
   const now = Date.now();
   const times = (db().postTimes.get(personId) ?? []).filter((t) => now - t < RATE_WINDOW);
@@ -459,16 +458,16 @@ function attachmentsFrom(campId: string, uploadIds: string[] = []): WallAttachme
 function mentionIds(campId: string, ids: string[] = [], author: string): string[] {
   // Mentions only reach adults with wall access who haven't blocked the author (WALL-9).
   const blockers = whoBlocked(campId, author);
+  const blocked = blockedBy(campId, author);
   return [...new Set(ids)].filter((id) => {
     const m = memberOf(campId, id);
-    return m && m.wallAccess && !m.minor && !blockers.has(id);
+    return m && m.wallAccess && !m.minor && !blockers.has(id) && !blocked.has(id);
   });
 }
 
+/** Published events come from the events domain. */
 function sharedEvent(campId: string, eventId: string) {
-  const e = store().events.find((x) => x.id === eventId && x.campId === campId);
-  if (!e || e.status !== "published") return null;
-  return e;
+  return publishedEvent(campId, eventId);
 }
 
 const fire = (campId: string, type: string, data: unknown, actor?: string) =>
@@ -524,7 +523,13 @@ function ensureTimer() {
 // ---- Moderation helpers ----
 
 const sourceOf = (t: ReportTargetType): ModerationItem["source"] =>
-  t === "group_message" ? "groups" : t === "feedback_idea" || t === "feedback_comment" ? "feedback" : "wall";
+  t === "group_message"
+    ? "groups"
+    : t === "feedback_idea" || t === "feedback_comment"
+      ? "feedback"
+      : t === "profile"
+        ? "directory_profile"
+        : "wall";
 
 function contentOf(m: ModRec): { body: string; attachments: WallAttachment[]; state: ModerationItem["contentState"]; postId?: string } {
   if (m.targetType === "wall_post") {
@@ -558,6 +563,26 @@ function itemOut(m: ModRec): ModerationItem {
     contentState: content.state,
     postId: content.postId,
   };
+}
+
+/**
+ * Demo scenario (moderationCoord): the camp admin revokes this coordinator's moderation delegation right after their
+ * first decision. Later calls get 403 and the open page hears `user.access` on `user:{id}`.
+ */
+const REVOKED_AFTER_FIRST_DECISION = new Set(["u_nadia"]);
+function revokeAfterFirstDecision(campId: string, personId: string) {
+  if (!REVOKED_AFTER_FIRST_DECISION.has(personId)) return;
+  const m = store()
+    .people.find((p) => p.id === personId)
+    ?.memberships.find((x) => x.campId === campId);
+  if (m?.coordinatorArea !== "moderation") return;
+  delete m.coordinatorArea;
+  emit(campId, {
+    topic: `user:${personId}`,
+    type: "user.access",
+    occurredAt: new Date().toISOString(),
+    data: { reason: "delegation_revoked" },
+  });
 }
 
 const isOpen = (s: ModerationStatus) => s === "open" || s === "escalated";
@@ -999,17 +1024,16 @@ export const wallMock: WallApi = {
 
   async wallSharedEvent(session, campId, eventId) {
     await delay();
-    const { camp } = wallAccess(session, campId);
+    wallAccess(session, campId);
     const e = sharedEvent(campId, eventId);
     if (!e) throw notFound();
-    const local = addDaysToLocalDate(localDateInZone(new Date(), camp.timeZone), e.dayOffset);
     return {
       id: e.id,
       title: e.title,
-      startsAt: zonedToUtc(local, e.start, camp.timeZone),
-      endsAt: zonedToUtc(local, e.end, camp.timeZone),
+      startsAt: e.startsAt,
+      endsAt: e.endsAt,
       venue: e.venue,
-      capacity: e.capacity,
+      capacity: e.capacity || undefined,
       going: e.going,
       status: "published",
       official: e.official,
@@ -1191,6 +1215,7 @@ export const wallMock: WallApi = {
     m.status = action;
     m.version += 1;
     m.history.push({ id: `${m.id}_h${m.history.length + 1}`, actor: ref(campId, person.id), action, reason, at: new Date().toISOString() });
+    revokeAfterFirstDecision(campId, person.id);
     return { item: itemOut(m), history: m.history };
   },
 

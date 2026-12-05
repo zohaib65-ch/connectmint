@@ -12,11 +12,11 @@ function Header() {
 /** MNT-01 and MNT-04 shape: header, tab bar, rows (title line, badge pill, meta line). */
 export function ListSkeleton({ label, rows = 5, stats = false }: { label: string; rows?: number; stats?: boolean }) {
   return (
-    <div role="status" aria-label={label} className="mx-auto w-full max-w-[960px]">
+    <div role="status" aria-label={label} className="w-full">
       <Header />
       {stats ? <Skeleton className="mb-4 h-20 w-full" /> : null}
       <Skeleton className="mb-4 h-11 w-72 max-w-full" />
-      <div className="divide-y rounded-card border bg-card">
+      <div className="divide-y rounded-card border bg-card shadow-card">
         {Array.from({ length: rows }, (_, i) => (
           <div key={i} className="space-y-2 px-4 py-3">
             <Skeleton className="h-4 w-48" />
@@ -32,7 +32,7 @@ export function ListSkeleton({ label, rows = 5, stats = false }: { label: string
 /** MNT-02: field-shaped blocks per section. */
 export function FormSkeleton() {
   return (
-    <div role="status" aria-label="Loading the request form" className="mx-auto w-full max-w-[720px]">
+    <div role="status" aria-label="Loading the request form" className="w-full max-w-[720px]">
       <Header />
       {Array.from({ length: 5 }, (_, i) => (
         <div key={i} className="mb-6 space-y-2">
@@ -50,7 +50,7 @@ export function DetailSkeleton() {
     <div role="status" aria-label="Loading the request" className="grid gap-6 lg:grid-cols-12">
       <div className="space-y-4 lg:col-span-8">
         <Skeleton className="h-8 w-80 max-w-full" />
-        <div className="space-y-2 rounded-card border bg-card p-4">
+        <div className="space-y-2 rounded-card border bg-card p-4 shadow-card">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-4 w-full max-w-md" />
           ))}
@@ -72,11 +72,11 @@ export function DetailSkeleton() {
 /** MNT-05: tab bar and three job cards. */
 export function CardsSkeleton() {
   return (
-    <div role="status" aria-label="Loading your jobs" className="mx-auto w-full max-w-[880px]">
+    <div role="status" aria-label="Loading your jobs" className="w-full">
       <Header />
       <Skeleton className="mb-4 h-11 w-80 max-w-full" />
       {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="mb-4 space-y-2 rounded-card border bg-card p-4">
+        <div key={i} className="mb-4 space-y-2 rounded-card border bg-card p-4 shadow-card">
           <Skeleton className="h-5 w-56" />
           <Skeleton className="h-5 w-40 rounded-full" />
           <Skeleton className="h-4 w-64" />
@@ -93,7 +93,7 @@ export function LinkSkeleton() {
     <div
       role="status"
       aria-label="Opening link"
-      className="mx-auto mt-[15vh] w-full max-w-[480px] space-y-4 rounded-card border bg-card p-6"
+      className="mx-auto mt-[15vh] w-full max-w-[480px] space-y-4 rounded-card border bg-card p-6 shadow-card"
     >
       <Skeleton className="size-12 rounded-full" />
       <Skeleton className="h-5 w-3/4" />

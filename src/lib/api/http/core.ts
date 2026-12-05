@@ -19,12 +19,14 @@ export async function request<T>(
   path: string,
   body?: unknown,
   ifMatch?: string,
+  /** Reuse a caller's key (offline outbox replays); a fresh one is generated otherwise. */
+  idempotencyKey?: string,
 ): Promise<{ data: T; response: Response }> {
   const headers: Record<string, string> = { accept: "application/json" };
   if (body !== undefined) headers["content-type"] = "application/json";
   if (session?.token) headers.cookie = `${SESSION_COOKIE}=${session.token}`;
   if (ifMatch) headers["if-match"] = ifMatch;
-  if (method !== "GET") headers["idempotency-key"] = crypto.randomUUID();
+  if (method !== "GET") headers["idempotency-key"] = idempotencyKey ?? crypto.randomUUID();
   const response = await fetch(`${baseUrl()}${path}`, {
     method,
     headers,

@@ -21,7 +21,7 @@ const initials = (name: string) =>
     .slice(0, 2)
     .join("");
 
-const linkClass = "inline-flex min-h-11 items-center text-[var(--spruce)] underline underline-offset-4";
+const linkClass = "inline-flex min-h-11 items-center text-primary underline underline-offset-4";
 
 /** AUTH-08: only the signed-in user's own memberships, last opened first, then by name. */
 export async function CommunityList() {

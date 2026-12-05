@@ -15,7 +15,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useOnline } from "@/hooks/use-online";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import type { SharedEvent, WallPostKind } from "@/lib/api/domains/wall/types";
 import type { Problem } from "@/lib/api/problem";
 import { makeUploader } from "@/lib/uploads/upload";
@@ -58,6 +60,7 @@ type Errors = Partial<Record<"body" | "question" | "options" | "closes" | "form"
 /** WallComposer: kind toggle, text with mentions and emoji, photos and files, poll builder and a shared event chip. */
 export function WallComposer({ ctx, initialEvent, eventProblem, onSubmit, onQueue, textRef }: Props) {
   const online = useOnline();
+  const mobile = useIsMobile();
   const id = useId();
   const [open, setOpen] = useState(Boolean(initialEvent));
   const [kind, setKind] = useState<WallPostKind>("post");
@@ -170,21 +173,6 @@ export function WallComposer({ ctx, initialEvent, eventProblem, onSubmit, onQueu
       setErrors({ form: problem.code === "event_not_shareable" ? "That event can't be shared." : "Your post wasn't sent. Try again." });
   };
 
-  if (!open) {
-    return (
-      <Button
-        variant="outline"
-        className="h-12 w-full justify-start rounded-card bg-card px-4 text-muted-foreground"
-        onClick={() => {
-          setOpen(true);
-          setTimeout(() => ref.current?.focus(), 0);
-        }}
-      >
-        Share something with the camp
-      </Button>
-    );
-  }
-
   const queueable = kind === "post" || kind === "question";
   const kinds: { value: WallPostKind; label: string }[] = [
     { value: "post", label: "Post" },
@@ -193,8 +181,26 @@ export function WallComposer({ ctx, initialEvent, eventProblem, onSubmit, onQueu
     ...(ctx.canAnnounce ? [{ value: "announcement" as const, label: "Announcement" }] : []),
   ];
 
-  return (
-    <form noValidate onSubmit={submit} aria-label="New post" className="flex flex-col gap-4 rounded-card border border-border bg-card p-4">
+  const trigger = (
+    <Button
+      variant="outline"
+      className="h-12 w-full justify-start rounded-card bg-card px-4 text-muted-foreground"
+      onClick={() => {
+        setOpen(true);
+        setTimeout(() => ref.current?.focus(), 50);
+      }}
+    >
+      Share something with the camp
+    </Button>
+  );
+
+  const form = (
+    <form
+      noValidate
+      onSubmit={submit}
+      aria-label="New post"
+      className={mobile ? "flex flex-col gap-4 px-4 pb-4" : "flex flex-col gap-4 rounded-card border border-border bg-card p-4"}
+    >
       {eventProblem ? (
         <Alert>
           <AlertDescription>That event can&apos;t be shared. It may not be published yet.</AlertDescription>
@@ -377,4 +383,22 @@ export function WallComposer({ ctx, initialEvent, eventProblem, onSubmit, onQueu
       </div>
     </form>
   );
+
+  // Mobile: a single-line trigger that slides up a Drawer. Desktop: the composer expands inline.
+  if (mobile) {
+    return (
+      <>
+        {trigger}
+        <Drawer open={open} onOpenChange={(o) => !pending && setOpen(o)}>
+          <DrawerContent className="max-h-[92vh]">
+            <DrawerHeader>
+              <DrawerTitle className="font-heading">New post</DrawerTitle>
+            </DrawerHeader>
+            <div className="overflow-y-auto">{form}</div>
+          </DrawerContent>
+        </Drawer>
+      </>
+    );
+  }
+  return open ? form : trigger;
 }

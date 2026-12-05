@@ -3,6 +3,11 @@
 
 import {
   BellIcon,
+  BookOpenIcon,
+  ContactIcon,
+  HandshakeIcon,
+  HousePlusIcon,
+  NewspaperIcon,
   BuildingIcon,
   BusFrontIcon,
   CalendarDaysIcon,
@@ -42,6 +47,11 @@ export const navIcons = {
   notifications: BellIcon,
   admin: ShieldCheckIcon,
   settings: SettingsIcon,
+  guide: BookOpenIcon,
+  directory: ContactIcon,
+  wall: NewspaperIcon,
+  groups: HandshakeIcon,
+  household: HousePlusIcon,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIconName = keyof typeof navIcons;

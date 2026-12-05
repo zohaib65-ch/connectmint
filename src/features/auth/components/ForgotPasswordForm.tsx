@@ -18,7 +18,7 @@ import { AuthCard } from "./AuthCard";
 import { ResendCodeButton } from "./ResendCodeButton";
 import { FormAlert } from "./ServerAlert";
 
-const linkClass = "text-[var(--spruce)] underline underline-offset-4";
+const linkClass = "text-primary underline underline-offset-4";
 const OFFLINE = "You're offline. Connect to send a reset link.";
 
 /** AUTH-02. Always shows the same confirmation (no account enumeration). */

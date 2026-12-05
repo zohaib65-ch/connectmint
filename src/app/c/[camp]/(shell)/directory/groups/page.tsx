@@ -41,7 +41,7 @@ export default function DirectoryGroupsPage({
         const header = <PageHeader title="Directory" description="Neighbours who share their profile with the camp." />;
         if (!isResident)
           return (
-            <div className="mx-auto max-w-[960px]">
+            <div className="w-full">
               {header}
               <DirectoryTabs base={base} active="groups" showGroups={false} />
               <PermissionDenied
@@ -60,7 +60,7 @@ export default function DirectoryGroupsPage({
         const result = await getGroups(camp.campId, { q: q || undefined, kind, category, page, limit: DIRECTORY_PAGE_SIZE });
         const canCreate = access.flags.isVerifiedAdult;
         return (
-          <div className="mx-auto max-w-[960px]">
+          <div className="w-full">
             <PageHeader
               title="Directory"
               description="Neighbours who share their profile with the camp."
@@ -98,7 +98,7 @@ export default function DirectoryGroupsPage({
                       )
                     ) : (
                       <>
-                        <ItemGroup className="gap-0 overflow-hidden rounded-card border bg-card">
+                        <ItemGroup className="gap-0 overflow-hidden rounded-card border bg-card shadow-card">
                           {data.items.map((g) => (
                             <GroupRow key={`${g.type}:${g.id}`} group={g} base={base} />
                           ))}

@@ -9,7 +9,7 @@ import type { CampResolution } from "@/lib/tenant/resolve";
  */
 export function TenantDenied({ resolution }: { resolution: Extract<CampResolution, { ok: false }> }) {
   return (
-    <div className="mx-auto w-full max-w-2xl py-12">
+    <div className="w-full max-w-2xl py-12">
       {resolution.reason === "tenant" ? (
         <PermissionDenied variant="tenant" />
       ) : (

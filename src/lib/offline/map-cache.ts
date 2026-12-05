@@ -7,7 +7,5 @@ export function cacheMapImages(urls: string[]): void {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
   const list = urls.filter(Boolean);
   if (!list.length) return;
-  navigator.serviceWorker.ready
-    .then((reg) => reg.active?.postMessage({ type: "cm:cache-map", urls: list }))
-    .catch(() => undefined);
+  navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type: "cm:cache-map", urls: list })).catch(() => undefined);
 }

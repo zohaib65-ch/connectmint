@@ -30,7 +30,7 @@ function NavList({ items, active }: { items: NavItem[]; active?: string }) {
               isActive={item.href === active}
               tooltip={item.label}
               render={<Link href={item.href} aria-current={item.href === active ? "page" : undefined} />}
-              className="h-10 data-[active=true]:font-medium"
+              className="h-10 rounded-full px-3 data-[active=true]:bg-sidebar-accent data-[active=true]:font-semibold data-[active=true]:text-sidebar-accent-foreground data-[active=true]:[&_svg]:text-sidebar-accent-foreground"
             >
               <Icon aria-hidden />
               <span>{item.label}</span>

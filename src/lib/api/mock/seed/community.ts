@@ -8,7 +8,7 @@ const gbp = (amountMinor: number): Money => ({ amountMinor, currency: "GBP" });
 
 export const committees = [
   {
-    id: "com_social",
+    id: "cmt_social",
     campId: "camp_alder",
     name: "Social committee",
     visibility: "public",
@@ -17,7 +17,7 @@ export const committees = [
     budget: { allocated: aed(2500000), committed: aed(620000), actual: aed(415050) },
   },
   {
-    id: "com_children",
+    id: "cmt_children",
     campId: "camp_alder",
     name: "Children's committee",
     visibility: "public",
@@ -26,7 +26,7 @@ export const committees = [
     budget: { allocated: aed(1200000), committed: aed(180000), actual: aed(96000) },
   },
   {
-    id: "com_welcome",
+    id: "cmt_welcome",
     campId: "camp_alder",
     name: "Welcome wagon",
     visibility: "private",
@@ -35,9 +35,9 @@ export const committees = [
     budget: { allocated: aed(300000), committed: aed(0), actual: aed(45000) },
   },
   {
-    id: "com_garden",
+    id: "cmt_birch_garden",
     campId: "camp_birch",
-    name: "Garden club",
+    name: "Garden committee",
     visibility: "public",
     chairId: "u_tom",
     memberIds: ["u_tom", "u_ama"],
@@ -49,7 +49,7 @@ export const events = [
   {
     id: "evt_spring_fair",
     campId: "camp_alder",
-    committeeId: "com_social",
+    committeeId: "cmt_social",
     title: "Spring fair",
     dayOffset: 4,
     start: "16:00",
@@ -63,7 +63,7 @@ export const events = [
   {
     id: "evt_fair_setup",
     campId: "camp_alder",
-    committeeId: "com_social",
+    committeeId: "cmt_social",
     title: "Spring fair setup",
     dayOffset: 0,
     start: "18:30",
@@ -77,7 +77,7 @@ export const events = [
   {
     id: "evt_movie",
     campId: "camp_alder",
-    committeeId: "com_children",
+    committeeId: "cmt_children",
     title: "Family movie night",
     dayOffset: 9,
     start: "19:00",
@@ -91,7 +91,7 @@ export const events = [
   {
     id: "evt_swim",
     campId: "camp_alder",
-    committeeId: "com_children",
+    committeeId: "cmt_children",
     title: "Swimming gala",
     dayOffset: 16,
     start: "09:00",
@@ -105,7 +105,7 @@ export const events = [
   {
     id: "evt_bulb",
     campId: "camp_birch",
-    committeeId: "com_garden",
+    committeeId: "cmt_birch_garden",
     title: "Bulb planting morning",
     dayOffset: 2,
     start: "10:00",
@@ -122,7 +122,7 @@ export const meetings = [
   {
     id: "mtg_social_mar",
     campId: "camp_alder",
-    committeeId: "com_social",
+    committeeId: "cmt_social",
     title: "Social committee meeting",
     dayOffset: 0,
     start: "17:00",

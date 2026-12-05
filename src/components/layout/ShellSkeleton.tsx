@@ -15,7 +15,7 @@ export function ShellSkeleton() {
           <Skeleton className="size-8" />
           <Skeleton className="h-5 w-32" />
         </div>
-        <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 pt-6 md:px-6 lg:px-8">
+        <div className="w-full space-y-6 px-4 pt-6 md:px-6 lg:px-8">
           <Skeleton className="h-8 w-48" />
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-48 w-full" />

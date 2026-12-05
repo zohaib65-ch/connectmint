@@ -12,6 +12,10 @@ export type SeedMapVersion = MapVersion & {
   readyAt: string | null;
   /** Shown to residents as "About this map". */
   description?: string;
+  /** Mock: after publishing, the PDF page previews keep rendering this long (MAP-01 "preview processing" state). */
+  previewRenderMs?: number;
+  /** When the published PDF's previews are ready; set on publish when previewRenderMs is set. */
+  previewReadyAt?: string;
 };
 
 const aiko = { id: "u_aiko", name: "Aiko Tanaka" };
@@ -121,5 +125,28 @@ export const seedMapVersions = (): SeedMapVersion[] => [
     sizeBytes: 1_500,
     sha256: "b2c4d6e8f0a2b4c6d8e0f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4",
     readyAt: "2026-01-08T14:11:00Z",
+  },
+  // Cedar Reach: nothing published yet (MAP-01 empty state). Its draft PDF renders previews for 2 minutes after
+  // publishing, so residents see "The map preview is still being prepared" before the map itself.
+  {
+    id: "mapv_cedar_2026",
+    campId: "camp_cedar",
+    label: "Cedar Reach site plan",
+    notes: "Developer's plan with the new access road. Check it before publishing.",
+    fileType: "pdf",
+    pageCount: 1,
+    width: 640,
+    height: 400,
+    url: "/mock/maps/cedar-site-plan.pdf",
+    previewImageUrl: "/mock/maps/cedar.svg",
+    pagePreviewUrls: ["/mock/maps/cedar.svg"],
+    status: "draft",
+    uploadedBy: { id: "u_hamad", name: "Hamad Al Balushi" },
+    createdAt: "2026-11-30T10:15:00+04:00",
+    version: 1,
+    sizeBytes: 1_100,
+    sha256: "d4e6f8a0b2c4d6e8f0a2b4c6d8e0f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6",
+    readyAt: "2026-11-30T10:16:00+04:00",
+    previewRenderMs: 120_000,
   },
 ];

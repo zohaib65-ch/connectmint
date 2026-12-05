@@ -17,7 +17,7 @@ export type Stage = {
 
 const stageIcon = { done: CheckIcon, current: CircleDotIcon, upcoming: CircleDashedIcon, rejected: XIcon } as const;
 const stageTone = {
-  done: "bg-[var(--spruce)] text-white border-[var(--spruce)]",
+  done: "bg-primary text-white border-primary",
   current: "bg-card text-info border-info",
   upcoming: "bg-card text-muted-foreground border-border",
   rejected: "bg-destructive text-white border-destructive",
@@ -90,7 +90,7 @@ export type AuditEntry = {
 /** Immutable history. Reversals are new entries that point at the entry they reverse. */
 export function AuditTimeline({ entries, timeZone }: { entries: AuditEntry[]; timeZone: string }) {
   return (
-    <ol className="divide-y rounded-card border bg-card">
+    <ol className="divide-y rounded-card border bg-card shadow-card">
       {entries.map((entry) => (
         <li key={entry.id} id={`audit-${entry.id}`} className="space-y-1 px-4 py-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">

@@ -21,7 +21,7 @@ export function QrCodeCard({ imageUrl, value, title, description }: QrCodeCardPr
     }
   };
   return (
-    <section aria-labelledby="qr-title" className="flex flex-col items-center gap-3 rounded-card border bg-card p-4 text-center">
+    <section aria-labelledby="qr-title" className="flex flex-col items-center gap-3 rounded-card border bg-card p-4 text-center shadow-card">
       <div>
         <h2 id="qr-title" className="text-base">
           {title}

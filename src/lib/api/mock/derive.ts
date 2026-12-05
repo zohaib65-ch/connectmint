@@ -81,6 +81,7 @@ export function rideStatus(camp: SeedCamp, depart: string, direction: "am" | "pm
   return reached.at(-1)?.status;
 }
 
+/** Bus, duty and maintenance items for today. Meetings and events are added by the caller from their domains (see mock/index.ts). */
 export function todayFor(camp: SeedCamp, person: SeedPerson, base: string): TodayItem[] {
   const s = store();
   const tz = camp.timeZone;
@@ -118,12 +119,6 @@ export function todayFor(camp: SeedCamp, person: SeedPerson, base: string): Toda
       end: at(0, shift.end),
       href: `${base}/bus`,
     });
-  }
-  for (const mtg of s.meetings.filter((x) => x.campId === camp.id && x.dayOffset === 0 && x.attendeeIds.includes(person.id))) {
-    items.push({ id: mtg.id, kind: "meeting", title: mtg.title, start: at(0, mtg.start), end: at(0, mtg.end), href: `${base}/committees` });
-  }
-  for (const evt of s.events.filter((x) => x.campId === camp.id && x.dayOffset === 0 && x.status === "published")) {
-    items.push({ id: evt.id, kind: "event", title: evt.title, start: at(0, evt.start), end: at(0, evt.end), href: `${base}/events` });
   }
   for (const req of s.maintenanceRequests.filter((x) => x.campId === camp.id && x.visit?.dayOffset === 0)) {
     const visible = req.householdId === household?.id || req.crewId === person.id;

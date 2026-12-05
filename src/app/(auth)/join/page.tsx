@@ -15,7 +15,7 @@ export default function JoinPage() {
     <AuthFrame>
       <Suspense
         fallback={
-          <div role="status" aria-label="Loading" className="w-full space-y-4 rounded-card border bg-card p-4 md:p-6 lg:max-w-[440px]">
+          <div role="status" aria-label="Loading" className="w-full space-y-4 rounded-card border bg-card p-4 md:p-6 lg:max-w-[440px] shadow-card">
             <Skeleton className="h-8 w-2/3" />
             <Skeleton className="h-10 w-full" />
           </div>

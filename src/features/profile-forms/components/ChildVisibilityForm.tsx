@@ -29,7 +29,7 @@ export function ChildVisibilityForm({ control, items }: { control: Control<Priva
       ) : (
         <div className="space-y-4">
           {items.map((child, i) => (
-            <FieldSet key={child.childId} className="rounded-card border bg-card p-4" data-testid="child-visibility">
+            <FieldSet key={child.childId} className="rounded-card border bg-card p-4 shadow-card" data-testid="child-visibility">
               <FieldLegend variant="label">
                 {child.firstName}, {child.age}
               </FieldLegend>

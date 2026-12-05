@@ -53,7 +53,7 @@ export default function HouseholdsPage({ params, searchParams }: { params: Promi
         ];
         const clearHref = hrefWithout(path, current, ["house", "status", "q"]);
         return (
-          <div className="mx-auto max-w-[960px]">
+          <div className="w-full">
             <PageHeader title="Directory" description="Neighbours who share their profile with the camp." />
             <DirectoryTabs base={base} active="households" showGroups={hasRole(access, "resident")} />
             <DirectorySearch placeholder="Search by house number or name" label="Search households">

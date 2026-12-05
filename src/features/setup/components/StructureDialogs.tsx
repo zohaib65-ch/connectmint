@@ -247,7 +247,7 @@ export function PolicyDialog({
             <Alert>
               <AlertDescription className="text-foreground">
                 Custom policy categories are included in Enterprise. Choose a standard category, or{" "}
-                <a href={billingHref} className="text-[var(--spruce)] underline underline-offset-4">
+                <a href={billingHref} className="text-primary underline underline-offset-4">
                   change your plan
                 </a>
                 .

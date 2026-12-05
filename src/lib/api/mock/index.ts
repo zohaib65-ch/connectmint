@@ -4,10 +4,14 @@
 import "server-only";
 import type { ConnectMintApi, CoreApi, MockControls } from "../contract";
 import { domainMocks, resetDomainStores } from "../domains/mock";
+import { committeeMembershipOf } from "../domains/committees/mock";
+import { seedCommittees } from "../domains/committees/seed";
+import { publishedEvents } from "../domains/events/mock";
 import { publishedMapOf } from "../domains/map/mock";
+import { upcomingMeetings } from "../domains/meetings/mock";
 import { authDb, isVerified, passwordOf, signInGuard } from "../domains/onboarding/mock";
 import { forbidden, notFound, problem, validation } from "../errors";
-import type { AppNotification, DemoAccount, HomeSummary } from "../types";
+import type { AppNotification, DemoAccount, HomeSummary, TodayItem } from "../types";
 import { deriveAccess, headcount, todayFor, toCamp, toMembership } from "./derive";
 import { tickLiveStatus } from "./realtime";
 import { delay, memberCamp, personFrom, requestTime, tokenFor } from "./core";
@@ -15,6 +19,7 @@ import { demoAccounts } from "./seed/people";
 import { emit, resetStore, store } from "./store";
 import { mockUploadUrl, recordMockUpload } from "./uploads";
 import { featuresForPlan } from "@/lib/entitlements/plans";
+import { addDaysToLocalDate, localDateInZone, zonedToUtc } from "@/lib/format/date";
 import {
   coreMuteTarget,
   emitUnread,
@@ -28,6 +33,24 @@ import {
   scheduleSimulatedNotification,
   upcomingFor,
 } from "../domains/calendar/home";
+
+/** Today strip: core items plus meetings (committees the person belongs to) and published events from their domains. */
+function todayWithDomains(camp: Parameters<typeof todayFor>[0], person: Parameters<typeof todayFor>[1], base: string): TodayItem[] {
+  const items = todayFor(camp, person, base);
+  const tz = camp.timeZone;
+  const today = localDateInZone(new Date(), tz);
+  const dayStart = zonedToUtc(today, "00:00", tz);
+  const dayEnd = zonedToUtc(addDaysToLocalDate(today, 1), "00:00", tz);
+  const isToday = (startsAt: string) => startsAt >= dayStart && startsAt < dayEnd;
+  const myCommittees = seedCommittees
+    .filter((c) => c.campId === camp.id && committeeMembershipOf(camp.id, c.id, person.id)?.isMember)
+    .map((c) => c.id);
+  for (const m of upcomingMeetings(camp.id, myCommittees).filter((x) => isToday(x.startsAt)))
+    items.push({ id: m.id, kind: "meeting", title: m.title, start: m.startsAt, end: m.endsAt, href: `${base}/committees/${m.committeeId}/meetings/${m.id}` });
+  for (const e of publishedEvents(camp.id).filter((x) => isToday(x.startsAt)))
+    items.push({ id: e.id, kind: "event", title: e.title, start: e.startsAt, end: e.endsAt, href: `${base}/events/${e.id}` });
+  return items.sort((a, b) => a.start.localeCompare(b.start));
+}
 
 function visibleNotifications(campId: string, personId: string): AppNotification[] {
   const s = store();
@@ -106,7 +129,7 @@ const coreMock: CoreApi = {
     const isStaffOnly = access.roles.every((r) => r.role === "household_staff" || r.role === "maintenance_crew");
     const summary: HomeSummary = {
       now: new Date().toISOString(),
-      today: todayFor(camp, person, `/c/${camp.slug}`),
+      today: todayWithDomains(camp, person, `/c/${camp.slug}`),
       notices: noticesFor(camp, person),
       headcount: isStaffOnly ? null : headcount(campId),
       map: (() => {
@@ -252,6 +275,13 @@ export const mockControls: MockControls = {
     return { token: tokenFor(account.personId) };
   },
   recordUpload: recordMockUpload,
+  revokeCoordinatorArea(personId, campId) {
+    const m = store().people.find((p) => p.id === personId)?.memberships.find((x) => x.campId === campId);
+    if (!m?.coordinatorArea) return false;
+    delete m.coordinatorArea;
+    emit(campId, { topic: `user:${personId}`, type: "user.access", occurredAt: new Date().toISOString(), data: { reason: "delegation_revoked" } });
+    return true;
+  },
   reset() {
     resetStore();
     resetDomainStores();

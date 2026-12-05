@@ -45,7 +45,7 @@ export function PlanPicker<T extends FieldValues>({
                   htmlFor={`${field.name}-${plan.key}`}
                   className={cn(
                     "flex cursor-pointer flex-col gap-3 rounded-card border bg-card p-4 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring",
-                    selected && "border-[var(--spruce)] ring-1 ring-[var(--spruce)]",
+                    selected && "border-primary ring-1 ring-primary",
                   )}
                 >
                   <span className="flex items-start justify-between gap-2">
@@ -65,7 +65,7 @@ export function PlanPicker<T extends FieldValues>({
                   <ul className="space-y-1 text-sm">
                     {plan.highlights.slice(0, 5).map((h) => (
                       <li key={h} className="flex gap-2">
-                        <CheckIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-[var(--spruce)]" />
+                        <CheckIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
                         {h}
                       </li>
                     ))}
@@ -86,7 +86,7 @@ export function PlanPicker<T extends FieldValues>({
                   {plan.contactUrl ? (
                     <a
                       href={plan.contactUrl}
-                      className="text-[var(--spruce)] underline underline-offset-4"
+                      className="text-primary underline underline-offset-4"
                       target="_blank"
                       rel="noreferrer"
                     >

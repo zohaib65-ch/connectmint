@@ -33,7 +33,7 @@ export default function NoticePage({ params }: { params: Promise<{ camp: string;
         if (!result.ok) {
           if (result.problem.status === 404 || result.problem.status === 403)
             return (
-              <div className="mx-auto max-w-[720px]">
+              <div className="measure">
                 <PageHeader title="Notice" breadcrumbs={[{ label: "Home", href: `${base}/home` }, { label: "Notice" }]} />
                 <PermissionDenied
                   reason="This notice isn't available to you. It may have been withdrawn or sent to a different group."
@@ -43,7 +43,7 @@ export default function NoticePage({ params }: { params: Promise<{ camp: string;
               </div>
             );
           return (
-            <div className="mx-auto max-w-[720px]">
+            <div className="measure">
               <PageHeader title="Notice" breadcrumbs={[{ label: "Home", href: `${base}/home` }, { label: "Notice" }]} />
               <RetryError title="We couldn't load this notice. Try again." requestId={result.problem.requestId} />
             </div>
@@ -54,7 +54,7 @@ export default function NoticePage({ params }: { params: Promise<{ camp: string;
         const Icon = style.icon;
         const tz = camp.timeZone;
         return (
-          <article className="mx-auto max-w-[720px] space-y-6">
+          <article className="measure space-y-6">
             <OfflineBanner />
             <MarkNoticeRead campId={camp.campId} noticeId={n.id} unread={!n.readAt} />
             <PageHeader

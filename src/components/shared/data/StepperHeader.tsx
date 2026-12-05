@@ -24,8 +24,8 @@ export function StepperHeader({ steps, current }: { steps: Step[]; current: numb
               <span
                 className={cn(
                   "flex size-7 items-center justify-center rounded-full border text-sm font-medium tabular",
-                  done && "border-[var(--spruce)] bg-[var(--spruce)] text-white",
-                  isCurrent && "border-[var(--spruce)] text-[var(--spruce)]",
+                  done && "border-primary bg-primary text-white",
+                  isCurrent && "border-primary text-primary",
                   !done && !isCurrent && "text-muted-foreground",
                 )}
               >

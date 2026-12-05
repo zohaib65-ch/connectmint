@@ -172,7 +172,7 @@ function MatrixForm({ campId, prefs, onStale }: { campId: string; prefs: Notific
         </h2>
 
         {/* Desktop: one table row per category. */}
-        <div className="hidden rounded-card border bg-card lg:block">
+        <div className="hidden rounded-card border bg-card lg:block shadow-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -208,7 +208,7 @@ function MatrixForm({ campId, prefs, onStale }: { campId: string; prefs: Notific
         </div>
 
         {/* Mobile: each category is a group with three labelled switches. */}
-        <ul className="divide-y rounded-card border bg-card lg:hidden">
+        <ul className="divide-y rounded-card border bg-card lg:hidden shadow-card">
           {prefs.categories.map((cat, i) => (
             <li key={cat.key} className="space-y-1 p-4">
               <p className="font-medium">{cat.label}</p>

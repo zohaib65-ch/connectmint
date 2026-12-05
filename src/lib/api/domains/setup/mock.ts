@@ -339,7 +339,7 @@ export const setupMock: SetupApi = {
       slug: input.slug,
       name: input.name.trim(),
       initials: initialsOf(input.name),
-      brandColor: "#1F6B5C",
+      brandColor: "#542B83",
       timeZone: input.timeZone,
       currency: input.currency,
       locale: input.locale,
@@ -349,7 +349,7 @@ export const setupMock: SetupApi = {
     });
     person.memberships.push({ campId, roles: ["camp_admin"] });
     const trialEndsAt = new Date(Date.now() + plan.trialDays * 86_400_000).toISOString();
-    const setup = blankSetup(input.name.trim(), "#1F6B5C", trialEndsAt);
+    const setup = blankSetup(input.name.trim(), "#542B83", trialEndsAt);
     setup.failPublishOnce = input.slug.includes("retry");
     db().camps.set(campId, setup);
     return { campId, slug: input.slug, status: "draft", trialEndsAt };
@@ -451,7 +451,7 @@ export const setupMock: SetupApi = {
     const { setup, camp } = adminIn(session, campId);
     if (ifMatch !== setup.branding.version) throw stale();
     if (!isHexColor(input.brandColor))
-      throw validation([{ field: "brandColor", code: "invalid", message: "Enter a colour as a six-digit hex code, such as #1F6B5C." }]);
+      throw validation([{ field: "brandColor", code: "invalid", message: "Enter a colour as a six-digit hex code, such as #542B83." }]);
     const color = (input.brandColor.startsWith("#") ? input.brandColor : `#${input.brandColor}`).toUpperCase();
     let logoUrl = input.removeLogo ? undefined : setup.branding.logoUrl;
     if (input.logoUploadId) {

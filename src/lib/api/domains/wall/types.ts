@@ -112,7 +112,8 @@ export type ReportInput = { targetType: ReportTargetType; targetId: string; cate
 
 export type BlockedPerson = { person: PersonRef; blockedAt: string };
 
-export type ModerationSource = "wall" | "groups" | "feedback";
+/** `directory_profile` is a mock addition requested from the backend (profile reports from DIR-04). */
+export type ModerationSource = "wall" | "groups" | "feedback" | "directory_profile";
 export type ModerationStatus = "open" | "kept" | "removed" | "escalated";
 
 export type ModerationItem = {

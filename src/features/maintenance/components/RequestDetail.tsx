@@ -196,7 +196,7 @@ export function RequestDetail({ campId, base, timeZone, meId, tab, request: r, m
   );
 
   const timelineList = (
-    <ol aria-label="Status timeline" className="divide-y rounded-card border bg-card">
+    <ol aria-label="Status timeline" className="divide-y rounded-card border bg-card shadow-card">
       {timeline.map((t) => (
         <li key={t.id} className="space-y-1 px-4 py-3">
           <p className="text-sm">

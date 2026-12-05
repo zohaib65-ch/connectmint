@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,17 +12,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { CampLogoTile } from "./CampLogoTile";
 import type { CampSummary, Membership } from "./nav";
 
 function CampMark({ camp }: { camp: CampSummary }) {
-  return (
-    <Avatar className="size-8 rounded-control after:rounded-control">
-      {camp.logoUrl ? <AvatarImage src={camp.logoUrl} alt="" /> : null}
-      <AvatarFallback className="rounded-control bg-brand font-heading text-sm font-semibold text-brand-foreground">
-        {camp.initials}
-      </AvatarFallback>
-    </Avatar>
-  );
+  return <CampLogoTile camp={camp} size="sm" />;
 }
 
 /** Lists only the signed-in user's own memberships. */

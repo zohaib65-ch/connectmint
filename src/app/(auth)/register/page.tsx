@@ -29,7 +29,7 @@ export default function RegisterPage() {
           <RegisterForm mode={{ kind: "register", next: SETUP_START }} />
           <p className="text-sm">
             Already have an account?{" "}
-            <Link href="/login" className="text-[var(--spruce)] underline underline-offset-4">
+            <Link href="/login" className="text-primary underline underline-offset-4">
               Sign in
             </Link>
           </p>

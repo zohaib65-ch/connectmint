@@ -16,7 +16,7 @@ export function FaqList({ faqs, answers }: { faqs: GuideFaq[]; answers: Record<s
     }
   }, [faqs]);
   return (
-    <Accordion value={open} onValueChange={(v) => setOpen((v as string[]).slice(-1))} className="rounded-card border bg-card">
+    <Accordion value={open} onValueChange={(v) => setOpen((v as string[]).slice(-1))} className="rounded-card border bg-card shadow-card">
       {faqs.map((f) => (
         <AccordionItem key={f.id} value={f.id} id={`faq-${f.id}`} className="px-4">
           <AccordionTrigger className="min-h-11 text-base">{f.question}</AccordionTrigger>

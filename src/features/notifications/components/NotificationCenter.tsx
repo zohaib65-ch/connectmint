@@ -143,7 +143,7 @@ export function NotificationCenter({
   const groups = groupByDay(items, timeZone);
 
   return (
-    <div ref={topRef} className="mx-auto max-w-[720px] space-y-4">
+    <div ref={topRef} className="w-full space-y-4">
       <p aria-live="assertive" className="sr-only">
         {announce}
       </p>
@@ -209,7 +209,7 @@ export function NotificationCenter({
         groups.map(([label, rows]) => (
           <section key={label} aria-label={label} className="space-y-1">
             <h2 className="text-sm font-medium text-muted-foreground">{label}</h2>
-            <ul className="divide-y overflow-hidden rounded-card border bg-card">
+            <ul className="divide-y overflow-hidden rounded-card border bg-card shadow-card">
               {rows.map((n) => (
                 <NotificationRow
                   key={n.id}

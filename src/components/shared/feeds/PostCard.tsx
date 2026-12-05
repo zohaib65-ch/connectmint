@@ -169,7 +169,7 @@ export function PostCard({
           </DropdownMenu>
         ) : null}
       </header>
-      {body ?? (post.body ? <p className="whitespace-pre-wrap text-sm">{post.body}</p> : null)}
+      {body ?? (post.body ? <p className="measure whitespace-pre-wrap text-sm">{post.body}</p> : null)}
       {media.length > 0 ? (
         <ul className={cn("grid gap-2", media.length > 1 && "grid-cols-2")} aria-label="Photos and videos">
           {media.map((item, i) => (

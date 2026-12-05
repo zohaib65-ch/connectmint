@@ -130,10 +130,10 @@ export const categoriesSeed: Record<string, MaintenanceCategory[]> = {
     { id: "cat_internet", name: "Internet wiring", active: false },
   ],
   camp_birch: [
-    { id: "catb_heating", name: "Heating", active: true },
-    { id: "catb_plumbing", name: "Plumbing", active: true },
-    { id: "catb_electrical", name: "Electrical", active: true },
-    { id: "catb_grounds", name: "Grounds", active: true },
+    { id: "catb_heating", name: "Heating", active: false },
+    { id: "catb_plumbing", name: "Plumbing", active: false },
+    { id: "catb_electrical", name: "Electrical", active: false },
+    { id: "catb_grounds", name: "Grounds", active: false },
   ],
 };
 

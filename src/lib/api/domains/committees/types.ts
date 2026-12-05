@@ -54,6 +54,9 @@ export type CommitteeViewer = {
   canAllocateBudget: boolean;
   canRequestFunds: boolean;
   canCreateEvent: boolean;
+  /** Secretary, chair, co-chair, or a coordinator or admin in scope (D-064). */
+  canDraftMinutes: boolean;
+  /** Chair or co-chair only (D-064). */
   canApproveMinutes: boolean;
 };
 
@@ -157,6 +160,8 @@ export type Project = {
   title: string;
   description?: string;
   status: ProjectStatus;
+  /** For blocked projects, the board column they stay in. */
+  stage?: "not_started" | "in_progress";
   priority: Priority;
   owners: PersonRef[];
   deadline?: string;

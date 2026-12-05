@@ -27,7 +27,7 @@ export default function NotificationsPage({
         return (
           <>
             <OfflineBanner />
-            <div className="mx-auto max-w-[720px]">
+            <div className="w-full">
               <PageHeader title="Notifications" description="Updates from your camp, newest first." />
             </div>
             {!result.ok && result.problem.status >= 500 ? (

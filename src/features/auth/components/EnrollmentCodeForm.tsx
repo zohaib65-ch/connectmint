@@ -31,7 +31,7 @@ import { FormAlert } from "./ServerAlert";
 const STORAGE_KEY = "cm_join_code";
 const MAX_AGE = 30 * 60_000;
 const OFFLINE = "You're offline. Connect to join your community.";
-const linkClass = "text-[var(--spruce)] underline underline-offset-4";
+const linkClass = "text-primary underline underline-offset-4";
 
 /** Rule 5: the code is kept in sessionStorage for at most 30 minutes while the visitor signs in or registers. */
 function readStoredCode(): string | null {
@@ -129,7 +129,7 @@ export function EnrollmentCodeForm({ signedIn }: { signedIn: boolean }) {
     return (
       <AuthCard title="Request sent" wide>
         <div className="flex gap-3" aria-live="polite">
-          <CheckCircle2Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-[var(--spruce)]" />
+          <CheckCircle2Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
           <p>Request sent to {requested}. An admin will verify your household, and we&apos;ll email you when you can open the community.</p>
         </div>
         <ButtonLink href="/communities" className="w-full">

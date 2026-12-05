@@ -1,6 +1,7 @@
 import "server-only";
 import { get, post, put, patch, del, request } from "../../http/core";
 import type { WallApi } from "./contract";
+import type { WallComment, WallPost } from "./types";
 
 function qs(params: Record<string, string | number | boolean | undefined>): string {
   const sp = new URLSearchParams();
@@ -14,11 +15,11 @@ const etag = (v: string) => `W/"${v}"`;
 const posts = (campId: string) => `/camps/${campId}/wall/posts`;
 const comments = (campId: string) => `/camps/${campId}/wall/comments`;
 
-// The Idempotency-Key header is generated per request by http/core. Offline replays reuse the same Server Action
-// call, so the backend sees one key per attempt; the queued key is sent once the core helpers accept one.
+// The Idempotency-Key header is generated per request by http/core, except for posts and comments, which pass the
+// caller's key so an offline outbox replay never creates a duplicate.
 export const wallHttp: WallApi = {
   wallPosts: (s, campId, q) => get(s, `${posts(campId)}${qs({ ...q })}`),
-  createWallPost: (s, campId, input) => post(s, posts(campId), input),
+  createWallPost: (s, campId, input, key) => request<WallPost>(s, "POST", posts(campId), input, undefined, key).then((r) => r.data),
   wallPost: (s, campId, id) => get(s, `${posts(campId)}/${e(id)}`),
   updateWallPost: (s, campId, id, input, ifMatch) => patch(s, `${posts(campId)}/${e(id)}`, input, etag(ifMatch)),
   deleteWallPost: (s, campId, id, input, ifMatch) =>
@@ -33,7 +34,8 @@ export const wallHttp: WallApi = {
   unmarkWallAnswer: (s, campId, id) => del(s, `${posts(campId)}/${e(id)}/answer`),
   wallComments: (s, campId, id, q) => get(s, `${posts(campId)}/${e(id)}/comments${qs({ ...q })}`),
   wallCommentReplies: (s, campId, id, q) => get(s, `${comments(campId)}/${e(id)}/replies${qs({ ...q })}`),
-  createWallComment: (s, campId, id, input) => post(s, `${posts(campId)}/${e(id)}/comments`, input),
+  createWallComment: (s, campId, id, input, key) =>
+    request<WallComment>(s, "POST", `${posts(campId)}/${e(id)}/comments`, input, undefined, key).then((r) => r.data),
   updateWallComment: (s, campId, id, input, ifMatch) => patch(s, `${comments(campId)}/${e(id)}`, input, etag(ifMatch)),
   deleteWallComment: (s, campId, id, input, ifMatch) =>
     request<void>(s, "DELETE", `${comments(campId)}/${e(id)}`, input, etag(ifMatch)).then(() => undefined),

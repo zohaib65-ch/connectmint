@@ -158,7 +158,7 @@ export function StructureTabs({
             <>
               <p className="text-sm text-muted-foreground">
                 New facilities stay closed to bookings until you set opening hours and rules in{" "}
-                <Link href={`/c/${slug}/facilities`} className="text-[var(--spruce)] underline underline-offset-4">
+                <Link href={`/c/${slug}/facilities`} className="text-primary underline underline-offset-4">
                   Facilities
                 </Link>
                 .

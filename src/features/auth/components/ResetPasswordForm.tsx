@@ -107,7 +107,7 @@ export function ResetPasswordForm() {
       <div
         role="status"
         aria-label="Checking your reset link"
-        className="w-full space-y-6 rounded-card border bg-card p-4 md:p-6 lg:max-w-[400px]"
+        className="w-full space-y-6 rounded-card border bg-card p-4 md:p-6 lg:max-w-[400px] shadow-card"
       >
         <Skeleton className="h-8 w-3/4" />
         <Skeleton className="h-10 w-full" />

@@ -112,6 +112,16 @@ Below, "Errors" lists only codes specific to that endpoint beyond 401/404/422.
 | GET | `/camps/{campId}/me/access` | — | `Access` (see README.md § Permissions) | — | all camp routes |
 | GET | `/camps/{campId}` | — | `Camp` (`id, slug, name, profile, branding, timeZone, currency, locale, plan, features[], status, graceEndsAt?`) | — | camp layout |
 
+
+> **Request for the backend team (frontend additions, approved by the client, 2026-12-05):**
+> - `Membership.household?: { id, houseNumber }`: the caller's household in that camp (MNT-02 "My house").
+>   Household staff get none.
+> - Verification is per camp (D-065). `Access.flags.isVerifiedAdult` is false while the caller's household in that
+>   camp isn't verified. They can still open the camp, but writes that need verification answer
+>   `403 not_verified` (wall, maintenance, committee volunteering).
+> - Camp plans: the frontend reads `features[]` only. The mock adds a Starter camp (Dune Ridge) and a Premium camp
+>   (Elm Crossing) so every plan lock can be seen (D-063).
+
 ## Real-time, uploads, notifications
 
 | Method | Path | Request | Response | Errors | Screens |
@@ -372,6 +382,18 @@ Uses from other modules:
   `POST /camps/{campId}/introductions/{id}/decision { decision: "accept" | "decline" }` returning
   `{ conversationId? }` is listed here for that screen: 409 `already_decided`.
 
+
+> **Request for the backend team (directory and blocking, approved 2026-12-05):**
+> - One block list per camp, shared by every module (D-060). `GET /camps/{campId}/me/blocks`, `POST /camps/{campId}/me/blocks`
+>   `{ personId }` and `DELETE /camps/{campId}/me/blocks/{personId}`.
+>   A block in either direction stops messages, mentions, invitations and introductions. The blocker never sees
+>   the other person's posts or comments.
+> - `PersonCard.youBlocked: boolean` and `PersonProfile.viewer.youBlocked: boolean`. DIR-04 keeps the profile
+>   visible with "You blocked this person" and Unblock.
+> - Map image URLs (`imageUrl`, `previewImageUrl`, `pagePreviewUrls[]`, `fileUrl`) are camp-scoped API paths. The
+>   browser loads them from the API origin with the session cookie. After a PDF is published,
+>   `GET …/map/preview` may answer `409 preview_processing` until the page images are ready.
+
 ## Social wall
 
 Shapes used below:
@@ -420,7 +442,7 @@ Shapes used below:
 | POST | `/camps/{campId}/moderation/items/{itemId}/decision` | `{ action: "keep" \| "remove" \| "escalate", reason (5–500), notifyAuthor? }` + `If-Match` + `Idempotency-Key` | `{ item, history }` | 403 `forbidden`, `delegation_revoked`; 409 `already_decided`; 412 | WAL-03 |
 | POST | `/camps/{campId}/moderation/items/{itemId}/reopen` | `{ reason }` + `Idempotency-Key` | `{ item, history }` | 403 (ADM only); 409 `already_open` | WAL-03 |
 
-> **Request for the backend team:** reports with `targetType: "profile"` (from DIR-04) should land in the moderation queue with a new `source: "directory_profile"`, shown as "Directory profile" in WAL-03. The mock already does this (decision D-059).
+> **Request for the backend team:** reports with `targetType: "profile"` (from DIR-04) should land in the moderation queue with a new `source: "directory_profile"`, shown as "Directory profile" in WAL-03. The mock already does this (decision D-059). Approved by the client on 2026-12-05.
 
 Uses from other modules:
 
@@ -429,6 +451,10 @@ Uses from other modules:
 - Realtime topic `wall` (README.md (Architecture)): `post.created`, `post.updated`, `post.deleted`, `post.pinned`,
   `post.unpinned`, `comment.created`, `comment.updated`, `comment.deleted`, `comment.count`, `reaction.changed`,
   `poll.updated`.
+
+
+> **Request for the backend team (Idempotency-Key):** `POST` wall posts and comments accept `Idempotency-Key`, and
+> an offline outbox replay sends the original key.
 
 ## Committees
 
@@ -526,6 +552,50 @@ Uses from other modules (not owned here):
 - Finance: links to FIN-01, FIN-04, FIN-06 and FIN-11 only. No finance endpoint is called from these screens.
 - Cross-cutting (api-contract.md): `POST /camps/{campId}/uploads`, `POST /camps/{campId}/uploads/{uploadId}/complete`
   (`purpose: committee_logo`), `GET /camps/{campId}/me/access`.
+
+
+### Requests for the backend team (committees and meetings, approved 2026-12-05)
+
+The frontend uses these fields and endpoints. The mock implements all of them.
+
+- **`Committee.viewer`:** `role` (`chair | co_chair | secretary | treasurer | member | none`), `isMember`, `canManage`,
+  `canManageMembers`, `canAssignChair`, `canEdit`, `canUnarchive`, `canViewBudget`, `canAllocateBudget`,
+  `canRequestFunds`, `canCreateEvent`, `canDraftMinutes`, `canApproveMinutes`. Screens use these flags, not
+  `/me/access`, for committee rights.
+- **Secretary role (D-064):** `Committee.secretary?: PersonRef`, and `secretaryId` on create and edit. The secretary
+  drafts minutes (`canDraftMinutes`). Only the chair or co-chair approves them (`canApproveMinutes`).
+- **Committee fields:** `Committee.budgetPlanLocked?: boolean` (true when the camp lacks `finance`, so the budget
+  card shows the plan lock). `GET /camps/{campId}/committees` also returns `total` and `canCreate`.
+- **New endpoint:** `GET /camps/{campId}/committees/form-options?committeeId=`. It returns the allowed types, parent
+  committees, the people list, budget rights and the unallocated amount.
+- **Projects and tasks:** `Project.canEdit`, `Project.stage?` (the board column a blocked project stays in),
+  `Task.canTick` and `Task.canEdit`.
+- **Invitations and dashboard:** skipped invitations include `name`. `CommitteeDashboard.upcomingEvents[]` is
+  `{ id, title, startsAt, place?, hostedBy }`.
+- **Meetings viewer:** every meetings, volunteers, reports and documents read returns `viewer: { isMember, role,
+  canManage, canDraftMinutes, canApproveMinutes, canManageDocuments, canViewReports, committeeName,
+  committeeStatus, personId }`.
+- **Meetings responses:** `GET {c}/meetings` adds `schedule` and `total`. `GET {c}/meetings/{id}` adds
+  `attendanceOpen`, `started`, `members` and `attendanceSummary`.
+- **Volunteers and reports:** `GET {c}/volunteers` and `GET {c}/reports` add `fiscalYears[]`. Reports add
+  `byPriority` rows. Report trends and CSV export need `reports.advanced` (Premium).
+- **Logo uploads:** they use purpose `committee_logo`. The mock accepts `logo` until the upload purposes include it.
+
+Committees mock methods: committees, committeeFormOptions, committeeCandidates, createCommittee, committee,
+updateCommittee, committeeDashboard, committeeActivity, joinCommittee, leaveCommittee,
+requestCommitteeMembership, cancelCommitteeRequest, committeeMembershipRequests, decideCommitteeRequest,
+inviteCommitteeMembers, cancelCommitteeInvitation, respondCommitteeInvitation, committeeMembers,
+assignCommitteeRole, removeCommitteeMember, committeeAudit, committeeProjects, createCommitteeProject,
+committeeProject, updateCommitteeProject, transitionCommitteeProject, committeeProjectActivity,
+createCommitteeTask, updateCommitteeTask, deleteCommitteeTask, setCommitteeTaskDone.
+
+Meetings mock methods: committeeMeetings, scheduleCommitteeMeeting, rescheduleCommitteeMeeting,
+cancelCommitteeMeeting, committeeMeeting, saveMeetingAgenda, saveMeetingAttendance, saveMeetingMinutes,
+approveMeetingMinutes, addMinutesAddendum, addMeetingActionItem, committeeActionItems, completeActionItem,
+volunteerOpportunities, createVolunteerOpportunity, updateVolunteerOpportunity, cancelVolunteerOpportunity,
+signUpVolunteer, withdrawVolunteer, recordVolunteerHours, committeeVolunteers, committeeMemberCandidates,
+committeeEventVolunteerRoles, committeeReport, exportCommitteeReport, committeeDocuments,
+uploadCommitteeDocument, createCommitteeFolder, deleteCommitteeDocument.
 
 ## Events
 
@@ -748,6 +818,26 @@ Shared shapes:
 | PATCH | `/camps/{campId}/channels/{channelId}` | Any create field, or `{ archived: true }` + `If-Match` | `Channel` | 403 `forbidden`, `out_of_scope`; 409 `duplicate`; 412 | MSG-04 |
 | POST | `/camps/{campId}/channels/{channelId}/membership` | — | `201 { joined: true }` | 403 `forbidden` (audience mismatch); 409 `conflict` (archived) | MSG-04 |
 | DELETE | `/camps/{campId}/channels/{channelId}/membership` | — | `204` | 409 `conflict` (required channel) | MSG-04 |
+
+
+### Requests for the backend team (events, approved 2026-12-05)
+
+- **New endpoint:** `GET /camps/{campId}/events/host-options`. It returns the hosts the caller may plan for, publish
+  rights and the caller's spending limit for Publish now.
+- **List response:** `viewer: { canCreate, showManaging }` and `committees[]`.
+- **Event viewer flags:** `canManage`, `canViewApproval`, `canPublish`, `canCheckIn`, `canSeeBudget`,
+  `submittedCurrentRound` and `isResident`.
+- **Event fields:** `submittedEver`, `latestReturn` (the last return-to-revision comment), `cancelReason` and
+  `registeredHouseholds`.
+- **Registrations:** registration counts add `checkedInHouseholds`. The registrations list adds `pageCount`.
+- **Lifecycle:** the http adapter calls `POST …/events/{eventId}/{action}` with `If-Match`, where `action` is one of
+  `complete`, `closeout_start`, `closeout_finish`, `archive` or `withdraw`. The mock exposes these as a single
+  `eventLifecycle` method.
+
+Events mock methods: events, eventHostOptions, eventFacilities, createEvent, event, updateEvent, deleteEvent,
+eventVenueCheck, submitEvent, publishEvent, decideEventStage, eventApproval, cancelEvent, eventLifecycle,
+myEventRegistration, registerForEvent, updateEventRegistration, cancelEventRegistration, eventRegistrations,
+eventParticipants, eventCheckIn, undoEventCheckIn, eventVolunteerSignUp, eventVolunteerWithdraw, eventTicket.
 
 ## Resident groups
 
@@ -1326,6 +1416,10 @@ Shared shapes:
 | POST | `/maintenance-links/{token}/acknowledge` | `Idempotency-Key` | `{ acknowledgedAt }` | 404, 409 `already_acknowledged` (`current: { acknowledgedAt, by }`), 410 `link_expired`, 403 (not an external request link) | MNT-08 |
 | POST | `/maintenance-links/{token}/confirm` | `Idempotency-Key` | `{ email (masked), camp: { name } }`; recipient becomes `verified` | 404, 409 `link_used`, 410 `link_expired`, 403 (not a verification link) | MNT-08 |
 
+
+> **Request for the backend team (maintenance, approved 2026-12-05):** delivery log types add `confirmation`,
+> `assignment` and `message_reply`. `Delivery` adds `subject` and `previewLink`. `/m/*` deep-link pages are sent with
+> `Referrer-Policy: no-referrer` and `Cache-Control: no-store`.
 ## Connect AI
 
 All endpoints need the `ai` feature (423 `plan_locked` otherwise) and return only data from this camp that the

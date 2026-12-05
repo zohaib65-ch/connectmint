@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <div role="status" aria-label="Loading notifications" className="mx-auto max-w-[720px] space-y-4">
+    <div role="status" aria-label="Loading notifications" className="w-full space-y-4">
       <Skeleton className="h-8 w-48" />
       <Skeleton className="h-11 w-full" />
       {Array.from({ length: 8 }, (_, i) => (

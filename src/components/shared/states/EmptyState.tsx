@@ -16,7 +16,7 @@ export type EmptyStateProps = {
 
 export function EmptyState({ icon: Icon, title, description, action, className }: EmptyStateProps) {
   return (
-    <Empty className={cn("rounded-card border border-dashed bg-card", className)}>
+    <Empty className={cn("rounded-card border border-dashed bg-card shadow-card", className)}>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Icon aria-hidden />

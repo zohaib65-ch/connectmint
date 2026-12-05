@@ -33,9 +33,9 @@ const initials = (name: string) =>
 function BrandPreview({ color, name, tagline }: { color: string; name: string; tagline: string }) {
   const valid = isHexColor(color);
   const fixed = valid ? ensureContrast(color.startsWith("#") ? color : `#${color}`) : null;
-  const bg = fixed?.color ?? "#1F6B5C";
+  const bg = fixed?.color ?? "#542B83";
   return (
-    <section aria-label="Preview" className="overflow-hidden rounded-card border bg-card md:sticky md:top-4">
+    <section aria-label="Preview" className="overflow-hidden rounded-card border bg-card md:sticky md:top-4 shadow-card">
       <div className="flex items-center gap-3 p-4 text-white" style={{ background: bg }}>
         <span className="flex size-10 items-center justify-center overflow-hidden rounded-control bg-black/20 font-semibold">
           {initials(name || "Camp")}

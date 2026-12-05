@@ -25,7 +25,7 @@ export function AccountNav({ items }: { items: AccountNavItem[] }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "-ml-px flex min-h-11 items-center border-l-2 border-transparent px-4 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
-                  active && "border-[var(--spruce)] font-medium text-foreground",
+                  active && "border-primary font-medium text-foreground",
                 )}
               >
                 {item.label}
@@ -42,7 +42,7 @@ export function AccountNav({ items }: { items: AccountNavItem[] }) {
 export function AccountHub({ items, extra }: { items: AccountNavItem[]; extra?: React.ReactNode }) {
   return (
     <nav aria-label="Account pages">
-      <ul className="divide-y overflow-hidden rounded-card border bg-card">
+      <ul className="divide-y overflow-hidden rounded-card border bg-card shadow-card">
         {items
           .filter((i) => i.key !== "profile")
           .map((item) => (

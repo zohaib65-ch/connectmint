@@ -7,6 +7,7 @@ import { problem } from "../../errors";
 import { accessIn, delay } from "../../mock/core";
 import { store } from "../../mock/store";
 import type { CalendarApi } from "./contract";
+import { publishedEvents } from "../events/mock";
 import { noticesFor } from "./home";
 import { calendarSeed } from "./seed";
 import { calendarKinds, type CalendarFeedItem, type ExploreSection, type ExploreTool } from "./types";
@@ -42,10 +43,24 @@ export const calendarMock: CalendarApi = {
 
     if (features.includes("events")) {
       const going = new Set(calendarSeed.going[person.id] ?? []);
-      const evts = [
-        ...s.events.filter((e) => e.campId === camp.id && e.status === "published").map((e) => ({ ...e, endDayOffset: e.dayOffset })),
-        ...calendarSeed.events.filter((e) => e.campId === camp.id),
-      ];
+      // Published events come from the events domain; the calendar seed adds extra demo items.
+      for (const e of publishedEvents(camp.id)) {
+        const mine = Boolean(household && e.householdIds.includes(household.id));
+        items.push({
+          id: e.id,
+          kind: mine ? "rsvp" : "event",
+          title: e.title,
+          startAt: e.startsAt,
+          endAt: e.endsAt,
+          allDay: false,
+          href: `${base}/events/${e.id}`,
+          status: mine ? "registered" : "published",
+          location: e.venue,
+          committee: { id: e.committeeId, name: e.committeeName },
+          mine,
+        });
+      }
+      const evts = calendarSeed.events.filter((e) => e.campId === camp.id);
       for (const e of evts) {
         const mine = going.has(e.id);
         items.push({
@@ -193,9 +208,9 @@ export const calendarMock: CalendarApi = {
 
     // Live counts the server would compute.
     const counts: Record<string, { value: number; label: string } | undefined> = {};
-    const eventsThisWeek = s.events.filter(
-      (e) => e.campId === camp.id && e.status === "published" && e.dayOffset >= 0 && e.dayOffset < 7,
-    ).length;
+    const weekEnd = new Date(Date.now() + 7 * 86_400_000).toISOString();
+    const nowIso = new Date().toISOString();
+    const eventsThisWeek = publishedEvents(camp.id).filter((e) => e.endsAt >= nowIso && e.startsAt < weekEnd).length;
     if (eventsThisWeek) counts.events = { value: eventsThisWeek, label: `${eventsThisWeek} this week` };
     const myShifts = [...s.shifts, ...calendarSeed.shifts].filter((x) => x.volunteerIds.includes(person.id) && x.dayOffset < 7).length;
     if (myShifts) counts.bus = { value: myShifts, label: `${myShifts} ${myShifts === 1 ? "shift" : "shifts"} this week` };

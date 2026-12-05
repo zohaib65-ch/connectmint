@@ -119,8 +119,9 @@ page's offline state).
 | MNT-08 | `/m/[token]` | Maintenance email deep-link landing | PUB (token), any signed-in | — | — |
 | SYS-01 | `/offline` | Offline fallback (service worker) | Any | — | R |
 | SYS-02 | — | Retired (was the component kitchen sink) | — | — | — |
+| SYS-03 | any unmatched URL | Page not found (404) | Any | — | — |
 
-### Home, Explore, Calendar, Notifications, Account
+## Home, Explore, Calendar, Notifications, Account
 
 | ID | Route | Screen | Roles | Plan | Offline |
 | --- | --- | --- | --- | --- | --- |
@@ -1320,6 +1321,21 @@ Module components:
 
 #### SYS-02 — Retired
 The component kitchen sink was removed in Phase 2. Components are reviewed on real pages and in Vitest and Playwright tests.
+
+#### SYS-03 — Page not found
+- **Route:** any URL that matches no route, and any page that calls `notFound()` (`src/app/not-found.tsx`).
+  **Roles:** Any  **Plan:** —  **Offline:** —
+- **Purpose:** Say the page doesn't exist and offer a way back.
+- **Content:** a static page outside AppShell (no API calls, no session read). `EmptyState` with the `Compass` icon:
+  "We can't find that page" and "The link may be mistyped, or the page may have moved or been removed. Check the
+  address, or go back to your camp."
+- **Actions:** `Go to Home` (`/`, which proxy.ts sends to /login or the last camp's Home); `Your communities`
+  (`/communities`).
+- **shadcn components:** Empty, Button
+- **Layout:** mobile one column with a 16px gutter; desktop a centred 576px column; the buttons stack on mobile.
+- **States:** static; there is no loading, empty, validation, permission, offline or server error state. Records from
+  another camp still render `PermissionDenied`, never this page.
+- **API:** None.
 
 ## Home, Explore, Calendar, Notifications
 

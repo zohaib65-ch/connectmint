@@ -46,7 +46,7 @@ export default function CrewPage({ params, searchParams }: { params: Promise<{ c
         return (
           <>
             <OfflineBanner />
-            <div className="mx-auto grid w-full max-w-[880px] gap-6 2xl:max-w-[1180px] 2xl:grid-cols-[1fr_260px]">
+            <div className="grid w-full gap-6 xl:grid-cols-[1fr_300px]">
               <div className="flex min-w-0 flex-col gap-4">
                 {header}
                 <LinkTabs
@@ -63,8 +63,8 @@ export default function CrewPage({ params, searchParams }: { params: Promise<{ c
                   items={res.data.items}
                 />
               </div>
-              <aside aria-label="Job counts" className="hidden 2xl:block">
-                <ul className="divide-y rounded-card border bg-card">
+              <aside aria-label="Job counts" className="hidden xl:block">
+                <ul className="divide-y rounded-card border bg-card shadow-card">
                   {TABS.map((t) => (
                     <li key={t.id}>
                       <Link href={href(t.id)} className="flex min-h-11 items-center justify-between px-4 py-2 hover:bg-muted">

@@ -92,6 +92,8 @@ export interface MockControls {
   reset(): void;
   /** Mock uploads stay in-process: the uploader hands the bytes to this instead of PUTting to storage. */
   recordUpload(uploadId: string, bytes: number, dataUrl?: string): boolean;
+  /** Mock only: remove a coordinator's delegation area (as ADM-15 would) and emit user:access to their sessions. */
+  revokeCoordinatorArea?(personId: string, campId: string): boolean;
 }
 
 export type { AppNotification };

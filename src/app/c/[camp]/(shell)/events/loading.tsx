@@ -1,5 +1,5 @@
-import { SectionLoading } from "@/components/layout/SectionStates";
+import { ListSkeleton } from "@/features/events/components/Skeletons";
 
 export default function Loading() {
-  return <SectionLoading />;
+  return <ListSkeleton />;
 }

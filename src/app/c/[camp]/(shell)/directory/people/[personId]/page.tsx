@@ -91,7 +91,7 @@ export default function PersonPage({ params }: { params: Promise<{ camp: string;
               ];
               const sharesMore = Boolean(person.bio || person.phone || person.email || interests?.length || memberships.length);
               return (
-                <div className="mx-auto max-w-[960px]">
+                <div className="w-full">
                   <PageHeader
                     title={person.name}
                     breadcrumbs={[back, { label: person.name }]}
@@ -101,6 +101,7 @@ export default function PersonPage({ params }: { params: Promise<{ camp: string;
                           campId={camp.campId}
                           personId={person.id}
                           personName={person.name}
+                          blocked={viewer.youBlocked}
                           emergencyContacts={emergencyContacts}
                         />
                       )

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { z } from "zod";
+import { z } from "zod";
 import { api, ApiError } from "@/lib/api";
 import type { MapVersion } from "@/lib/api/domains/map/types";
 import type { Problem } from "@/lib/api/problem";
@@ -67,4 +67,19 @@ export async function deleteMapVersionAction(input: unknown): Promise<ActionResu
   const out = await call(() => api.deleteMapVersion(session, campId, versionId));
   if (out.ok) refresh();
   return out.ok ? { ok: true, data: undefined } : out;
+}
+
+const campOnly = z.object({ campId: z.string().min(1).max(64) });
+
+/** GET /camps/{campId}/map, trimmed to what MAP-01 needs to notice a newer version (refetch on focus). */
+export async function currentMapAction(
+  input: unknown,
+): Promise<ActionResult<{ versionId: string; versionDate: string; previewStatus: string } | null>> {
+  const parsed = campOnly.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues);
+  const session = await getSession();
+  return call(async () => {
+    const { map } = await api.campMap(session, parsed.data.campId);
+    return map ? { versionId: map.versionId, versionDate: map.versionDate, previewStatus: map.previewStatus } : null;
+  });
 }

@@ -24,7 +24,7 @@ export const camps: SeedCamp[] = [
     slug: "alder",
     name: "Alder Grove",
     initials: "AG",
-    brandColor: "#1F6B5C",
+    brandColor: "#542B83",
     timeZone: "Asia/Dubai",
     currency: "AED",
     locale: "en-GB",
@@ -44,6 +44,47 @@ export const camps: SeedCamp[] = [
     plan: "plus",
     mapImageUrl: "/mock/maps/birch.svg",
     mapVersionDate: "2026-01-09",
+  },
+  // A new camp with no published map yet (MAP-01 empty state; ADM-09 PDF preview processing after publish).
+  {
+    id: "camp_cedar",
+    slug: "cedar",
+    name: "Cedar Reach",
+    initials: "CR",
+    brandColor: "#542B83",
+    timeZone: "Asia/Muscat",
+    currency: "OMR",
+    locale: "en-GB",
+    plan: "plus",
+    mapImageUrl: "",
+    mapVersionDate: "",
+  },
+  // Plan demo camps (decision D-063): Starter shows every Plus and Premium lock; Premium shows the Premium states.
+  {
+    id: "camp_dune",
+    slug: "dune",
+    name: "Dune Ridge",
+    initials: "DR",
+    brandColor: "#542B83",
+    timeZone: "Asia/Riyadh",
+    currency: "SAR",
+    locale: "en-GB",
+    plan: "starter",
+    mapImageUrl: "",
+    mapVersionDate: "",
+  },
+  {
+    id: "camp_elm",
+    slug: "elm",
+    name: "Elm Crossing",
+    initials: "EC",
+    brandColor: "#542B83",
+    timeZone: "Asia/Dubai",
+    currency: "AED",
+    locale: "en-GB",
+    plan: "premium",
+    mapImageUrl: "",
+    mapVersionDate: "",
   },
 ];
 
@@ -238,6 +279,70 @@ export const households: SeedHousehold[] = [
     busStatus: "not_eligible",
     status: "active",
   },
+  {
+    id: "hh_c4",
+    campId: "camp_cedar",
+    houseNumber: "4",
+    name: "Al Balushi household",
+    adultIds: ["u_hamad"],
+    children: [],
+    busStatus: "not_eligible",
+    status: "active",
+  },
+  {
+    id: "hh_c9",
+    campId: "camp_cedar",
+    houseNumber: "9",
+    name: "Al Habsi household",
+    adultIds: ["u_layan"],
+    children: [],
+    busStatus: "not_eligible",
+    status: "active",
+  },
+  { id: "hh_d2", campId: "camp_dune", houseNumber: "2", name: "Haddad household", adultIds: ["u_rania"], children: [], busStatus: "not_eligible", status: "active" },
+  { id: "hh_d7", campId: "camp_dune", houseNumber: "7", name: "Nasser household", adultIds: ["u_basil"], children: [], busStatus: "not_eligible", status: "active" },
+  { id: "hh_e3", campId: "camp_elm", houseNumber: "3", name: "Okafor household", adultIds: ["u_chidi"], children: [], busStatus: "not_eligible", status: "active" },
+  { id: "hh_e11", campId: "camp_elm", houseNumber: "11", name: "Lindqvist household", adultIds: ["u_ingrid"], children: [], busStatus: "not_eligible", status: "active" },
+  {
+    id: "hh_330",
+    campId: "camp_alder",
+    houseNumber: "330",
+    name: "Saadi household",
+    adultIds: ["u_reem"],
+    children: [],
+    busStatus: "not_eligible",
+    status: "active",
+  },
+  {
+    id: "hh_331",
+    campId: "camp_alder",
+    houseNumber: "331",
+    name: "Adeyemi household",
+    adultIds: ["u_olu"],
+    children: [],
+    busStatus: "not_eligible",
+    status: "active",
+  },
+  {
+    id: "hh_332",
+    campId: "camp_alder",
+    houseNumber: "332",
+    name: "Rossi household",
+    adultIds: ["u_sofia_rossi", "u_marco_rossi"],
+    children: [
+      {
+        id: "ch_giulia_rossi",
+        firstName: "Giulia",
+        lastName: "Rossi",
+        age: 7,
+        grade: "Grade 2",
+        school: "Greenfield International School",
+        visibleToNeighbours: true,
+      },
+    ],
+    busStatus: "not_eligible",
+    status: "active",
+  },
 ];
 
 export type SeedPerson = {
@@ -251,7 +356,7 @@ export type SeedPerson = {
     roles: RoleKey[];
     householdId?: string;
     committeeIds?: string[];
-    coordinatorArea?: "social" | "children" | "bus" | "maintenance";
+    coordinatorArea?: "social" | "children" | "bus" | "maintenance" | "moderation";
     /** Resident whose adult verification is still pending (flags.isVerifiedAdult false). */
     unverified?: boolean;
     employerHouseholdIds?: string[];
@@ -286,7 +391,7 @@ export const people: SeedPerson[] = [
         campId: "camp_alder",
         roles: ["resident", "guardian", "committee_chair", "finance_officer"],
         householdId: "hh_118",
-        committeeIds: ["com_social"],
+        committeeIds: ["cmt_social"],
       },
     ],
   },
@@ -324,7 +429,7 @@ export const people: SeedPerson[] = [
     email: "marta.kowalski@alder.example",
     directoryVisible: true,
     memberships: [
-      { campId: "camp_alder", roles: ["resident", "guardian", "committee_chair"], householdId: "hh_221", committeeIds: ["com_children"] },
+      { campId: "camp_alder", roles: ["resident", "guardian", "committee_chair"], householdId: "hh_221", committeeIds: ["cmt_children"] },
     ],
   },
   {
@@ -439,6 +544,83 @@ export const people: SeedPerson[] = [
     directoryVisible: false,
     memberships: [{ campId: "camp_alder", roles: ["household_staff"], employerHouseholdIds: [] }],
   },
+  {
+    id: "u_hamad",
+    name: "Hamad Al Balushi",
+    email: "hamad.albalushi@cedar.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_cedar", roles: ["resident", "camp_admin"], householdId: "hh_c4" }],
+  },
+  {
+    id: "u_layan",
+    name: "Layan Al Habsi",
+    email: "layan.alhabsi@cedar.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_cedar", roles: ["resident"], householdId: "hh_c9" }],
+  },
+  {
+    id: "u_rania",
+    name: "Rania Haddad",
+    email: "rania.haddad@dune.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_dune", roles: ["resident", "camp_admin"], householdId: "hh_d2" }],
+  },
+  {
+    id: "u_basil",
+    name: "Basil Nasser",
+    email: "basil.nasser@dune.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_dune", roles: ["resident"], householdId: "hh_d7" }],
+  },
+  {
+    id: "u_chidi",
+    name: "Chidi Okafor",
+    email: "chidi.okafor@elm.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_elm", roles: ["resident", "camp_admin"], householdId: "hh_e3" }],
+  },
+  {
+    id: "u_ingrid",
+    name: "Ingrid Lindqvist",
+    email: "ingrid.lindqvist@elm.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_elm", roles: ["resident"], householdId: "hh_e11" }],
+  },
+  {
+    id: "u_nadia",
+    name: "Nadia Farouk",
+    email: "nadia.farouk@alder.example",
+    directoryVisible: false,
+    memberships: [{ campId: "camp_alder", roles: ["coordinator"], coordinatorArea: "moderation" }],
+  },
+  {
+    id: "u_reem",
+    name: "Reem Saadi",
+    email: "reem.saadi@alder.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_alder", roles: ["resident"], householdId: "hh_330" }],
+  },
+  {
+    id: "u_olu",
+    name: "Olu Adeyemi",
+    email: "olu.adeyemi@alder.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_alder", roles: ["resident", "committee_member"], householdId: "hh_331", committeeIds: ["cmt_social"] }],
+  },
+  {
+    id: "u_sofia_rossi",
+    name: "Sofia Rossi",
+    email: "sofia.rossi@alder.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_alder", roles: ["resident", "guardian"], householdId: "hh_332" }],
+  },
+  {
+    id: "u_marco_rossi",
+    name: "Marco Rossi",
+    email: "marco.rossi@alder.example",
+    directoryVisible: false,
+    memberships: [{ campId: "camp_alder", roles: ["resident", "guardian"], householdId: "hh_332" }],
+  },
 ];
 
 /** Account switcher entries (mock mode). Keys match docs/api-contract.md § Staging seed where they overlap. */
@@ -464,6 +646,23 @@ export const demoAccounts: { key: string; personId: string; description: string 
   { key: "unverifiedResident", personId: "u_mei", description: "Resident awaiting adult verification, House 310" },
   { key: "staffTwoHouseholds", personId: "u_maribel", description: "Household staff for Houses 214 and 305" },
   { key: "staffNoHousehold", personId: "u_joy", description: "Household staff not linked to a household yet" },
+  { key: "adminC", personId: "u_hamad", description: "Camp admin, Cedar Reach (no published map yet; draft PDF map to publish)" },
+  {
+    key: "moderationCoord",
+    personId: "u_nadia",
+    description: "Moderation coordinator (moderation.manage); the delegation is revoked after their first decision",
+  },
+  { key: "residentC", personId: "u_layan", description: "Resident, Cedar Reach (no camp map, then PDF preview processing)" },
+  { key: "adminStarter", personId: "u_rania", description: "Camp admin, Dune Ridge (Starter plan: budget, facility, bus and Premium report locks)" },
+  { key: "residentStarter", personId: "u_basil", description: "Resident, Dune Ridge (Starter plan)" },
+  { key: "adminPremium", personId: "u_chidi", description: "Camp admin, Elm Crossing (Premium plan: report trends and CSV export)" },
+  { key: "residentPremium", personId: "u_ingrid", description: "Resident, Elm Crossing (Premium plan)" },
+  { key: "facilityReviewer", personId: "u_reem", description: "Facility approver for Alder Grove events (facility review), House 330" },
+  { key: "eventPlanner", personId: "u_olu", description: "Social committee member: plans events without publish rights; event staff (check-in)" },
+  { key: "waitlistResident", personId: "u_sofia_rossi", description: "Resident on the Quiz night waitlist (position 1), House 332" },
+  { key: "committeeSecretary", personId: "u_grace", description: "Social committee secretary, Children's co-chair, Youth chair" },
+  { key: "committeeRequester", personId: "u_arjun", description: "Pending request to join the private Environment committee" },
+  { key: "privateNonMember", personId: "u_priya", description: "Social member; not a member of the private Environment or Welcome committees" },
 ];
 
 export const DEMO_PASSWORD = "connectmint-demo";

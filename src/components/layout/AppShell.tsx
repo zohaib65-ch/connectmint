@@ -24,7 +24,9 @@ export type AppShellProps = {
  * so one camp's colour can never leak into another (acceptance test 2).
  */
 export function AppShell({ camp, memberships, nav, topBar, banner, children }: AppShellProps) {
-  const brand = ensureContrast(camp.brandColor ?? "#1F6B5C").color;
+  // The brand is used for white text on fills and for text on white, lavender and the lavender-strong pill.
+  // Checking against lavender-strong (the darkest of those) guarantees 4.5:1 for all of them.
+  const brand = ensureContrast(camp.brandColor ?? "#542B83", "#E7DCF3").color;
   const searchPages = [...nav.primary, ...nav.tools.flatMap((g) => g.items)];
   return (
     <div style={{ "--brand": brand, "--brand-foreground": "#FFFFFF" } as CSSProperties} className="contents">
@@ -40,7 +42,7 @@ export function AppShell({ camp, memberships, nav, topBar, banner, children }: A
           <TopBar camp={camp} searchPages={searchPages} {...topBar} />
           <OfflineBanner />
           {banner}
-          <div className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-24 pt-6 md:px-6 lg:px-8 lg:pb-10">{children}</div>
+          <div className="w-full flex-1 px-4 pb-24 pt-6 md:px-6 lg:px-8 lg:pb-10">{children}</div>
         </SidebarInset>
         <BottomNav items={nav.primary} />
       </SidebarProvider>

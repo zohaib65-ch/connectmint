@@ -29,7 +29,7 @@ export function GuideArticleRow({ article, base }: { article: GuideArticleSummar
 /** One bordered group of rows (spec: GDE-01 list, GDE-02 related). */
 export function GuideArticleList({ articles, base, label }: { articles: GuideArticleSummary[]; base: string; label: string }) {
   return (
-    <ul aria-label={label} className="divide-y overflow-hidden rounded-card border bg-card">
+    <ul aria-label={label} className="divide-y overflow-hidden rounded-card border bg-card shadow-card">
       {articles.map((a) => (
         <li key={a.id}>
           <GuideArticleRow article={a} base={base} />

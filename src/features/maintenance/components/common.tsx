@@ -68,7 +68,7 @@ export function RequestRow({
         data-request={request.reference}
         className={cn(
           "flex min-h-11 flex-col gap-1 border-l-4 border-transparent px-4 py-3 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-4",
-          highlight && "border-l-[var(--mint)] bg-highlight-soft",
+          highlight && "border-l-highlight bg-highlight-soft",
         )}
       >
         <span className="flex min-w-0 flex-col gap-1">

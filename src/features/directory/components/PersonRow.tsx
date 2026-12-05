@@ -23,6 +23,7 @@ export function PersonRow({ person, base }: { person: PersonCard; base: string }
         </ItemTitle>
         <div className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground">
           {person.houseNumber ? <HouseChip number={person.houseNumber} /> : null}
+          {person.youBlocked ? <span className="font-medium text-foreground">You blocked this person</span> : null}
           {person.memberships.map((m, i) => (
             <span key={`${m.type}:${m.id}`} className={i === 1 ? "hidden lg:inline" : undefined}>
               {m.name}

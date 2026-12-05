@@ -53,7 +53,7 @@ export function PollCard({ poll, timeZone, onVote, onClose }: PollCardProps) {
     setSelected((current) => (checked ? [...current, id] : current.filter((value) => value !== id)));
 
   return (
-    <section aria-labelledby={`${groupId}-q`} className="flex flex-col gap-3 rounded-card border border-border bg-card p-4">
+    <section aria-labelledby={`${groupId}-q`} className="flex flex-col gap-3 rounded-card border border-border bg-card p-4 shadow-card">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <h3 id={`${groupId}-q`} className="font-heading text-base font-semibold">
           {poll.question}

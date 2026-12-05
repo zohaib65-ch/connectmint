@@ -96,7 +96,7 @@ export function RegisterForm({ mode }: { mode: RegisterMode }) {
             inputMode="email"
             description={
               emailTaken ? (
-                <Link href="/login" className="text-[var(--spruce)] underline underline-offset-4">
+                <Link href="/login" className="text-primary underline underline-offset-4">
                   Sign in instead
                 </Link>
               ) : undefined

@@ -61,7 +61,7 @@ export function DataTableView<T>({
   return (
     <div className="flex flex-col gap-4">
       <div className="hidden md:block">
-        <ScrollArea className="w-full rounded-card border bg-card">
+        <ScrollArea className="w-full rounded-card border bg-card shadow-card">
           <Table>
             {caption ? <caption className="sr-only">{caption}</caption> : null}
             <TableHeader>

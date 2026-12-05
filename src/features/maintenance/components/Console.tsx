@@ -127,6 +127,10 @@ export function Console(p: Props) {
     return () => window.clearTimeout(t);
   }, []);
   // New requests show a pill instead of reordering rows under the cursor; other changes refresh in place.
+  // Revocation (test 34): the server re-checks access on refresh, so a revoked coordinator gets the denied state without a reload.
+  useRealtime((t) => t.startsWith("user:"), (e) => {
+    if (e.type.includes("access")) router.refresh();
+  });
   useRealtime("maintenance:queue", (e) => {
     if (e.type === "maintenance.created") setFresh((n) => n + 1);
     else router.refresh();
@@ -249,7 +253,7 @@ export function Console(p: Props) {
           }
         />
       ) : (
-        <ul className="divide-y rounded-card border bg-card">
+        <ul className="divide-y rounded-card border bg-card shadow-card">
           {p.crew.map((m) => (
             <li key={m.id} className="flex flex-col gap-1 px-4 py-3">
               <span className="font-medium">

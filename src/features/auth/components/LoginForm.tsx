@@ -21,7 +21,7 @@ import { signInSchema, type SignInValues } from "../schemas";
 import { PasswordField } from "./PasswordField";
 import { FormAlert } from "./ServerAlert";
 
-const linkClass = "text-[var(--spruce)] underline underline-offset-4";
+const linkClass = "text-primary underline underline-offset-4";
 
 /** Auth routes that set `next` themselves; any other `next` came from a redirect after the session ended. */
 const OWN_NEXT = ["/invite/", "/join", "/verify", "/communities"];

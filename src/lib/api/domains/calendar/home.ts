@@ -3,12 +3,13 @@
 
 import "server-only";
 import { addDaysToLocalDate, localDateInZone, zonedToUtc } from "@/lib/format/date";
-import { buildNav } from "@/lib/permissions/sections";
+import { sectionById, type SectionId } from "@/lib/permissions/sections";
 import type { Access } from "@/lib/permissions/access";
 import { conflict, notFound } from "../../errors";
 import { defineDomainStore } from "../../mock/core";
 import type { SeedCamp, SeedPerson } from "../../mock/seed/people";
 import { emit, store } from "../../mock/store";
+import { publishedEvents } from "../events/mock";
 import type { AppNotification, MuteDuration, Notice, NoticeDetail, NoticeRsvpResult, QuickLink, Upcoming } from "../../types";
 import { calendarSeed, seedNotices, seedNotifications, simulatedNotification, type SeedNotice, type SeedNotification } from "./seed";
 
@@ -253,14 +254,26 @@ export function muteFor(
 
 // ---- Home summary pieces ----
 
-/** Up to 8 role-aware shortcuts, from the same table as the navigation. */
+/** Home "Quick access" tiles (client design), in this order. Only the ones the caller can open are returned. */
+const quickAccess: { id: SectionId; label: string }[] = [
+  { id: "bus", label: "Bus duty" },
+  { id: "home-connect", label: "Household" },
+  { id: "guide", label: "Camp guide" },
+  { id: "map", label: "Camp map" },
+  { id: "directory", label: "Directory" },
+  { id: "wall", label: "Social wall" },
+  { id: "groups", label: "Groups" },
+  { id: "committees", label: "Committees" },
+];
+
+/** Role-aware shortcuts from the same sections registry as the navigation (access and plan both apply). */
 export function quickLinksFor(camp: SeedCamp, access: Access, features: readonly string[]): QuickLink[] {
   const base = `/c/${camp.slug}`;
-  const nav = buildNav(base, access, features);
-  return nav.tools
-    .flatMap((g) => g.items)
-    .slice(0, 8)
-    .map((i) => ({ key: i.href.split("/").pop() ?? i.href, label: i.label, href: i.href, icon: i.icon }));
+  return quickAccess.flatMap(({ id, label }) => {
+    const s = sectionById(id);
+    if (!s.allowed(access) || (s.feature && !features.includes(s.feature))) return [];
+    return [{ key: id, label, href: `${base}/${id}`, icon: s.icon }];
+  });
 }
 
 /** GET …/me/upcoming: obligations in the next `days`, then the next 3 events. */
@@ -328,22 +341,22 @@ export function upcomingFor(camp: SeedCamp, person: SeedPerson, days: number): U
         status: "assigned",
       });
 
-  const going = new Set(calendarSeed.going[person.id] ?? []);
-  const events = s.events
-    .filter((e) => e.campId === camp.id && e.status === "published" && within(e.dayOffset) && at(e.dayOffset, e.end) > nowIso)
-    .sort((a, b) => a.dayOffset - b.dayOffset || a.start.localeCompare(b.start))
+  const horizon = new Date(Date.now() + (days + 1) * 86_400_000).toISOString();
+  const events = publishedEvents(camp.id)
+    .filter((e) => e.endsAt > nowIso && e.startsAt < horizon)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
     .slice(0, 3)
     .map((e) => ({
       id: e.id,
       title: e.title,
-      startAt: at(e.dayOffset, e.start),
-      endAt: at(e.dayOffset, e.end),
+      startAt: e.startsAt,
+      endAt: e.endsAt,
       venue: e.venue,
       official: e.official,
       going: e.going,
       capacity: e.capacity,
-      myRsvp: going.has(e.id) ? ("registered" as const) : undefined,
-      href: `${base}/events`,
+      myRsvp: household && e.householdIds.includes(household.id) ? ("registered" as const) : undefined,
+      href: `${base}/events/${e.id}`,
     }));
   return {
     obligations: obligations.filter((o) => o.at > nowIso || o.kind === "rsvp_deadline").sort((a, b) => a.at.localeCompare(b.at)),

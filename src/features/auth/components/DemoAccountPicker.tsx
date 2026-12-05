@@ -34,7 +34,7 @@ export function DemoAccountPicker({ accounts }: { accounts: DemoAccount[] }) {
         </Badge>
       </div>
       <p className="text-sm text-muted-foreground">This build runs on demo data. Pick a test account to see the app as that person.</p>
-      <ul className="divide-y overflow-hidden rounded-card border bg-card">
+      <ul className="divide-y overflow-hidden rounded-card border bg-card shadow-card">
         {accounts.map((a) => (
           <li key={a.key}>
             <Item

@@ -65,6 +65,7 @@ export default function NewRequestPage({ params }: { params: Promise<{ camp: str
                 campId={ctx.camp.campId}
                 base={ctx.base}
                 isStaff={isStaff}
+                houseNumber={isStaff ? undefined : ctx.camp.household?.houseNumber}
                 categories={categories}
                 locations={locations}
                 households={households}

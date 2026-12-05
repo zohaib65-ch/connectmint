@@ -1,5 +1,5 @@
-import { SectionLoading } from "@/components/layout/SectionStates";
+import { DirectorySkeleton } from "@/features/committees/components/Skeletons";
 
 export default function Loading() {
-  return <SectionLoading />;
+  return <DirectorySkeleton />;
 }

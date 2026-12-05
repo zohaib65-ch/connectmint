@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** DIR-01, DIR-02 (phone) and DIR-03: header, tabs and search, then 8 row skeletons. */
 export function DirectoryListSkeleton({ square, table }: { square?: boolean; table?: boolean }) {
   return (
-    <div className="mx-auto max-w-[960px]" aria-busy="true" aria-label="Loading">
+    <div className="w-full" aria-busy="true" aria-label="Loading">
       <Skeleton className="mb-2 h-8 w-40" />
       <Skeleton className="mb-6 h-5 w-72 max-w-full" />
       <Skeleton className="mb-4 h-11 w-72 max-w-full" />
@@ -39,7 +39,7 @@ export function DirectoryListSkeleton({ square, table }: { square?: boolean; tab
 /** DIR-04: avatar, name, two buttons and an About card with 4 lines. */
 export function ProfileSkeleton() {
   return (
-    <div className="mx-auto max-w-[960px] lg:grid lg:grid-cols-[320px_1fr] lg:gap-6" aria-busy="true" aria-label="Loading">
+    <div className="w-full lg:grid lg:grid-cols-[320px_1fr] lg:gap-6" aria-busy="true" aria-label="Loading">
       <div className="mb-6 space-y-3 rounded-card border p-4">
         <Skeleton className="size-16 rounded-full" />
         <Skeleton className="h-7 w-48" />
@@ -59,7 +59,7 @@ export function ProfileSkeleton() {
 /** DIR-05: header chip, 3 meta lines and an Adults card with 2 rows. */
 export function HouseholdSkeleton() {
   return (
-    <div className="mx-auto max-w-[720px] space-y-6" aria-busy="true" aria-label="Loading">
+    <div className="w-full max-w-[960px] space-y-6" aria-busy="true" aria-label="Loading">
       <Skeleton className="h-8 w-40" />
       <div className="space-y-2">
         {Array.from({ length: 3 }, (_, i) => (

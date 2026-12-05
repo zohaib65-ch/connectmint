@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionGate } from "@/components/layout/SectionGate";
 import { OfflineBanner } from "@/components/shared/states/OfflineBanner";
 import {
   BannerSkeleton,
+  CardsSkeleton,
   ComingUpSection,
   GridSkeleton,
   HeadcountSection,
@@ -17,17 +17,16 @@ import {
   StatsSkeleton,
   StripSkeleton,
   TodaySection,
+  WelcomeBand,
   WelcomeSection,
   UrgentNoticeBanner,
 } from "@/features/home/components/HomeSections";
 import { PostSkeleton, WallPreview, wallCtx } from "@/features/wall";
-import { formatInZone } from "@/lib/format/date";
 import { can } from "@/lib/permissions/access";
 import type { CampContext } from "@/lib/tenant/resolve";
 
 export const metadata: Metadata = { title: "Home" };
 
-const greeting = (name: string) => `Hello, ${name.split(" ")[0]}`;
 const homeRoles = new Set([
   "resident",
   "guardian",
@@ -51,7 +50,7 @@ export default function HomePage({ params }: { params: Promise<{ camp: string }>
   return (
     <SectionGate params={params} section="home">
       {(campCtx) => {
-        const { camp, me, access } = campCtx;
+        const { camp, access } = campCtx;
         const base = `/c/${camp.slug}`;
         // Rule 1: crew land on MNT-05 and household staff on STF-01, unless they hold a role that uses Home.
         if (!access.roles.some((r) => homeRoles.has(r.role))) {
@@ -61,8 +60,8 @@ export default function HomePage({ params }: { params: Promise<{ camp: string }>
         const ctx = { campId: camp.campId, base, timeZone: camp.timeZone, campName: camp.name };
         return (
           <>
+            <WelcomeBand />
             <OfflineBanner />
-            <PageHeader title={greeting(me.name)} description={`${formatInZone(new Date(), "dateLong", camp.timeZone)} · ${camp.name}`} />
             <div className="space-y-6">
               <Suspense fallback={<BannerSkeleton />}>
                 <UrgentNoticeBanner {...ctx} />
@@ -73,13 +72,16 @@ export default function HomePage({ params }: { params: Promise<{ camp: string }>
               <Suspense fallback={null}>
                 <WelcomeSection {...ctx} />
               </Suspense>
+              <Suspense fallback={<GridSkeleton />}>
+                <QuickLinksSection {...ctx} />
+              </Suspense>
               <div className="grid gap-6 lg:grid-cols-12">
                 <div className="space-y-6 lg:col-span-8">
+                  <Suspense fallback={<CardsSkeleton title="coming up" />}>
+                    <ComingUpSection {...ctx} />
+                  </Suspense>
                   <Suspense fallback={<RowsSkeleton title="notices" />}>
                     <NoticesSection {...ctx} />
-                  </Suspense>
-                  <Suspense fallback={<RowsSkeleton rows={4} title="coming up" />}>
-                    <ComingUpSection {...ctx} />
                   </Suspense>
                   {access.roles.some((r) => wallRoles.has(r.role)) ? (
                     <Suspense fallback={<PostSkeleton />}>
@@ -88,9 +90,6 @@ export default function HomePage({ params }: { params: Promise<{ camp: string }>
                   ) : null}
                 </div>
                 <div className="space-y-6 lg:col-span-4">
-                  <Suspense fallback={<GridSkeleton />}>
-                    <QuickLinksSection {...ctx} />
-                  </Suspense>
                   <Suspense fallback={<StatsSkeleton />}>
                     <HeadcountSection {...ctx} isAdmin={can(access, "admin.access")} />
                   </Suspense>

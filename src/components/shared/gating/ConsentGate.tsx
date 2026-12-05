@@ -25,7 +25,7 @@ export function ConsentGate({ consentKey, given, title, description, confirmLabe
   if (done) return <>{children}</>;
   const id = `consent-${consentKey}`;
   return (
-    <div className="space-y-4 rounded-card border bg-card p-4">
+    <div className="space-y-4 rounded-card border bg-card p-4 shadow-card">
       <div className="space-y-1">
         <h3 className="text-base">{title}</h3>
         <p className="text-sm text-muted-foreground">{description}</p>

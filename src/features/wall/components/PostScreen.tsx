@@ -111,7 +111,7 @@ export function PostScreen({ ctx, post: initialPost, comments: initial, events }
   };
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-6">
+    <div className="flex w-full max-w-[960px] flex-col gap-6">
       <WallPostCard
         ctx={ctx}
         post={post}

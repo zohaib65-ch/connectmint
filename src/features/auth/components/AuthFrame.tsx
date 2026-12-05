@@ -8,7 +8,7 @@ export function AuthFrame({ children, aside }: { children: ReactNode; aside?: Re
       <OfflineBanner />
       <header className="px-4 py-5 md:px-8">
         <span className="inline-flex items-center gap-2 font-heading text-lg font-semibold">
-          <span aria-hidden className="flex size-8 items-center justify-center rounded-control bg-[var(--spruce)] text-sm text-white">
+          <span aria-hidden className="flex size-8 items-center justify-center rounded-control bg-primary text-sm text-white">
             CM
           </span>
           ConnectMint

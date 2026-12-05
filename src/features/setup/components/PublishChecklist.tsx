@@ -29,7 +29,7 @@ function Group({ title, items }: { title: string; items: SetupRequirement[] }) {
           <Item key={r.key} variant="outline">
             <ItemMedia>
               {r.met ? (
-                <CheckCircle2Icon aria-hidden className="text-[var(--spruce)]" />
+                <CheckCircle2Icon aria-hidden className="text-primary" />
               ) : (
                 <CircleIcon aria-hidden className="text-muted-foreground" />
               )}
@@ -137,7 +137,7 @@ export function PublishChecklist({ state, timeZone, origin }: { state: SetupStat
           <Group title="Required" items={state.requirements.filter((r) => r.required)} />
           <Group title="Recommended" items={state.requirements.filter((r) => !r.required)} />
         </div>
-        <section aria-labelledby="summary" className="space-y-2 rounded-card border bg-card p-4 md:col-span-5">
+        <section aria-labelledby="summary" className="space-y-2 rounded-card border bg-card p-4 md:col-span-5 shadow-card">
           <h2 id="summary" className="text-base">
             Summary
           </h2>

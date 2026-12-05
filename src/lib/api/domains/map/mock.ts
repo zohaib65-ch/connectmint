@@ -25,7 +25,7 @@ function settle(v: SeedMapVersion): SeedMapVersion {
 
 function toVersion(v: SeedMapVersion): MapVersion {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { campId, sizeBytes, sha256, pagePreviewUrls, readyAt, description, ...rest } = settle(v);
+  const { campId, sizeBytes, sha256, pagePreviewUrls, readyAt, description, previewRenderMs, previewReadyAt, ...rest } = settle(v);
   return structuredClone(rest);
 }
 
@@ -50,6 +50,7 @@ export function publishedMapOf(campId: string): CampMap | null {
   const camp = store().camps.find((c) => c.id === campId);
   if (!v || !v.publishedAt || !camp) return null;
   const pdf = v.fileType === "pdf";
+  const previewPending = pdf && !!v.previewReadyAt && Date.parse(v.previewReadyAt) > Date.now();
   return {
     versionId: v.id,
     type: v.fileType,
@@ -61,9 +62,9 @@ export function publishedMapOf(campId: string): CampMap | null {
     sizeBytes: v.sizeBytes,
     sha256: v.sha256,
     imageUrl: pdf ? undefined : v.url,
-    previewImageUrl: pdf ? v.previewImageUrl : undefined,
-    pagePreviewUrls: pdf ? [...v.pagePreviewUrls] : undefined,
-    previewStatus: "ready",
+    previewImageUrl: pdf && !previewPending ? v.previewImageUrl : undefined,
+    pagePreviewUrls: pdf && !previewPending ? [...v.pagePreviewUrls] : undefined,
+    previewStatus: previewPending ? "processing" : "ready",
     fileUrl: v.url,
     description: v.description,
   };
@@ -185,6 +186,7 @@ export const mapMock: MapApi = {
     v.status = "published";
     v.publishedAt = now;
     v.publishedBy = { id: person.id, name: person.name };
+    if (v.previewRenderMs) v.previewReadyAt = new Date(Date.now() + v.previewRenderMs).toISOString();
     v.version += 1;
     return toVersion(v);
   },

@@ -9,6 +9,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useOnline } from "@/hooks/use-online";
 import type { InviteTarget, PersonProfile } from "@/lib/api/domains/directory/types";
 import { formatInZone } from "@/lib/format/date";
+import { toast } from "@/components/ui/toast";
+import { unblockPersonAction } from "../actions";
 import { IntroductionDialog } from "./IntroductionDialog";
 import { InviteDialog } from "./InviteDialog";
 import { MessageAction } from "./MessageAction";
@@ -36,6 +38,41 @@ export function ContactActions({
   const [invitesOff, setInvitesOff] = useState(false);
   const offline = online ? null : `You're offline. Connect to contact ${person.name}.`;
   const blockedReason = viewer.blocked.find((b) => b.key === "messages.send")?.reason;
+
+  const [unblocking, setUnblocking] = useState(false);
+
+  // Shared camp block list: the profile stays visible, with Unblock and no Message, Invite or introduction.
+  if (viewer.youBlocked) {
+    return (
+      <div className="flex flex-col gap-2">
+        <Alert>
+          <AlertDescription>
+            You blocked this person. You don&apos;t see their posts or comments, and you can&apos;t message each other.
+          </AlertDescription>
+        </Alert>
+        <Button
+          variant="outline"
+          className="h-11 w-full"
+          disabled={Boolean(offline) || unblocking}
+          aria-busy={unblocking}
+          onClick={async () => {
+            setUnblocking(true);
+            const r = await unblockPersonAction({ campId, personId: person.id });
+            setUnblocking(false);
+            if (!r.ok) {
+              toast.add({ title: "Not unblocked", description: r.problem.detail ?? "Try again.", type: "error" });
+              return;
+            }
+            toast.add({ title: `${person.name} unblocked`, type: "success" });
+            router.refresh();
+          }}
+        >
+          Unblock
+        </Button>
+        {offline ? <p className="text-[13px] text-muted-foreground">{offline}</p> : null}
+      </div>
+    );
+  }
 
   const showInvite = viewer.canInvite && targets.length > 0 && !invitesOff;
   const showIntro = !viewer.canMessage && viewer.canIntroduce;

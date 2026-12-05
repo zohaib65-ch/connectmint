@@ -12,7 +12,7 @@ export type { CalendarItem, CalendarItemKind } from "./calendar-utils";
 export const calendarKindStyle: Record<CalendarItemKind, { stripe: string; label: string }> = {
   event: { stripe: "before:bg-info", label: "Event" },
   meeting: { stripe: "before:bg-foreground", label: "Meeting" },
-  school: { stripe: "before:bg-[var(--spruce)]", label: "School" },
+  school: { stripe: "before:bg-primary", label: "School" },
   holiday: { stripe: "before:bg-highlight", label: "Holiday" },
   bus: { stripe: "before:bg-brand", label: "Bus ride" },
   booking: { stripe: "before:bg-attention", label: "Booking" },
@@ -73,7 +73,7 @@ function MonthView({ items, anchorDate, timeZone, weekStartsOn = 1, dayHref = de
       aria-label={new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(
         new Date(`${anchorDate}T12:00:00Z`),
       )}
-      className="rounded-card border bg-card"
+      className="rounded-card border bg-card shadow-card"
     >
       <div role="row" className="grid grid-cols-7 border-b text-xs text-muted-foreground">
         {days.slice(0, 7).map((d) => (
@@ -130,7 +130,7 @@ function WeekView({ items, anchorDate, timeZone, weekStartsOn = 1, dayHref = def
   const height = (DAY_END - DAY_START) * PX_PER_MIN;
   const hours = Array.from({ length: (DAY_END - DAY_START) / 60 }, (_, i) => DAY_START / 60 + i);
   return (
-    <ScrollArea className="w-full rounded-card border bg-card">
+    <ScrollArea className="w-full rounded-card border bg-card shadow-card">
       <div className="grid min-w-[720px] grid-cols-[3rem_repeat(7,1fr)]">
         <div aria-hidden />
         {days.map((d) => (
@@ -178,7 +178,7 @@ function WeekView({ items, anchorDate, timeZone, weekStartsOn = 1, dayHref = def
 
 function AgendaView({ items, timeZone, today }: CalendarGridProps) {
   const byDay = groupByDay(items, timeZone);
-  if (byDay.size === 0) return <p className="rounded-card border bg-card p-4 text-sm text-muted-foreground">Nothing scheduled.</p>;
+  if (byDay.size === 0) return <p className="rounded-card border bg-card p-4 text-sm text-muted-foreground shadow-card">Nothing scheduled.</p>;
   return (
     <div className="flex flex-col gap-4">
       {[...byDay.entries()].map(([day, dayItems]) => (

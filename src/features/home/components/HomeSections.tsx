@@ -3,17 +3,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDaysIcon, MapIcon, MegaphoneIcon } from "lucide-react";
+import { CalendarDaysIcon, ChevronRightIcon, MapIcon, MegaphoneIcon } from "lucide-react";
 import { navIcons } from "@/components/layout/nav";
 import { ButtonLink } from "@/components/shared/ButtonLink";
 import { SectionCard } from "@/components/shared/data/SectionCard";
 import { DateText } from "@/components/shared/display/DateText";
 import { StatusBadge } from "@/components/shared/display/StatusBadge";
+import { DateBlock } from "@/components/shared/feeds/DateBlock";
 import { EventCard } from "@/components/shared/feeds/EventCard";
 import { EmptyState } from "@/components/shared/states/EmptyState";
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatInZone } from "@/lib/format/date";
+import { formatInZone, localDateInZone } from "@/lib/format/date";
+import { cn } from "@/lib/utils";
 import { getHomeNotices, getHomeSummary, getUpcoming, getWelcomeChecklist } from "../api";
 import { HeadcountCard } from "./HeadcountCard";
 import { LiveTodayStrip } from "./LiveTodayStrip";
@@ -23,6 +24,19 @@ import { RetryError } from "./RetryError";
 import { WelcomeChecklistCard } from "./WelcomeChecklistCard";
 
 type Ctx = { campId: string; base: string; timeZone: string; campName: string };
+
+/**
+ * The lower half of the royal purple welcome band (client design). The TopBar above it is the band's top row
+ * on Home. It bleeds over the shell's page padding so the band spans the whole content area.
+ */
+export function WelcomeBand() {
+  return (
+    <div className="-mx-4 -mt-6 mb-6 rounded-b-overlay bg-primary px-4 pb-7 pt-3 text-primary-foreground md:-mx-6 md:px-6 lg:-mx-8 lg:px-8 lg:pb-9">
+      <h1 className="font-heading text-2xl font-bold lg:text-3xl">Welcome home!</h1>
+      <p className="mt-1 text-brand-muted-foreground">Stay connected with your community.</p>
+    </div>
+  );
+}
 
 const urgentKinds = new Set(["emergency", "urgent"]);
 
@@ -88,22 +102,38 @@ export async function NoticesSection({ campId, base, timeZone }: Ctx) {
   );
 }
 
+/** Section header (client design): purple semibold heading with an optional "View … →" link. */
+function SectionHeader({ id, title, href, linkLabel }: { id: string; title: string; href?: string; linkLabel?: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <h2 id={id} className="text-lg font-semibold text-primary">
+        {title}
+      </h2>
+      {href && linkLabel ? (
+        <Link href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">
+          {linkLabel} <span aria-hidden>&nbsp;→</span>
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
 export async function ComingUpSection({ campId, base, timeZone }: Ctx) {
   const result = await getUpcoming(campId);
-  const footer = (
-    <ButtonLink href={`${base}/calendar`} variant="outline" size="sm" className="h-11">
-      Open calendar
-    </ButtonLink>
-  );
+  const header = <SectionHeader id="coming-up-title" title="Coming up" href={`${base}/calendar`} linkLabel="View calendar" />;
   if (!result.ok)
     return (
-      <SectionCard title="Coming up">
+      <section aria-labelledby="coming-up-title" className="space-y-3">
+        {header}
         <RetryError title="We couldn't load what's coming up. Try again." requestId={result.problem.requestId} />
-      </SectionCard>
+      </section>
     );
   const { obligations, events } = result.data;
+  const today = localDateInZone(new Date(), timeZone);
+  const isToday = (iso: string) => localDateInZone(iso, timeZone) === today;
   return (
-    <SectionCard title="Coming up" action={footer}>
+    <section aria-labelledby="coming-up-title" className="space-y-3">
+      {header}
       {obligations.length + events.length === 0 ? (
         <EmptyState
           icon={CalendarDaysIcon}
@@ -116,54 +146,54 @@ export async function ComingUpSection({ campId, base, timeZone }: Ctx) {
           }
         />
       ) : (
-        <div className="space-y-4">
-          {obligations.length ? (
-            <ItemGroup className="gap-2">
-              {obligations.map((o) => (
-                <Item key={o.id} variant="outline" size="sm" render={<Link href={o.href} />}>
-                  <ItemContent>
-                    <ItemTitle>{o.title}</ItemTitle>
-                    <ItemDescription>
-                      <DateText value={o.at} format="relative" timeZone={timeZone} />
-                    </ItemDescription>
-                  </ItemContent>
+        <ul className="grid gap-2 xl:grid-cols-2" aria-label="Coming up">
+          {obligations.map((o) => (
+            <li key={o.id}>
+              <Link
+                href={o.href}
+                className="group flex items-center gap-3 rounded-card border bg-card p-3 shadow-card transition-colors duration-[var(--motion-fast)] hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <DateBlock value={o.at} timeZone={timeZone} highlight={isToday(o.at)} />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="truncate font-heading text-base font-semibold">{o.title}</span>
+                  <span className="truncate tabular text-[13px] text-muted-foreground">
+                    <DateText value={o.at} format="relative" timeZone={timeZone} />
+                  </span>
                   {o.status ? (
-                    <ItemActions>
+                    <span className="flex">
                       <StatusBadge status={o.status} size="sm" />
-                    </ItemActions>
+                    </span>
                   ) : null}
-                </Item>
-              ))}
-            </ItemGroup>
-          ) : null}
-          {events.length ? (
-            <ul className="space-y-2" aria-label="Next events">
-              {events.map((e) => (
-                <li key={e.id}>
-                  <EventCard
-                    variant="compact"
-                    timeZone={timeZone}
-                    href={e.href}
-                    event={{
-                      id: e.id,
-                      title: e.title,
-                      startsAt: e.startAt,
-                      endsAt: e.endAt,
-                      venue: e.venue ?? "",
-                      going: e.going,
-                      capacity: e.capacity,
-                      status: "published",
-                      official: e.official,
-                      rsvp: e.myRsvp === "registered" ? "going" : null,
-                    }}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
+                </span>
+                <ChevronRightIcon aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </li>
+          ))}
+          {events.map((e) => (
+            <li key={e.id}>
+              <EventCard
+                variant="compact"
+                timeZone={timeZone}
+                href={e.href}
+                highlight={isToday(e.startAt) || e.official}
+                event={{
+                  id: e.id,
+                  title: e.title,
+                  startsAt: e.startAt,
+                  endsAt: e.endAt,
+                  venue: e.venue ?? "",
+                  going: e.going,
+                  capacity: e.capacity,
+                  status: "published",
+                  official: e.official,
+                  rsvp: e.myRsvp === "registered" ? "going" : e.myRsvp === "waitlisted" ? "waitlisted" : null,
+                }}
+              />
+            </li>
+          ))}
+        </ul>
       )}
-    </SectionCard>
+    </section>
   );
 }
 
@@ -174,26 +204,30 @@ export async function WelcomeSection({ campId, base }: Ctx) {
   return <WelcomeChecklistCard campId={campId} base={base} doneCount={checklist.doneCount} total={checklist.total} />;
 }
 
-export async function QuickLinksSection({ campId }: Ctx) {
+/** Quick access (client design): icon tiles, 4 per row on mobile and more on wider screens. Bus duty uses the gold tint. */
+export async function QuickLinksSection({ campId, base }: Ctx) {
   const result = await getHomeSummary(campId);
   if (!result.ok) return <RetryError title="We couldn't load your quick links. Try again." requestId={result.problem.requestId} />;
   if (!result.data.quickLinks.length) return null;
   return (
     <section aria-labelledby="quick-links-title" className="space-y-3">
-      <h2 id="quick-links-title" className="text-base">
-        Quick links
-      </h2>
-      <ul className="grid grid-cols-4 gap-2">
+      <SectionHeader id="quick-links-title" title="Quick access" href={`${base}/explore`} linkLabel="View all" />
+      <ul className="grid grid-cols-4 gap-2 sm:gap-3 md:grid-cols-8">
         {result.data.quickLinks.map((l) => {
           const Icon = navIcons[l.icon];
           return (
             <li key={l.key}>
               <Link
                 href={l.href}
-                className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-card border bg-card p-2 text-center text-xs font-medium hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="flex h-full min-h-24 flex-col items-center justify-start gap-2 rounded-card border bg-card px-1 py-3 text-center text-xs font-medium shadow-card transition-colors duration-[var(--motion-fast)] hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:text-sm"
               >
-                <Icon aria-hidden className="size-5 text-brand" />
-                <span className="line-clamp-2">{l.label}</span>
+                <span
+                  aria-hidden
+                  className={cn("flex size-11 items-center justify-center rounded-tile", l.key === "bus" ? "bg-highlight-soft" : "bg-secondary")}
+                >
+                  <Icon className="size-5 text-primary" />
+                </span>
+                <span className="line-clamp-2 leading-tight">{l.label}</span>
               </Link>
             </li>
           );
@@ -258,18 +292,31 @@ export const StripSkeleton = () => (
   </div>
 );
 export const RowsSkeleton = ({ rows = 5, title }: { rows?: number; title: string }) => (
-  <div className="space-y-2 rounded-card border bg-card p-4" role="status" aria-label={`Loading ${title}`}>
+  <div className="space-y-2 rounded-card border bg-card p-4 shadow-card" role="status" aria-label={`Loading ${title}`}>
     <Skeleton className="h-5 w-32" />
     {Array.from({ length: rows }, (_, i) => (
       <Skeleton key={i} className="h-14 w-full" />
     ))}
   </div>
 );
+export const CardsSkeleton = ({ rows = 4, title }: { rows?: number; title: string }) => (
+  <div className="space-y-3" role="status" aria-label={`Loading ${title}`}>
+    <Skeleton className="h-6 w-32" />
+    <div className="grid gap-2 xl:grid-cols-2">
+      {Array.from({ length: rows }, (_, i) => (
+        <Skeleton key={i} className="h-20 w-full rounded-card" />
+      ))}
+    </div>
+  </div>
+);
 export const GridSkeleton = () => (
-  <div className="grid grid-cols-4 gap-2">
-    {Array.from({ length: 8 }, (_, i) => (
-      <Skeleton key={i} className="h-20" />
-    ))}
+  <div className="space-y-3" role="status" aria-label="Loading quick access">
+    <Skeleton className="h-6 w-32" />
+    <div className="grid grid-cols-4 gap-2 sm:gap-3 md:grid-cols-8">
+      {Array.from({ length: 8 }, (_, i) => (
+        <Skeleton key={i} className="h-24 rounded-card" />
+      ))}
+    </div>
   </div>
 );
 export const StatsSkeleton = () => (

@@ -91,7 +91,7 @@ export function SlugField<T extends FieldValues>({
               />
               <InputGroupAddon align="inline-end">
                 {check.state === "checking" ? <Spinner aria-label="Checking the address" /> : null}
-                {check.state === "available" ? <CheckCircle2Icon aria-hidden className="size-4 text-[var(--spruce)]" /> : null}
+                {check.state === "available" ? <CheckCircle2Icon aria-hidden className="size-4 text-primary" /> : null}
               </InputGroupAddon>
             </InputGroup>
             <FieldDescription aria-live="polite">

@@ -64,14 +64,14 @@ export const seededIntroductions: { from: string; to: string; status: "pending" 
 /** Membership requests and invitations to groups and committees (DIR-03 viewer status). */
 export const seededGroupStatus: { personId: string; type: "group" | "committee"; id: string; status: "pending" | "invited" }[] = [
   { personId: "u_noor", type: "group", id: "grp_book", status: "pending" },
-  { personId: "u_noor", type: "committee", id: "com_welcome", status: "invited" },
+  { personId: "u_noor", type: "committee", id: "cmt_welcome", status: "invited" },
 ];
 
 export const groupDescriptions: Record<string, string> = {
-  com_social: "Plans the spring fair, film nights and community dinners.",
-  com_children: "Activities, safety and events for the camp's children.",
-  com_welcome: "Welcomes new households and helps them settle in.",
-  com_garden: "Looks after the shared beds and the autumn bulb planting.",
+  cmt_social: "Plans the spring fair, film nights and community dinners.",
+  cmt_children: "Activities, safety and events for the camp's children.",
+  cmt_welcome: "Welcomes new households and helps them settle in.",
+  cmt_birch_garden: "Looks after the shared beds and the autumn bulb planting.",
   grp_runners: "Easy 5 km loops before the heat. All paces welcome.",
   grp_book: "One book a month, discussed over coffee on the last Sunday.",
   grp_parents: "Homework tips, class news and playdates for Grade 4 families.",

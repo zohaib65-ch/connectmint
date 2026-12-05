@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function PostSkeleton() {
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-border bg-card p-4" aria-hidden>
+    <div className="flex flex-col gap-3 rounded-card border border-border bg-card p-4 shadow-card" aria-hidden>
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 rounded-full" />
         <div className="flex flex-1 flex-col gap-1.5">
@@ -23,7 +23,7 @@ export function PostSkeleton() {
 
 export function WallSkeleton() {
   return (
-    <div className="flex max-w-[640px] flex-col gap-4" role="status" aria-label="Loading the wall">
+    <div className="flex w-full flex-col gap-4 lg:pr-[324px] 2xl:pr-[384px]" role="status" aria-label="Loading the wall">
       <Skeleton className="h-12 w-full rounded-card" />
       <PostSkeleton />
       <PostSkeleton />
@@ -46,7 +46,7 @@ export function CommentSkeleton() {
 
 export function PostPageSkeleton() {
   return (
-    <div className="flex max-w-[720px] flex-col gap-4" role="status" aria-label="Loading the post">
+    <div className="flex w-full max-w-[960px] flex-col gap-4" role="status" aria-label="Loading the post">
       <PostSkeleton />
       {[0, 1, 2, 3].map((i) => (
         <CommentSkeleton key={i} />

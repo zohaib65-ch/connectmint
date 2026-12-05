@@ -35,11 +35,11 @@ export function HeadcountCard({ initial, base, isAdmin }: { initial: Headcount; 
       />
       {isAdmin ? null : (
         <dl className="grid grid-cols-2 gap-3">
-          <div className="rounded-card border bg-card p-3">
+          <div className="rounded-card border bg-card p-3 shadow-card">
             <dt className="text-[13px] text-muted-foreground">Adults</dt>
             <dd className="font-heading text-2xl font-semibold tabular">{h.adults}</dd>
           </div>
-          <div className="rounded-card border bg-card p-3">
+          <div className="rounded-card border bg-card p-3 shadow-card">
             <dt className="text-[13px] text-muted-foreground">Children</dt>
             <dd className="font-heading text-2xl font-semibold tabular">{h.children}</dd>
           </div>

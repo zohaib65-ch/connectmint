@@ -2,19 +2,22 @@
 
 // MAP-01 client island: the shared MapViewer plus the PDF and page controls, offline and decode states.
 
-import { ChevronLeftIcon, ChevronRightIcon, FileTextIcon, SettingsIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, CloudOffIcon, FileTextIcon, SettingsIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ButtonLink } from "@/components/shared/ButtonLink";
 import { MapViewer } from "@/components/shared/media/MapViewer";
+import { EmptyState } from "@/components/shared/states/EmptyState";
 import { ErrorState } from "@/components/shared/states/ErrorState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useOnline } from "@/hooks/use-online";
 import type { CampMap } from "@/lib/api/domains/map/types";
+import { cacheMapImages } from "@/lib/offline/map-cache";
 import { formatVersionDate } from "../schemas";
+import { MapUpdateWatcher } from "./MapUpdateWatcher";
 
 export function pageImageUrl(map: Pick<CampMap, "type" | "imageUrl" | "previewImageUrl" | "pagePreviewUrls">, page: number) {
   if (map.type === "image") return map.imageUrl ?? "";
@@ -63,11 +66,13 @@ export function OpenPdfButton({ href, online }: { href: string; online: boolean 
 }
 
 export function MapScreen({
+  campId,
   map,
   timeZone,
   manageHref,
   backHref,
 }: {
+  campId: string;
   map: CampMap;
   timeZone: string;
   manageHref?: string;
@@ -82,6 +87,12 @@ export function MapScreen({
   const processing = pdf && map.previewStatus !== "ready";
   const url = processing ? "" : pageImageUrl(map, page);
   const status = useDecoded(url);
+
+  // Business rule 11: keep the published map image(s) on this device once they have loaded online.
+  useEffect(() => {
+    if (status !== "ready" || !navigator.onLine || processing) return;
+    cacheMapImages(Array.from({ length: pages }, (_, i) => pageImageUrl(map, i + 1)));
+  }, [status, processing, pages, map]);
 
   const actions = (
     <>
@@ -110,13 +121,20 @@ export function MapScreen({
         breadcrumbs={[{ label: "Home", href: backHref }, { label: "Camp map" }]}
         actions={actions}
       />
+      <MapUpdateWatcher campId={campId} versionId={map.versionId} previewStatus={map.previewStatus} />
       {!online ? (
         <Badge variant="secondary" className="mb-3">
           Saved copy
         </Badge>
       ) : null}
       {processing ? (
-        <div className="rounded-card border bg-card p-6 text-sm">The map preview is still being prepared. You can open the PDF now.</div>
+        <div className="rounded-card border bg-card p-6 text-sm shadow-card">The map preview is still being prepared. You can open the PDF now.</div>
+      ) : status === "failed" && !online ? (
+        <EmptyState
+          icon={CloudOffIcon}
+          title="The map isn't saved on this device yet"
+          description="Open the map once while you're online to keep a copy for offline use."
+        />
       ) : status === "failed" ? (
         <ErrorState
           title="This map image couldn't be displayed"

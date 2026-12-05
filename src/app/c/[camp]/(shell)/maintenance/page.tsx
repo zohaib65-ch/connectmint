@@ -43,7 +43,7 @@ export default function MaintenancePage({ params, searchParams }: { params: Prom
         const res = await getRequests(ctx.camp.campId, { scope: "household", queue, limit });
         const href = (q: string, l?: number) => `${ctx.base}/maintenance?tab=${q}${l ? `&limit=${l}` : ""}`;
         return (
-          <div className="mx-auto w-full max-w-[960px]">
+          <div className="w-full">
             <OfflineBanner />
             <PageHeader
               title="Maintenance requests"

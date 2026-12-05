@@ -69,7 +69,7 @@ export function MembershipList({ rows }: { rows: MembershipRow[] }) {
           No communities match &ldquo;{query}&rdquo;.
         </p>
       ) : (
-        <ItemGroup className="divide-y rounded-card border bg-card">
+        <ItemGroup className="divide-y rounded-card border bg-card shadow-card">
           {shown.map((m) => {
             const pending = m.status === "pending_verification";
             const offlineBlocked = !online && !cached.has(m.slug);

@@ -20,7 +20,7 @@ export const authPeople: SeedPerson[] = [
   { id: "u_sofia", name: "Sofia Marin", email: "sofia.marin@alder.example", directoryVisible: false, memberships: [] },
   // Member of both camps with different roles: AUTH-08 lists two communities.
   {
-    id: "u_grace",
+    id: "u_grace_mensah",
     name: "Grace Mensah",
     email: "grace.mensah@example.com",
     directoryVisible: false,

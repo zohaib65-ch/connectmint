@@ -17,10 +17,10 @@ export function PostBody({
 }) {
   if (!body) return null;
   const names = mentions.filter((m) => body.includes(`@${m.name}`)).sort((a, b) => b.name.length - a.name.length);
-  if (names.length === 0) return <p className={className ?? "whitespace-pre-wrap text-sm"}>{body}</p>;
+  if (names.length === 0) return <p className={className ?? "measure whitespace-pre-wrap text-sm"}>{body}</p>;
   const pattern = new RegExp(`(${names.map((m) => `@${m.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).join("|")})`, "g");
   return (
-    <p className={className ?? "whitespace-pre-wrap text-sm"}>
+    <p className={className ?? "measure whitespace-pre-wrap text-sm"}>
       {body.split(pattern).map((part, i) => {
         const person = names.find((m) => `@${m.name}` === part);
         return person ? (

@@ -75,7 +75,7 @@ export function WelcomeChecklist({
           <Item key={item.key} variant="outline">
             <ItemMedia>
               {item.done ? (
-                <CheckCircle2Icon aria-hidden className="text-[var(--spruce)]" />
+                <CheckCircle2Icon aria-hidden className="text-primary" />
               ) : (
                 <CircleIcon aria-hidden className="text-muted-foreground" />
               )}
@@ -106,7 +106,7 @@ export function WelcomeChecklist({
               <Link
                 href={item.href}
                 aria-label={`Open: ${item.label}`}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-control px-2 text-sm font-medium text-[var(--spruce)] hover:bg-muted"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-control px-2 text-sm font-medium text-primary hover:bg-muted"
               >
                 <span className="hidden sm:inline" aria-hidden>
                   Open

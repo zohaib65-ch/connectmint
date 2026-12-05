@@ -27,7 +27,7 @@ export type TodayItem = {
 
 const kindStyle: Record<TodayItemKind, { icon: LucideIcon; stripe: string; label: string }> = {
   bus: { icon: BusFrontIcon, stripe: "before:bg-brand", label: "Bus ride" },
-  duty: { icon: ClipboardCheckIcon, stripe: "before:bg-[var(--spruce)]", label: "Duty shift" },
+  duty: { icon: ClipboardCheckIcon, stripe: "before:bg-primary", label: "Duty shift" },
   event: { icon: CalendarDaysIcon, stripe: "before:bg-info", label: "Event" },
   meeting: { icon: UsersRoundIcon, stripe: "before:bg-foreground", label: "Meeting" },
   maintenance: { icon: WrenchIcon, stripe: "before:bg-attention", label: "Maintenance visit" },
@@ -53,7 +53,7 @@ export function TodayStrip({ items, timeZone, now, calendarHref, eventsHref }: T
 
   if (items.length === 0) {
     return (
-      <section aria-labelledby="today-heading" className="rounded-card border bg-card p-4">
+      <section aria-labelledby="today-heading" className="rounded-card border bg-card p-4 shadow-card">
         <h2 id="today-heading" className="text-base">
           Today
         </h2>
@@ -74,7 +74,7 @@ export function TodayStrip({ items, timeZone, now, calendarHref, eventsHref }: T
   const hours = Array.from({ length: (DAY_END - DAY_START) / 60 + 1 }, (_, i) => DAY_START / 60 + i);
 
   return (
-    <section aria-labelledby="today-heading" className="rounded-card border bg-card">
+    <section aria-labelledby="today-heading" className="rounded-card border bg-card shadow-card">
       <div className="flex items-baseline justify-between px-4 pt-4">
         <h2 id="today-heading" className="text-base">
           Today

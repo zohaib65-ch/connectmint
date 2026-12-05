@@ -71,7 +71,7 @@ export function MyRequestsList({
   }
   return (
     <div className="flex flex-col gap-4">
-      <ul aria-label="Maintenance requests" className="divide-y overflow-hidden rounded-card border bg-card">
+      <ul aria-label="Maintenance requests" className="divide-y overflow-hidden rounded-card border bg-card shadow-card">
         {items.map((r) => (
           <RequestRow
             key={r.id}

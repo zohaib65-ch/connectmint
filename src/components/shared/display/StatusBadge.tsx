@@ -5,8 +5,8 @@ import { statusCatalog, type StatusKey, type StatusTone } from "./status";
 const toneClass: Record<StatusTone, string> = {
   neutral: "bg-muted text-foreground",
   info: "bg-info-soft text-info",
-  attention: "bg-attention-soft text-foreground",
-  success: "bg-highlight-soft text-[var(--spruce)]",
+  attention: "bg-attention-soft text-attention-foreground",
+  success: "bg-success-soft text-success",
   danger: "bg-destructive-soft text-destructive",
 };
 
@@ -14,7 +14,7 @@ const dotClass: Record<StatusTone, string> = {
   neutral: "bg-muted-foreground",
   info: "bg-info",
   attention: "bg-attention",
-  success: "bg-[var(--spruce)]",
+  success: "bg-success",
   danger: "bg-destructive",
 };
 

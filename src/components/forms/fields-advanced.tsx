@@ -192,7 +192,7 @@ function MoneyInput(props: {
   );
 }
 
-export const brandPresets = ["#1F6B5C", "#2563A8", "#8A4B0F", "#7A2E3A", "#3D5A1E", "#12302B"];
+export const brandPresets = ["#542B83", "#1F6B5C", "#2563A8", "#8A4B0F", "#7A2E3A", "#3D5A1E", "#12302B"];
 
 /** Hex Input plus preset swatches. Shows the darkened colour when contrast had to be fixed. */
 export function BrandColorField<T extends FieldValues>({
@@ -240,7 +240,7 @@ export function BrandColorField<T extends FieldValues>({
                 value={value}
                 onChange={(e) => field.onChange(e.target.value.trim())}
                 onBlur={field.onBlur}
-                placeholder="#1F6B5C"
+                placeholder="#542B83"
                 className="tabular uppercase"
                 aria-invalid={fieldState.invalid}
               />

@@ -69,3 +69,14 @@ export async function loadChildrenAction(input: unknown): Promise<ActionResult<{
   const session = await getSession();
   return call(async () => (await api.directoryHouseholdChildren(session, parsed.data.campId, parsed.data.householdId)).items);
 }
+
+/** DELETE /camps/{campId}/me/blocks/{personId} (the shared camp block list). */
+export async function unblockPersonAction(input: unknown): Promise<ActionResult<undefined>> {
+  const parsed = ids.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues);
+  const session = await getSession();
+  return call(async () => {
+    await api.unblockPerson(session, parsed.data.campId, parsed.data.personId);
+    return undefined;
+  });
+}

@@ -115,7 +115,7 @@ function Inner({
           <FieldSet>
             <FieldLegend>What others see</FieldLegend>
             <FieldDescription>Your name is always shown when you&apos;re listed.</FieldDescription>
-            <FieldGroup className="gap-3 rounded-card border bg-card p-4">
+            <FieldGroup className="gap-3 rounded-card border bg-card p-4 shadow-card">
               {VISIBLE_FIELDS.map((f) => (
                 <SwitchField key={f.key} name={`fields.${f.key}`} control={form.control} label={f.label} />
               ))}

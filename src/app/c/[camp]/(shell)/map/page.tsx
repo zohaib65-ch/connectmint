@@ -9,6 +9,7 @@ import { PageState } from "@/components/shared/states/PageState";
 import { PermissionDenied } from "@/components/shared/states/PermissionDenied";
 import { getCampMap } from "@/features/map/api";
 import { MapError } from "@/features/map/components/MapError";
+import { MapUpdateWatcher } from "@/features/map/components/MapUpdateWatcher";
 import { MapScreen } from "@/features/map/components/MapScreen";
 import { can } from "@/lib/permissions/access";
 import { sectionById } from "@/lib/permissions/sections";
@@ -43,6 +44,7 @@ async function CampMapView({ campId, base, timeZone, isAdmin }: { campId: string
       empty={
         <>
           {header}
+          <MapUpdateWatcher campId={campId} versionId={null} />
           <EmptyState
             icon={MapIcon}
             title="No camp map yet"
@@ -54,7 +56,13 @@ async function CampMapView({ campId, base, timeZone, isAdmin }: { campId: string
     >
       {(map) =>
         map ? (
-          <MapScreen map={map} timeZone={timeZone} backHref={`${base}/home`} manageHref={isAdmin ? `${base}/admin/map` : undefined} />
+          <MapScreen
+            campId={campId}
+            map={map}
+            timeZone={timeZone}
+            backHref={`${base}/home`}
+            manageHref={isAdmin ? `${base}/admin/map` : undefined}
+          />
         ) : null
       }
     </PageState>

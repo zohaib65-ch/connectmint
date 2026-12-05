@@ -92,7 +92,7 @@ export function HouseholdConfirmCard({
         </Alert>
       ) : null}
       {household ? (
-        <section aria-labelledby="household-title" className="space-y-4 rounded-card border bg-card p-4">
+        <section aria-labelledby="household-title" className="space-y-4 rounded-card border bg-card p-4 shadow-card">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="household-title" className="text-base">
               Your house

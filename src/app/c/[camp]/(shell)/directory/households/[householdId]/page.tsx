@@ -40,7 +40,7 @@ export default function HouseholdPage({ params }: { params: Promise<{ camp: stri
         return (
           <PageState result={result}>
             {(h) => (
-              <div className="mx-auto max-w-[720px]">
+              <div className="w-full max-w-[960px]">
                 <PageHeader title={`House ${h.houseNumber}`} breadcrumbs={[back, { label: `House ${h.houseNumber}` }]} />
                 <div className="flex flex-col gap-6">
                   <HouseChip number={h.houseNumber} className="h-8 w-fit" />

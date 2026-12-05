@@ -301,7 +301,7 @@ export function Routing(p: Props) {
       />
     ) : (
       <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
-        <ol aria-label="Routing rules" className="divide-y rounded-card border bg-card">
+        <ol aria-label="Routing rules" className="divide-y rounded-card border bg-card shadow-card">
           {p.rules.items.map((rule, i) => {
             const skipped = [...rule.recipientIds, ...rule.inboxIds].map(name).filter((t) => t && t.status !== "verified");
             return (

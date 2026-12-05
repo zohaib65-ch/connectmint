@@ -41,7 +41,7 @@ export default function DirectoryPage({ params, searchParams }: { params: Promis
         const current = { q: q || undefined, house, interest: interest.join(",") || undefined, membership };
         const isResident = hasRole(access, "resident");
         return (
-          <div className="mx-auto max-w-[960px]">
+          <div className="w-full">
             <PageHeader title="Directory" description="Neighbours who share their profile with the camp." />
             <DirectoryTabs base={base} active="people" showGroups={isResident} />
             {!result.ok && result.problem.status >= 500 ? (
@@ -122,7 +122,7 @@ export default function DirectoryPage({ params, searchParams }: { params: Promis
                         )
                       ) : (
                         <>
-                          <ItemGroup className="gap-0 overflow-hidden rounded-card border bg-card">
+                          <ItemGroup className="gap-0 overflow-hidden rounded-card border bg-card shadow-card">
                             {data.items.map((p) => (
                               <PersonRow key={p.id} person={p} base={base} />
                             ))}

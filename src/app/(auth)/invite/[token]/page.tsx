@@ -88,7 +88,7 @@ async function Invitation({ params }: { params: Promise<{ token: string }> }) {
             Already have a ConnectMint account?{" "}
             <Link
               href={`/login?next=${encodeURIComponent(`/invite/${token}`)}`}
-              className="text-[var(--spruce)] underline underline-offset-4"
+              className="text-primary underline underline-offset-4"
             >
               Sign in to accept
             </Link>

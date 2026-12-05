@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { MessageSquareIcon, MessagesSquareIcon, LightbulbIcon, ShieldCheckIcon, SearchXIcon } from "lucide-react";
+import { MessageSquareIcon, MessagesSquareIcon, LightbulbIcon, UserRoundIcon, ShieldCheckIcon, SearchXIcon } from "lucide-react";
 import { DataTableView, type DataColumn } from "@/components/shared/data/DataTableView";
 import { FilterSheet } from "@/components/shared/data/FilterSheet";
 import { hrefWith } from "@/components/shared/data/url-params";
@@ -29,6 +29,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useOnline } from "@/hooks/use-online";
 import { formatFromNow, formatInZone } from "@/lib/format/date";
 import type { ModerationDetail, ModerationItem, ModerationPage, ReportCategory } from "@/lib/api/domains/wall/types";
+import { useRealtime } from "@/lib/realtime/RealtimeProvider";
 import { decideModerationAction, moderationItemAction, reopenModerationAction } from "../actions";
 
 export const categoryLabels: Record<ReportCategory, string> = {
@@ -39,8 +40,13 @@ export const categoryLabels: Record<ReportCategory, string> = {
   safety: "Safety concern",
   other: "Other",
 };
-const sourceLabels = { wall: "Wall", groups: "Groups", feedback: "Feedback" } as const;
-const sourceIcons = { wall: MessageSquareIcon, groups: MessagesSquareIcon, feedback: LightbulbIcon } as const;
+const sourceLabels = { wall: "Wall", groups: "Groups", feedback: "Feedback", directory_profile: "Directory profile" } as const;
+const sourceIcons = {
+  wall: MessageSquareIcon,
+  groups: MessagesSquareIcon,
+  feedback: LightbulbIcon,
+  directory_profile: UserRoundIcon,
+} as const;
 const statusLabels = { open: "Open", kept: "Kept", removed: "Removed", escalated: "Escalated" } as const;
 const statusKeys = { open: "pending", kept: "approved", removed: "rejected", escalated: "submitted" } as const;
 const sorts = [
@@ -69,6 +75,14 @@ export function ModerationView({ slug, campId, timeZone, data, status, source, s
   const go = (changes: Record<string, string | null>) =>
     router.push(hrefWith(pathname, params, { page: null, ...changes }), { scroll: false });
   const itemId = params.get("item");
+
+  // Access changes (a revoked delegation) arrive on user:{id}: re-render so write controls disappear.
+  useRealtime(
+    (topic) => topic.startsWith("user:"),
+    (event) => {
+      if (event.type === "user.access") router.refresh();
+    },
+  );
 
   // The queue has no realtime topic: refresh on focus.
   useEffect(() => {
@@ -133,6 +147,7 @@ export function ModerationView({ slug, campId, timeZone, data, status, source, s
               ["wall", "Wall"],
               ["groups", "Groups"],
               ["feedback", "Feedback"],
+              ["directory_profile", "Directory profile"],
             ].map(([v, l]) => (
               <ToggleGroupItem key={l} value={v ?? ""} className="min-h-11">
                 {l}
@@ -142,7 +157,7 @@ export function ModerationView({ slug, campId, timeZone, data, status, source, s
         </div>
         <div className="md:hidden">
           <Select value={source ?? "all"} onValueChange={(v) => go({ source: v === "all" ? null : String(v) })}>
-            <SelectTrigger className="h-11 w-36" aria-label="Source">
+            <SelectTrigger className="h-11 w-44" aria-label="Source">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -150,6 +165,7 @@ export function ModerationView({ slug, campId, timeZone, data, status, source, s
               <SelectItem value="wall">Wall</SelectItem>
               <SelectItem value="groups">Groups</SelectItem>
               <SelectItem value="feedback">Feedback</SelectItem>
+              <SelectItem value="directory_profile">Directory profile</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -391,6 +407,14 @@ function ModerationDetailSheet({
                     View on the wall
                   </Link>
                 ) : null}
+                {detail.source === "directory_profile" ? (
+                  <Link
+                    href={`/c/${slug}/directory/people/${encodeURIComponent(detail.targetId)}`}
+                    className="text-sm font-medium text-primary underline-offset-2 hover:underline"
+                  >
+                    View profile
+                  </Link>
+                ) : null}
               </section>
               <section aria-labelledby="mod-reports" className="flex flex-col gap-2">
                 <h3 id="mod-reports" className="font-heading font-semibold">
@@ -492,6 +516,7 @@ function DecisionDialog({
   onOpenChange: (o: boolean) => void;
   onDone: (message: string, conflict?: string) => void;
 }) {
+  const router = useRouter();
   const [action, setAction] = useState<"keep" | "remove" | "escalate" | null>(null);
   const [reason, setReason] = useState("");
   const [notify, setNotify] = useState(true);
@@ -543,7 +568,11 @@ function DecisionDialog({
         close(false);
         return onDone("", `${cur?.by ?? "Another moderator"} already decided this report ${cur?.at ? formatFromNow(cur.at) : "just now"}.`);
       }
-      if (r.problem.status === 403) return setErrors({ form: "Moderation is for camp admins and coordinators with moderation rights." });
+      if (r.problem.status === 403) {
+        setErrors({ form: "Moderation is for camp admins and coordinators with moderation rights." });
+        router.refresh();
+        return;
+      }
       return setErrors({ form: r.problem.errors?.[0]?.message ?? r.problem.detail ?? "Not saved. Try again." });
     }
     const message =

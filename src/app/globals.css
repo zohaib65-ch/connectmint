@@ -30,6 +30,10 @@
   --color-control-border: var(--control-border);
   --color-ring: var(--ring);
 
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-attention-foreground: var(--attention-foreground);
+  --color-brand-muted-foreground: var(--brand-muted-foreground);
   --color-highlight: var(--highlight);
   --color-highlight-soft: var(--highlight-soft);
   --color-attention: var(--attention);
@@ -56,10 +60,11 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* Radius follows hierarchy: controls 8px, cards 12px, overlays 16px.
-     Semantic names for our components; Rhea's scale is remapped so its controls (rounded-2xl) are 8px,
+     Cards are 14px (client design: 12–16px). Semantic names for our components; Rhea's scale is remapped so its controls (rounded-2xl) are 8px,
      inner menu items (rounded-xl) 6px, and popovers, dialogs and sheets (rounded-3xl / 4xl) 16px. */
   --radius-control: 8px;
-  --radius-card: 12px;
+  --radius-card: 14px;
+  --radius-tile: 12px;
   --radius-overlay: 16px;
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -69,9 +74,10 @@
   --radius-3xl: 16px;
   --radius-4xl: 16px;
 
-  --shadow-popover: 0 4px 12px rgb(18 48 43 / 0.1);
-  --shadow-overlay: 0 12px 32px rgb(18 48 43 / 0.16);
-  --shadow-toast: 0 6px 16px rgb(18 48 43 / 0.14);
+  --shadow-card: 0 1px 2px rgb(42 21 70 / 0.04), 0 4px 16px rgb(42 21 70 / 0.05);
+  --shadow-popover: 0 4px 12px rgb(42 21 70 / 0.1);
+  --shadow-overlay: 0 12px 32px rgb(42 21 70 / 0.16);
+  --shadow-toast: 0 6px 16px rgb(42 21 70 / 0.14);
 
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
@@ -79,65 +85,76 @@
 :root {
   color-scheme: light;
 
-  /* Palette */
-  --pine: #12302b;
-  --spruce: #1f6b5c;
-  --mint: #a8e6cf;
-  --mist: #f5f8f7;
-  --marigold: #e8a317;
+  /* Client brand palette (docs/design-system.md § Colour). Contrast pairs are measured there. */
+  --royal: #542b83; /* primary: buttons, links, active nav, focus ring, section headings, Home header */
+  --gold: #d4af37; /* accent: bell on purple, highlights, today markers, selected tiles. Never text on light. */
+  --gold-soft: #f9efcf; /* gold tint behind a dark icon or dark text */
+  --lavender: #f2ecf9; /* page background, icon tiles, date blocks, subtle surfaces */
+  --lavender-strong: #e7dcf3; /* secondary buttons, active nav pill, hover on lavender */
+  --ink: #2a1546; /* body text and headings on light backgrounds */
+  --ink-muted: #655478; /* muted text: 6.8:1 on white, 5.9:1 on lavender */
   --brick: #b42318;
-  --harbor: #2563a8;
+  --harbor: #1b5a9e;
+  --leaf: #1e6b43;
+  --amber: #8f4500;
 
-  --background: var(--mist);
-  --foreground: var(--pine);
+  --background: var(--lavender);
+  --foreground: var(--ink);
   --card: #ffffff;
-  --card-foreground: var(--pine);
+  --card-foreground: var(--ink);
   --popover: #ffffff;
-  --popover-foreground: var(--pine);
+  --popover-foreground: var(--ink);
   --primary: var(--brand);
   --primary-foreground: var(--brand-foreground);
-  --secondary: #e6f0ed;
-  --secondary-foreground: var(--pine);
-  --muted: #edf2f0;
-  --muted-foreground: #5b6f6a;
-  --accent: #edf2f0;
-  --accent-foreground: var(--pine);
+  --secondary: var(--lavender-strong);
+  --secondary-foreground: var(--brand);
+  --muted: #ede6f6;
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--lavender);
+  --accent-foreground: var(--ink);
   --destructive: var(--brick);
   --destructive-foreground: #ffffff;
-  --border: #dce5e2;
-  /* Rhea draws filled controls: --input is the fill. The 3:1 boundary (WCAG 1.4.11) is --control-border. */
-  --input: #dce5e2;
-  --control-border: #7a8e89;
-  --ring: var(--spruce);
+  --border: #e4dbef;
+  /* Inputs are white; the 3:1 boundary (WCAG 1.4.11) is --control-border (4.2:1 on white, 3.7:1 on lavender). */
+  --input: #ffffff;
+  --control-border: #857499;
+  --ring: var(--brand);
 
-  --highlight: var(--mint);
-  --highlight-soft: #e6f6ef;
-  --attention: var(--marigold);
-  --attention-soft: #fdf3dc;
+  /* Gold: fills carry dark ink text (7.7:1); gold on purple is 4.9:1; gold on white is 2.1:1, so never as text. */
+  --highlight: var(--gold);
+  --highlight-soft: var(--gold-soft);
+  /* Status colours keep their meaning; each text colour passes 4.5:1 on its soft fill. */
+  --success: var(--leaf);
+  --success-soft: #e2f3e9;
+  --attention: #e08a1e; /* borders and dots only */
+  --attention-soft: #fcebd5;
+  --attention-foreground: var(--amber);
   --info: var(--harbor);
-  --info-soft: #e7eff8;
-  --destructive-soft: #fbe9e7;
+  --info-soft: #e3edf9;
+  --destructive-soft: #fbe7e5;
 
-  /* Per-camp brand, overridden inline by CampThemeProvider on the camp layout root. */
-  --brand: var(--spruce);
+  /* Per-camp brand, overridden inline by AppShell (ensureContrast against white and lavender). */
+  --brand: var(--royal);
   --brand-foreground: #ffffff;
+  /* Text on the brand band (Home header): lavender 8.9:1 on royal. */
+  --brand-muted-foreground: var(--lavender);
 
-  --chart-1: var(--spruce);
+  --chart-1: var(--brand);
   --chart-2: var(--harbor);
-  --chart-3: var(--marigold);
-  --chart-4: #5b6f6a;
+  --chart-3: var(--gold);
+  --chart-4: var(--ink-muted);
   --chart-5: var(--brick);
 
   --radius: 12px;
 
   --sidebar: #ffffff;
-  --sidebar-foreground: var(--pine);
+  --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: var(--brand-foreground);
-  --sidebar-accent: var(--highlight-soft);
-  --sidebar-accent-foreground: var(--pine);
+  --sidebar-accent: var(--lavender-strong);
+  --sidebar-accent-foreground: var(--brand);
   --sidebar-border: var(--border);
-  --sidebar-ring: var(--spruce);
+  --sidebar-ring: var(--brand);
 
   --motion-fast: 120ms;
   --motion-base: 180ms;
@@ -171,8 +188,17 @@
     font-weight: 600;
     text-wrap: balance;
   }
+  /* Section headings inside the app are purple and semibold (client design). Page titles (h1) stay ink. */
+  #main h2 {
+    color: var(--primary);
+    font-weight: 600;
+  }
+  /* Cards: white on the lavender page with a light border and a very soft shadow (client design). */
+  [data-slot="card"] {
+    box-shadow: var(--shadow-card);
+  }
   :focus-visible {
-    outline: 2px solid var(--spruce);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
   /* 16px inputs on small screens so iOS does not zoom. */
@@ -186,7 +212,7 @@
   }
 }
 
-/* Control boundaries meet 3:1 against Mist and White without editing CLI output. */
+/* Control boundaries meet 3:1 against lavender and white without editing CLI output. */
 [data-slot="input"]:not([data-slot="input-group"] *),
 [data-slot="textarea"]:not([data-slot="input-group"] *),
 [data-slot="select-trigger"],
@@ -204,6 +230,10 @@
 }
 
 @layer utilities {
+  /* Long reading text (posts, policies, minutes) keeps about 72 characters per line in the full-width layout. */
+  .measure {
+    max-width: 72ch;
+  }
   .tabular {
     font-variant-numeric: tabular-nums;
   }

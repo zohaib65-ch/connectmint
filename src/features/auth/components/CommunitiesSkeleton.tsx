@@ -11,7 +11,7 @@ export function CommunitiesSkeleton() {
           <Skeleton className="h-4 w-28" />
         </div>
       </div>
-      <div className="divide-y rounded-card border bg-card">
+      <div className="divide-y rounded-card border bg-card shadow-card">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="flex items-center gap-3 p-4">
             <Skeleton className="size-10 rounded-full" />

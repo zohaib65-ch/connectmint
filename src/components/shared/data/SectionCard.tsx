@@ -17,9 +17,9 @@ export function SectionCard({
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
-    <section className={cn("rounded-card border bg-card", className)}>
+    <section className={cn("rounded-card border bg-card shadow-card", className)}>
       <div className="flex items-center justify-between gap-3 px-4 pt-4">
-        <Heading className="text-base">{title}</Heading>
+        <Heading className="text-base font-semibold text-primary">{title}</Heading>
         {action}
       </div>
       <div className="p-4 pt-3">{children}</div>

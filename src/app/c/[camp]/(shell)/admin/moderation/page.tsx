@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Moderation" };
 
 type Search = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
-const sources = ["wall", "groups", "feedback"];
+const sources = ["wall", "groups", "feedback", "directory_profile"];
 const categories = ["spam", "harassment", "inappropriate", "misinformation", "safety", "other"];
 const sorts = ["-reportCount", "firstReportedAt", "-firstReportedAt"];
 const header = <PageHeader title="Moderation" description="Reported posts, comments and messages waiting for a decision." />;

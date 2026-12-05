@@ -172,7 +172,7 @@ export function WallScreen({ ctx, feed, events: initialEvents, query, initialEve
     );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,640px)_280px]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] 2xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="flex min-w-0 flex-col gap-4">
         {ctx.verified ? (
           <WallComposer
@@ -199,7 +199,7 @@ export function WallScreen({ ctx, feed, events: initialEvents, query, initialEve
         {pending.length > 0 ? (
           <ul aria-label="Posts waiting to send" className="flex flex-col gap-3">
             {pending.map((p) => (
-              <li key={p.key} className="flex flex-col gap-2 rounded-card border border-border bg-card p-4">
+              <li key={p.key} className="flex flex-col gap-2 rounded-card border border-border bg-card p-4 shadow-card">
                 <PendingSyncBadge
                   state={p.state}
                   onRetry={
@@ -285,7 +285,7 @@ export function WallScreen({ ctx, feed, events: initialEvents, query, initialEve
       </div>
 
       <aside className="hidden flex-col gap-4 lg:flex" aria-label="Wall extras">
-        <section className="rounded-card border border-border bg-card p-4 text-sm">
+        <section className="rounded-card border border-border bg-card p-4 text-sm shadow-card">
           <h2 className="mb-2 font-heading text-base font-semibold">Search tips</h2>
           <p className="text-muted-foreground">
             Search finds words in posts and comments. Use Filters to see only questions, polls or your own posts.

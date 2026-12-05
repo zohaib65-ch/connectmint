@@ -291,7 +291,7 @@ Phase status:
 - [x] Phase 2: service layer (mock and http), sign-in with "Sign in as" test accounts, tenant isolation, permissions and plan gating via the sections registry, a real route for every nav item (`/c/[camp]/<section>`), Home at `/c/[camp]/home`, simulated real-time, offline (service worker and outbox), notifications, uploads, remaining shared components
 - [ ] Phase 2: plumbing (service layer and mock adapter, tenant, auth, permissions, plan gating, real-time,
       offline, notifications, uploads, formatting)
-- [ ] Phase 3: screens, module by module (batch 1 done: auth, setup, onboarding, Home, Explore, Calendar, Notifications, My Account, Camp Guide, Directory; batch 2 done: camp map, maintenance, social wall)
+- [ ] Phase 3: screens, module by module (batch 1 done: auth, setup, onboarding, Home, Explore, Calendar, Notifications, My Account, Camp Guide, Directory; batch 2 done: camp map, maintenance, social wall; batch 3 done: committees, meetings, events)
 - [ ] Phase 4: hardening (all 41 tests, responsive, axe and keyboard, performance, copy)
 - [ ] Switch to the real API and tag the audit build
 
@@ -318,6 +318,7 @@ server error, its mobile layout and its tests.
 - [x] ONB-04 Welcome checklist (`/c/[camp]/welcome/checklist`)
 - [x] MNT-08 Maintenance email deep-link landing (`/m/[token]`)
 - [ ] SYS-01 Offline fallback (service worker) (`/offline`)
+- [x] SYS-03 Page not found (any unmatched URL)
 - [ ] ~~SYS-02 Component kitchen sink~~ (retired in Phase 2)
 - [x] HOME-01 Home (`/c/[camp]/home`, with the wall preview and welcome card)
 - [x] HOME-02 Notice detail (`/c/[camp]/notices/[noticeId]`)
@@ -342,26 +343,26 @@ server error, its mobile layout and its tests.
 - [x] WAL-01 Social wall feed and search (`/c/[camp]/wall`)
 - [x] WAL-02 Post with threaded comments (`/c/[camp]/wall/[postId]`)
 - [x] WAL-03 Moderation queue (wall, groups, feedback) (`/c/[camp]/admin/moderation`)
-- [ ] COM-01 Committee directory (`/c/[camp]/committees`)
-- [ ] COM-02 Create committee (`/c/[camp]/committees/new`)
-- [ ] COM-03 Committee workspace dashboard (`/c/[camp]/committees/[committeeId]`)
-- [ ] COM-04 Edit committee (`/c/[camp]/committees/[committeeId]/edit`)
-- [ ] COM-05 Members and membership audit (`/c/[camp]/committees/[committeeId]/members`)
-- [ ] COM-06 Projects board (`/c/[camp]/committees/[committeeId]/projects`)
-- [ ] COM-07 Project detail (`/c/[camp]/committees/[committeeId]/projects/[projectId]`)
-- [ ] COM-08 Meeting center (`/c/[camp]/committees/[committeeId]/meetings`)
-- [ ] COM-09 Meeting: agenda, attendance, minutes (`/c/[camp]/committees/[committeeId]/meetings/[meetingId]`)
-- [ ] COM-10 Volunteers (`/c/[camp]/committees/[committeeId]/volunteers`)
-- [ ] COM-11 Committee reports (`/c/[camp]/committees/[committeeId]/reports`)
-- [ ] COM-12 Committee documents (DOC-01 scoped) (`/c/[camp]/committees/[committeeId]/documents`)
-- [ ] EVT-01 Events list and calendar (`/c/[camp]/events`)
-- [ ] EVT-02 Event builder (create) (`/c/[camp]/events/new`)
-- [ ] EVT-03 Event detail and registration (`/c/[camp]/events/[eventId]`)
-- [ ] EVT-04 Event builder (edit draft / revision) (`/c/[camp]/events/[eventId]/edit`)
-- [ ] EVT-05 Approval tracking (`/c/[camp]/events/[eventId]/approval`)
-- [ ] EVT-06 Check-in (`/c/[camp]/events/[eventId]/check-in`)
-- [ ] EVT-07 Registrations, waitlist, attendance (`/c/[camp]/events/[eventId]/attendees`)
-- [ ] EVT-08 My ticket (QR) (`/c/[camp]/tickets/[registrationId]`)
+- [x] COM-01 Committee directory (`/c/[camp]/committees`)
+- [x] COM-02 Create committee (`/c/[camp]/committees/new`)
+- [x] COM-03 Committee workspace dashboard (`/c/[camp]/committees/[committeeId]`)
+- [x] COM-04 Edit committee (`/c/[camp]/committees/[committeeId]/edit`)
+- [x] COM-05 Members and membership audit (`/c/[camp]/committees/[committeeId]/members`)
+- [x] COM-06 Projects board (`/c/[camp]/committees/[committeeId]/projects`)
+- [x] COM-07 Project detail (`/c/[camp]/committees/[committeeId]/projects/[projectId]`)
+- [x] COM-08 Meeting center (`/c/[camp]/committees/[committeeId]/meetings`)
+- [x] COM-09 Meeting: agenda, attendance, minutes (`/c/[camp]/committees/[committeeId]/meetings/[meetingId]`)
+- [x] COM-10 Volunteers (`/c/[camp]/committees/[committeeId]/volunteers`)
+- [x] COM-11 Committee reports (`/c/[camp]/committees/[committeeId]/reports`)
+- [x] COM-12 Committee documents (DOC-01 scoped) (`/c/[camp]/committees/[committeeId]/documents`)
+- [x] EVT-01 Events list and calendar (`/c/[camp]/events`)
+- [x] EVT-02 Event builder (create) (`/c/[camp]/events/new`)
+- [x] EVT-03 Event detail and registration (`/c/[camp]/events/[eventId]`)
+- [x] EVT-04 Event builder (edit draft / revision) (`/c/[camp]/events/[eventId]/edit`)
+- [x] EVT-05 Approval tracking (`/c/[camp]/events/[eventId]/approval`)
+- [x] EVT-06 Check-in (`/c/[camp]/events/[eventId]/check-in`)
+- [x] EVT-07 Registrations, waitlist, attendance (`/c/[camp]/events/[eventId]/attendees`)
+- [x] EVT-08 My ticket (QR) (`/c/[camp]/tickets/[registrationId]`)
 - [ ] FIN-01 Budget dashboard (`/c/[camp]/finance`)
 - [ ] FIN-02 Approval queue (`/c/[camp]/finance/approvals`)
 - [ ] FIN-03 Request / reimbursement detail and decision (`/c/[camp]/finance/requests/[requestId]`)
@@ -504,5 +505,16 @@ Sign in on `/login` with "Sign in as", or with any seeded email and the password
 | Enrollment codes | `ALDER-JOIN-2026` (no approval), `BIRCH-NEWHOME` (needs approval), `ALDER-H305` (House 305 only), `ALDER-SPRING25` (expired), `BIRCH-OPEN-DAY` (used up) | per name |
 | Setup | slug `palm-grove` is taken (suggests `palm-grove-2`); a slug containing `retry` fails its first publish with 503; a logo named `infected…` is rejected | |
 | Emergency contacts | Alder has a security office and clinic; Birch has none | Birch shows the neutral fallback |
+| Plan locks | `adminStarter` (Rania Haddad) / `residentStarter` (Basil Nasser), Dune Ridge, Starter; `adminPremium` (Chidi Okafor) / `residentPremium` (Ingrid Lindqvist), Elm Crossing, Premium | Starter shows the budget, facility, bus and report locks; Premium shows report trends and Export CSV (D-063) |
+| Camp map | `residentC` (Layan Al Habsi), Cedar Reach; `adminC` (Hamad Al Balushi) | no map yet; admin publishes the draft PDF, residents see "preview is still being prepared" for 2 minutes |
+| Maintenance | `maintenanceCoord` (Hana Yilmaz), `crew2` (Omar Farouk), `staffTwoHouseholds` (Maribel Santos), `staffNoHousehold` (Joy Mwangi); Birch has no categories (`adminB`, `residentB`) | coordinator console, second crew member, household picker, no-household state, empty categories |
+| Unverified resident | `unverifiedResident` (Mei Lin, House 310) | wall read-only, maintenance verification needed, COM-10 sign-up 403 `not_verified` (D-065) |
+| Moderation | `moderationCoord` (Nadia Farouk) | coordinator queue; access is removed after her first decision; profile reports show as "Directory profile" |
+| Blocks | Noor blocks Oliver; Viktor blocks Noor | hidden posts, "You blocked this person" on DIR-04 (D-060) |
+| Committees | `multiRole` (Daniel, Social chair), `committeeSecretary` (Grace Okafor), `committeeRequester` (Arjun), `privateNonMember` (Priya), `socialCoord` (Samir), `chair` (Marta, Children's) | roles, requests, private summary; the secretary drafts minutes, the chair approves (D-064) |
+| Meetings | Social: a meeting today with attendance open, draft minutes waiting for approval, a cancelled meeting; `mtg_soc_planning` answers 409 `minutes_approved` to anyone but Daniel; `cmt_sports` is paused | COM-08..12 states |
+| Volunteers | Lantern making fills on the next sign-up (409); Craft stall helper clashes for Priya or Karim (409 `time_conflict`) | COM-10 |
+| Events | `facilityReviewer` (Reem Saadi), `eventPlanner` (Olu Adeyemi), `waitlistResident` (Sofia Rossi), `finance` (Fatima) | approvals, revision, closeout, check-in on Pool party (in progress), waitlist on Quiz night, consent on Kids' art workshop |
+| Page not found | any unknown URL | SYS-03 |
 
 All phone numbers in the seed are fictional (`+971 … 555` for Alder, Ofcom drama ranges for Birch).
