@@ -1,5 +1,6 @@
 "use client";
 
+import { DataTable } from "@/components/shared/data/DataTable";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { KeyRoundIcon, MailIcon, UploadIcon } from "lucide-react";
 import Link from "next/link";
@@ -21,7 +22,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import { useOnline } from "@/hooks/use-online";
@@ -30,6 +30,7 @@ import { createCodeAction, inviteAction, revokeCodeAction, revokeInvitationActio
 import { codeSchema, inviteSchema, type CodeValues, type InviteValues } from "../schemas";
 import { SetupFooter } from "./SetupFooter";
 import { useSetupStep } from "./use-setup-step";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 const OFFLINE = "You're offline. Connect to invite residents.";
 
@@ -248,7 +249,7 @@ export function InviteStep({
   };
 
   const trigger = (t: string, text: string) => (
-    <TabsTrigger value={t} className="min-h-11">
+    <TabsTrigger value={t}>
       {text}
     </TabsTrigger>
   );
@@ -263,7 +264,7 @@ export function InviteStep({
         </Alert>
       ) : null}
       <Tabs value={tab} onValueChange={(t) => router.replace(href({ tab: String(t), page: undefined }), { scroll: false })}>
-        <TabsList className="w-full">
+        <TabsList>
           {trigger("import", "Import a list")}
           {trigger("links", "Secure links")}
           {trigger("codes", "Enrollment codes")}
@@ -306,63 +307,46 @@ export function InviteStep({
             />
           ) : (
             <>
-              <ItemGroup className="gap-2 md:hidden">
-                {invitations.items.map((inv) => (
-                  <Item key={inv.id} variant="outline">
+<DataTable
+                columns={[
+                  { id: "email", header: "Email", className: "break-all", cell: (inv: InvitationPage["items"][number]) => inv.email },
+                  { id: "role", header: "Role", cell: (inv: InvitationPage["items"][number]) => inv.roleLabel },
+                  { id: "house", header: "House", cell: (inv: InvitationPage["items"][number]) => (inv.houseNumber ? <HouseChip number={inv.houseNumber} /> : "—") },
+                  {
+                    id: "status",
+                    header: "Status",
+                    cell: (inv: InvitationPage["items"][number]) => <StatusBadge status={invitationStatus[inv.status].status} label={invitationStatus[inv.status].label} />,
+                  },
+                  {
+                    id: "actions",
+                    header: <span className="sr-only">Actions</span>,
+                    align: "end",
+                    cell: (inv: InvitationPage["items"][number]) => (
+                      <RevokeInvitation campId={campId} slug={slug} id={inv.id} email={inv.email} show={inv.status === "held" || inv.status === "sent"} />
+                    ),
+                  },
+                ]}
+                rows={invitations.items}
+                getRowId={(inv) => inv.id}
+                caption="Invitations"
+                mobileRow={(inv) => (
+                  <>
                     <ItemContent>
                       <ItemTitle className="break-all">{inv.email}</ItemTitle>
                       <ItemDescription>
-                        {inv.roleLabel}
-                        {inv.houseNumber ? ` · House ${inv.houseNumber}` : ""}
+                        <MetaLine>
+                          {inv.roleLabel}
+                          {inv.houseNumber ? `House ${inv.houseNumber}` : null}
+                        </MetaLine>
                       </ItemDescription>
                       <StatusBadge status={invitationStatus[inv.status].status} label={invitationStatus[inv.status].label} />
                     </ItemContent>
                     <ItemActions>
-                      <RevokeInvitation
-                        campId={campId}
-                        slug={slug}
-                        id={inv.id}
-                        email={inv.email}
-                        show={inv.status === "held" || inv.status === "sent"}
-                      />
+                      <RevokeInvitation campId={campId} slug={slug} id={inv.id} email={inv.email} show={inv.status === "held" || inv.status === "sent"} />
                     </ItemActions>
-                  </Item>
-                ))}
-              </ItemGroup>
-              <Table className="hidden md:table">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>House</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>
-                      <span className="sr-only">Actions</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {invitations.items.map((inv) => (
-                    <TableRow key={inv.id}>
-                      <TableCell className="break-all">{inv.email}</TableCell>
-                      <TableCell>{inv.roleLabel}</TableCell>
-                      <TableCell>{inv.houseNumber ? <HouseChip number={inv.houseNumber} /> : "—"}</TableCell>
-                      <TableCell>
-                        <StatusBadge status={invitationStatus[inv.status].status} label={invitationStatus[inv.status].label} />
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <RevokeInvitation
-                          campId={campId}
-                          slug={slug}
-                          id={inv.id}
-                          email={inv.email}
-                          show={inv.status === "held" || inv.status === "sent"}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </>
+                )}
+              />
               {pages > 1 ? (
                 <nav aria-label="Invitation pages" className="flex items-center gap-2 text-sm">
                   {invitations.page > 1 ? (
@@ -403,8 +387,14 @@ export function InviteStep({
                   <ItemContent>
                     <ItemTitle>{c.label}</ItemTitle>
                     <ItemDescription>
-                      <span className="font-mono">{c.code}</span> · {c.uses}
-                      {c.maxUses ? ` of ${c.maxUses}` : ""} uses · Expires {c.expiresAt}
+                      <MetaLine>
+                        <span className="font-mono">{c.code}</span>
+                        <>
+                          {c.uses}
+                          {c.maxUses ? ` of ${c.maxUses}` : ""} uses
+                        </>
+                        <>Expires {c.expiresAt}</>
+                      </MetaLine>
                     </ItemDescription>
                     <StatusBadge status={codeStatus[c.status].status} label={codeStatus[c.status].label} />
                   </ItemContent>

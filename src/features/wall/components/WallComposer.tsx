@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker, TimeSelect } from "@/components/forms/fields-advanced";
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { PlusIcon, XIcon } from "lucide-react";
 import { EventCard } from "@/components/shared/feeds/EventCard";
@@ -316,23 +317,11 @@ export function WallComposer({ ctx, initialEvent, eventProblem, onSubmit, onQueu
           <div className="grid gap-3 sm:grid-cols-2">
             <Field data-invalid={Boolean(errors.closes)}>
               <FieldLabel htmlFor={`${id}-cd`}>Poll closes on (optional)</FieldLabel>
-              <Input
-                id={`${id}-cd`}
-                type="date"
-                value={closesDate}
-                onChange={(e) => setClosesDate(e.target.value)}
-                aria-invalid={Boolean(errors.closes)}
-              />
+              <DatePicker id={`${id}-cd`} value={closesDate} onChange={setClosesDate} invalid={Boolean(errors.closes)} clearable />
             </Field>
             <Field data-invalid={Boolean(errors.closes)}>
               <FieldLabel htmlFor={`${id}-ct`}>At</FieldLabel>
-              <Input
-                id={`${id}-ct`}
-                type="time"
-                value={closesTime}
-                onChange={(e) => setClosesTime(e.target.value)}
-                aria-invalid={Boolean(errors.closes)}
-              />
+              <TimeSelect id={`${id}-ct`} value={closesTime} onChange={setClosesTime} invalid={Boolean(errors.closes)} />
             </Field>
           </div>
           {errors.closes ? <FieldError>{errors.closes}</FieldError> : null}

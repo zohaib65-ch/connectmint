@@ -1,3 +1,4 @@
+import { mainSideGrid } from "@/components/shared/layout-classes";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function ListSkeleton() {
@@ -53,8 +54,8 @@ export function DetailSkeleton() {
         <Skeleton className="h-8 w-2/3 max-w-md" />
         <Skeleton className="h-5 w-24 rounded-full" />
       </div>
-      <div className="flex flex-col gap-6 lg:flex-row">
-        <div className="w-full max-w-[720px] space-y-4">
+      <div className={mainSideGrid}>
+        <div className="min-w-0 space-y-4">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-5 w-full max-w-sm" />
           ))}
@@ -62,7 +63,7 @@ export function DetailSkeleton() {
             <Skeleton key={i} className="h-4 w-full" />
           ))}
         </div>
-        <div className="w-full space-y-3 rounded-card border p-4 lg:w-80">
+        <div className="space-y-3 rounded-card border p-4">
           <Skeleton className="h-5 w-32" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-10 w-full" />

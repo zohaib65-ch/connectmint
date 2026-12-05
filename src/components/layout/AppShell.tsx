@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND } from "@/lib/brand-colors";
 import type { CSSProperties, ReactNode } from "react";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { OfflineBanner } from "@/components/shared/states/OfflineBanner";
@@ -26,10 +27,10 @@ export type AppShellProps = {
 export function AppShell({ camp, memberships, nav, topBar, banner, children }: AppShellProps) {
   // The brand is used for white text on fills and for text on white, lavender and the lavender-strong pill.
   // Checking against lavender-strong (the darkest of those) guarantees 4.5:1 for all of them.
-  const brand = ensureContrast(camp.brandColor ?? "#542B83", "#E7DCF3").color;
+  const brand = ensureContrast(camp.brandColor ?? BRAND.royal, BRAND.lavenderStrong).color;
   const searchPages = [...nav.primary, ...nav.tools.flatMap((g) => g.items)];
   return (
-    <div style={{ "--brand": brand, "--brand-foreground": "#FFFFFF" } as CSSProperties} className="contents">
+    <div style={{ "--brand": brand, "--brand-foreground": BRAND.white } as CSSProperties} className="contents">
       <SidebarProvider>
         <a
           href="#main"

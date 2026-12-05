@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NavTabs } from "@/components/shared/data/NavTabs";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { HouseChip } from "@/components/shared/display/HouseChip";
@@ -10,6 +11,7 @@ import { formatInZone, formatFromNow } from "@/lib/format/date";
 import { useRealtime } from "@/lib/realtime/RealtimeProvider";
 import { cn } from "@/lib/utils";
 import { statusBadge, urgencyBadge } from "../labels";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 /** Status, overdue, escalated and (optionally) urgency/priority badges, with the spec's tones. */
 export function RequestBadges({
@@ -68,7 +70,7 @@ export function RequestRow({
         data-request={request.reference}
         className={cn(
           "flex min-h-11 flex-col gap-1 border-l-4 border-transparent px-4 py-3 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-4",
-          highlight && "border-l-highlight bg-highlight-soft",
+          highlight && "border-l-primary bg-highlight-soft",
         )}
       >
         <span className="flex min-w-0 flex-col gap-1">
@@ -79,10 +81,12 @@ export function RequestRow({
           </span>
           <RequestBadges request={request} />
           <span className="text-[13px] text-muted-foreground">
-            {now
-              ? `Updated ${formatFromNow(request.updatedAt, now).toLowerCase()}`
-              : `Updated ${formatInZone(request.updatedAt, "datetime", timeZone)}`}
-            {visit ? <span className="lg:hidden"> · Visit {visit}</span> : null}
+            <MetaLine>
+              {now
+                ? `Updated ${formatFromNow(request.updatedAt, now).toLowerCase()}`
+                : `Updated ${formatInZone(request.updatedAt, "datetime", timeZone)}`}
+              {visit ? <span className="lg:hidden">Visit {visit}</span> : null}
+            </MetaLine>
           </span>
         </span>
         <span className="hidden text-sm text-muted-foreground lg:block">{visit ? `Visit ${visit}` : "Not scheduled"}</span>
@@ -101,31 +105,7 @@ export function LinkTabs({
   current: string;
   tabs: { id: string; label: string; href: string; count?: number }[];
 }) {
-  return (
-    <nav aria-label={label} className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-      <ul className="inline-flex min-w-max gap-1 rounded-control bg-muted p-1">
-        {tabs.map((t) => {
-          const active = t.id === current;
-          return (
-            <li key={t.id}>
-              <Link
-                href={t.href}
-                scroll={false}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                  active && "bg-card text-foreground shadow-sm",
-                )}
-              >
-                {t.label}
-                {t.count !== undefined ? <span className="tabular-nums text-muted-foreground">{t.count}</span> : null}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+  return <NavTabs label={label} tabs={tabs} active={current} scroll={false} />;
 }
 
 /** Refreshes the server-rendered page on maintenance real-time events (throttled). */

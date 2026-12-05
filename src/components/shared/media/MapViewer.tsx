@@ -3,20 +3,27 @@
 // Camp map image viewer (docs/screens.md MAP-01 "Viewer behaviour"): fit on open, zoom 50%–800% of fit in 1.25×
 // steps, pinch and Ctrl/⌘ + wheel (a plain wheel is never captured), double-tap or double-click zooms 2× at the
 // point, drag to pan clamped at the image edges, keyboard (+ = - 0, arrows, Shift for big steps, F, Esc) and full
-// screen (Fullscreen API, Dialog fallback). Pointer Events and a CSS transform, no library.
+// screen (Fullscreen API, Dialog fallback). The map is a white sheet on a dotted lavender ground; one floating
+// ButtonGroup toolbar sits at the bottom centre. Pointer Events and a CSS transform, no library.
 
 import Image from "next/image";
 import { ExpandIcon, MinimizeIcon, ScanIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type MouseEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Toggle } from "@/components/ui/toggle";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type MouseEvent, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { formatInZone } from "@/lib/format/date";
-import { IconAction } from "./IconAction";
 
 export type CampMap = { imageUrl: string; width: number; height: number; versionDate: string; pdfUrl?: string; title: string };
 
 export const MIN_ZOOM = 0.5;
 export const MAX_ZOOM = 8;
 export const ZOOM_STEP = 1.25;
+/** The map opens at this zoom (relative to Fit to screen). */
+export const DEFAULT_ZOOM = 0.5;
 const PAN_STEP = 48;
 const PAN_STEP_BIG = 192;
 const DOUBLE_TAP_MS = 300;
@@ -27,9 +34,13 @@ type Size = { w: number; h: number };
 const clampScale = (s: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, s));
 
 /** Size of the image when fitted inside the box (scale 1). */
+/** Breathing room around the fitted map sheet (px per side). */
+export const FIT_PADDING = 24;
+
 function fitted(box: Size, image: Size): Size {
   if (!box.w || !box.h || !image.w || !image.h) return { w: box.w, h: box.h };
-  const ratio = Math.min(box.w / image.w, box.h / image.h);
+  const pad = Math.min(FIT_PADDING, box.w / 10, box.h / 10);
+  const ratio = Math.min((box.w - pad * 2) / image.w, (box.h - pad * 2) / image.h);
   return { w: image.w * ratio, h: image.h * ratio };
 }
 
@@ -51,7 +62,7 @@ export function zoomAt(view: View, factor: number, point: { x: number; y: number
 function useViewer(image: Size) {
   const surface = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<Size>({ w: 0, h: 0 });
-  const [view, setView] = useState<View>({ scale: 1, x: 0, y: 0 });
+  const [view, setView] = useState<View>({ scale: DEFAULT_ZOOM, x: 0, y: 0 });
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<number | null>(null);
   const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
@@ -140,7 +151,26 @@ function useViewer(image: Size) {
   };
 
   // Clamped at render too, so a resize (rotation, full screen) never leaves the image off screen.
-  return { surface, view: clampView(view, box, image), zoomBy, fit, pan, handlers };
+  const setZoom = useCallback((scale: number) => setView((v) => zoomAt(v, scale / v.scale, { x: 0, y: 0 }, box, image)), [box, image]);
+  return { surface, view: clampView(view, box, image), sheet: fitted(box, image), zoomBy, setZoom, fit, pan, handlers };
+}
+
+const ZOOM_PRESETS = [0.5, 1, 2, 4, 8];
+
+/** Lavender hover, purple icon: the shared look for every toolbar control. */
+const toolClass = "size-10 rounded-full border-0 bg-transparent shadow-none hover:bg-secondary hover:text-primary";
+
+function Tool({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={<Button variant="ghost" size="icon" className={toolClass} aria-label={label} onClick={onClick} disabled={disabled} />}
+      >
+        {children}
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
 }
 
 function Viewport({
@@ -157,8 +187,9 @@ function Viewport({
   onToggleFull: () => void;
 }) {
   const [image] = useState<Size>(() => ({ w: map.width, h: map.height }));
-  const { surface, view, zoomBy, fit, pan, handlers } = useViewer(image);
+  const { surface, view, sheet, zoomBy, setZoom, fit, pan, handlers } = useViewer(image);
   const percent = Math.round(view.scale * 100);
+  const isFitted = view.scale === 1 && view.x === 0 && view.y === 0;
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.shiftKey ? PAN_STEP_BIG : PAN_STEP;
@@ -183,7 +214,7 @@ function Viewport({
   };
 
   return (
-    <div className="relative">
+    <div className={`relative overflow-hidden ${className}`}>
       <div
         ref={surface}
         {...handlers}
@@ -192,7 +223,7 @@ function Viewport({
         tabIndex={0}
         role="img"
         aria-label={`${map.title}. Use plus and minus to zoom and arrow keys to move.`}
-        className={`${className} touch-none overflow-hidden bg-muted outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
+        className={`size-full touch-none overflow-hidden bg-accent bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset ${
           view.scale > 1 ? "cursor-grab active:cursor-grabbing" : ""
         }`}
       >
@@ -200,42 +231,76 @@ function Viewport({
           className="flex size-full items-center justify-center motion-safe:transition-transform motion-safe:duration-75"
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
         >
-          <Image
-            src={map.imageUrl}
-            alt=""
-            width={map.width}
-            height={map.height}
-            unoptimized
-            draggable={false}
-            className="max-h-full max-w-full object-contain select-none"
-          />
+          <div className="relative shrink-0 overflow-hidden rounded-control bg-card shadow-popover" style={{ width: sheet.w, height: sheet.h }}>
+            <Image
+              src={map.imageUrl}
+              alt=""
+              fill
+              sizes="100vw"
+              unoptimized
+              loading="eager"
+              draggable={false}
+              className="object-contain select-none"
+            />
+          </div>
         </div>
       </div>
-      <div className="absolute right-4 bottom-4 flex items-center gap-1 rounded-control bg-card p-1 shadow-[var(--shadow-popover)]">
-        <IconAction
-          label={view.scale <= MIN_ZOOM ? "Minimum zoom" : "Zoom out"}
-          onClick={() => zoomBy(1 / ZOOM_STEP)}
-          disabled={view.scale <= MIN_ZOOM}
-        >
+      <ButtonGroup
+        aria-label="Map controls"
+        className="absolute inset-x-0 bottom-4 mx-auto items-center gap-0.5 rounded-full border bg-card p-1 shadow-popover"
+      >
+        <Tool label={view.scale <= MIN_ZOOM ? "Minimum zoom" : "Zoom out"} onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.scale <= MIN_ZOOM}>
           <ZoomOutIcon aria-hidden />
-        </IconAction>
-        <span className="tabular w-12 text-center text-sm max-[389px]:hidden" aria-hidden>
-          {percent}%
-        </span>
-        <IconAction
-          label={view.scale >= MAX_ZOOM ? "Maximum zoom" : "Zoom in"}
-          onClick={() => zoomBy(ZOOM_STEP)}
-          disabled={view.scale >= MAX_ZOOM}
+        </Tool>
+        <Select
+          value={ZOOM_PRESETS.includes(view.scale) ? String(view.scale) : null}
+          onValueChange={(v) => v && setZoom(Number(v))}
+          items={ZOOM_PRESETS.map((z) => ({ value: String(z), label: `${z * 100}%` }))}
         >
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <SelectTrigger
+                  aria-label={`Zoom level, ${percent} percent`}
+                  className="tabular h-10 w-[4.75rem] justify-center rounded-full border-0 bg-transparent px-2 hover:bg-secondary hover:text-primary"
+                />
+              }
+            >
+              <SelectValue>{() => `${percent}%`}</SelectValue>
+            </TooltipTrigger>
+            <TooltipContent>Zoom level</TooltipContent>
+          </Tooltip>
+          <SelectContent>
+            {ZOOM_PRESETS.map((z) => (
+              <SelectItem key={z} value={String(z)}>
+                {z * 100}%
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Tool label={view.scale >= MAX_ZOOM ? "Maximum zoom" : "Zoom in"} onClick={() => zoomBy(ZOOM_STEP)} disabled={view.scale >= MAX_ZOOM}>
           <ZoomInIcon aria-hidden />
-        </IconAction>
-        <IconAction label="Fit to screen" onClick={fit} disabled={view.scale === 1 && view.x === 0 && view.y === 0}>
-          <ScanIcon aria-hidden />
-        </IconAction>
-        <IconAction label={isFull ? "Exit full screen" : "Full screen"} onClick={onToggleFull}>
+        </Tool>
+        <ButtonGroupSeparator className="mx-1 h-6 self-center" />
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Toggle
+                aria-label="Fit to screen"
+                pressed={isFitted}
+                onPressedChange={() => fit()}
+                className={`${toolClass} aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary aria-pressed:hover:text-primary-foreground`}
+              />
+            }
+          >
+            <ScanIcon aria-hidden />
+          </TooltipTrigger>
+          <TooltipContent>{isFitted ? "Fitted to screen" : "Fit to screen"}</TooltipContent>
+        </Tooltip>
+        <Tool label={isFull ? "Exit full screen" : "Full screen"} onClick={onToggleFull}>
           {isFull ? <MinimizeIcon aria-hidden /> : <ExpandIcon aria-hidden />}
-        </IconAction>
-      </div>
+        </Tool>
+      </ButtonGroup>
       <p aria-live="polite" className="sr-only">
         Zoom {percent} percent. Version of {dateText}.
       </p>
@@ -243,7 +308,7 @@ function Viewport({
   );
 }
 
-export function MapViewer({ map, timeZone }: { map: CampMap; timeZone: string }) {
+export function MapViewer({ map, timeZone, fill = false }: { map: CampMap; timeZone: string; fill?: boolean }) {
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -279,23 +344,24 @@ export function MapViewer({ map, timeZone }: { map: CampMap; timeZone: string })
     else void openFull();
   };
 
+  // One surface: a single rounded, overflow-hidden container (no nested card, so no corner slivers).
+  // `fill` (MAP-01) takes the rest of the screen height; on mobile it runs edge to edge.
+  const size = fill
+    ? "-mx-4 h-[calc(100dvh-15rem)] min-h-96 border-y sm:mx-0 sm:rounded-2xl sm:border lg:h-[calc(100dvh-13rem)]"
+    : "aspect-[4/3] max-h-[60vh] min-h-72 w-full rounded-2xl border";
+
   return (
-    <section aria-labelledby="map-title" className="rounded-card border bg-card shadow-card">
-      <div ref={container} className={isFull ? "flex h-screen flex-col bg-card pt-[env(safe-area-inset-top)]" : "bg-card"}>
-        <div className="flex flex-wrap items-center gap-2 p-4">
-          <div className="min-w-0 flex-1">
-            <h2 id="map-title" className="text-base">
-              {map.title}
-            </h2>
-            <p className="text-sm text-muted-foreground">Version of {dateText}</p>
-          </div>
-        </div>
+    <section aria-labelledby="map-title">
+      <h2 id="map-title" className="sr-only">
+        {map.title}
+      </h2>
+      <div ref={container} className={isFull ? "h-dvh bg-card" : `bg-card ${size}`}>
         <Viewport
           map={map}
           dateText={dateText}
           isFull={isFull}
           onToggleFull={toggleFull}
-          className={isFull ? "h-[calc(100dvh-5rem)] w-full" : "aspect-[4/3] max-h-[70vh] min-h-80 w-full rounded-b-card"}
+          className={isFull ? "h-dvh w-full pb-[env(safe-area-inset-bottom)]" : "size-full sm:rounded-2xl"}
         />
       </div>
       <Dialog
@@ -305,16 +371,9 @@ export function MapViewer({ map, timeZone }: { map: CampMap; timeZone: string })
           if (!open) trigger.current?.focus();
         }}
       >
-        <DialogContent className="h-[100dvh] max-w-[100vw] rounded-none p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:max-w-[100vw]">
-          <DialogTitle>{map.title}</DialogTitle>
-          <p className="-mt-2 text-sm text-muted-foreground">Version of {dateText}</p>
-          <Viewport
-            map={map}
-            dateText={dateText}
-            isFull
-            onToggleFull={() => setDialogOpen(false)}
-            className="h-[calc(100dvh-7rem)] w-full rounded-card"
-          />
+        <DialogContent className="h-dvh max-w-[100vw] gap-0 rounded-none p-0 sm:max-w-[100vw]">
+          <DialogTitle className="sr-only">{map.title}</DialogTitle>
+          <Viewport map={map} dateText={dateText} isFull onToggleFull={() => setDialogOpen(false)} className="h-dvh w-full" />
         </DialogContent>
       </Dialog>
     </section>

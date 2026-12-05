@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND } from "@/lib/brand-colors";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ImageIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -33,18 +34,18 @@ const initials = (name: string) =>
 function BrandPreview({ color, name, tagline }: { color: string; name: string; tagline: string }) {
   const valid = isHexColor(color);
   const fixed = valid ? ensureContrast(color.startsWith("#") ? color : `#${color}`) : null;
-  const bg = fixed?.color ?? "#542B83";
+  const bg = fixed?.color ?? BRAND.royal;
   return (
     <section aria-label="Preview" className="overflow-hidden rounded-card border bg-card md:sticky md:top-4 shadow-card">
-      <div className="flex items-center gap-3 p-4 text-white" style={{ background: bg }}>
-        <span className="flex size-10 items-center justify-center overflow-hidden rounded-control bg-black/20 font-semibold">
+      <div className="flex items-center gap-3 p-4 text-primary-foreground" style={{ background: bg }}>
+        <span className="flex size-10 items-center justify-center overflow-hidden rounded-control bg-foreground/20 font-semibold">
           {initials(name || "Camp")}
         </span>
         <span className="font-heading font-semibold">{name || "Your camp"}</span>
       </div>
       <div className="space-y-3 p-4">
         <p className="text-sm text-muted-foreground">{tagline || "Your short description shows here."}</p>
-        <span className="inline-flex min-h-11 items-center rounded-control px-4 text-sm font-medium text-white" style={{ background: bg }}>
+        <span className="inline-flex min-h-11 items-center rounded-control px-4 text-sm font-medium text-primary-foreground" style={{ background: bg }}>
           Join the event
         </span>
         {fixed?.adjusted ? (

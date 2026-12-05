@@ -30,7 +30,7 @@ const kindStyle: Record<TodayItemKind, { icon: LucideIcon; stripe: string; label
   duty: { icon: ClipboardCheckIcon, stripe: "before:bg-primary", label: "Duty shift" },
   event: { icon: CalendarDaysIcon, stripe: "before:bg-info", label: "Event" },
   meeting: { icon: UsersRoundIcon, stripe: "before:bg-foreground", label: "Meeting" },
-  maintenance: { icon: WrenchIcon, stripe: "before:bg-attention", label: "Maintenance visit" },
+  maintenance: { icon: WrenchIcon, stripe: "before:bg-control-border", label: "Maintenance visit" },
 };
 
 const DAY_START = 6 * 60;
@@ -87,7 +87,12 @@ export function TodayStrip({ items, timeZone, now, calendarHref, eventsHref }: T
             {hours
               .filter((h) => Math.abs(h * 60 - nowMin) > 25)
               .map((h) => (
-                <span key={h} className="absolute -translate-x-1/2" style={{ left: (h * 60 - DAY_START) * PX_PER_MIN }}>
+                <span
+                  key={h}
+                  // First and last labels sit inside the rail so they are never half cut off.
+                  className={cn("absolute", h * 60 === DAY_START ? "" : h * 60 === DAY_END ? "-translate-x-full" : "-translate-x-1/2")}
+                  style={{ left: (h * 60 - DAY_START) * PX_PER_MIN }}
+                >
                   {String(h).padStart(2, "0")}:00
                 </span>
               ))}
@@ -132,9 +137,16 @@ export function TodayStrip({ items, timeZone, now, calendarHref, eventsHref }: T
               );
             })}
           </ol>
-          <div aria-hidden className="pointer-events-none absolute top-8 bottom-4 w-0.5 bg-highlight" style={{ left: nowX }}>
-            <span className="absolute -top-5 -translate-x-1/2 rounded-control bg-highlight px-1.5 text-xs font-medium text-foreground tabular">
-              {formatInZone(now, "time", timeZone)}
+          <div aria-hidden className="pointer-events-none absolute top-8 bottom-4 w-0.5 bg-foreground" style={{ left: nowX + 16 }}>
+            <span
+              className={cn(
+                "absolute -top-5 rounded-control",
+                nowMin - DAY_START < 30 ? "" : DAY_END - nowMin < 30 ? "-translate-x-full" : "-translate-x-1/2",
+              )}
+            >
+              <span className="block rounded-control bg-highlight px-1.5 text-xs font-medium text-foreground tabular">
+                {formatInZone(now, "time", timeZone)}
+              </span>
             </span>
           </div>
         </div>

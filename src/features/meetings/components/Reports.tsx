@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { BarChart3Icon, DownloadIcon, WifiOffIcon } from "lucide-react";
+import { AppChart } from "@/components/shared/charts/AppChart";
+import { DataTable, type DataColumn } from "@/components/shared/data/DataTable";
 import { StatGroup } from "@/components/shared/data/StatGroup";
 import { DateText } from "@/components/shared/display/DateText";
 import { MoneyText } from "@/components/shared/display/MoneyText";
@@ -14,10 +15,8 @@ import { ButtonLink } from "@/components/shared/ButtonLink";
 import { EmptyState } from "@/components/shared/states/EmptyState";
 import { OfflineBanner } from "@/components/shared/states/OfflineBanner";
 import { Button } from "@/components/ui/button";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -28,10 +27,33 @@ import { hoursText } from "./common";
 
 type Ctx = { campId: string; committeeId: string; timeZone: string; base: string; committeeHref: string; features: readonly string[]; isAdmin: boolean };
 
-const chartConfig = {
-  attendancePercent: { label: "Attendance (%)", color: "var(--chart-1)" },
-  volunteerHours: { label: "Volunteer hours", color: "var(--chart-2)" },
-} satisfies ChartConfig;
+type PriorityRow = CommitteeReport["projects"]["byPriority"][number];
+type TrendRow = { month: string; attendancePercent: number; volunteerHours: number };
+
+const PRIORITY_COLUMNS: DataColumn<PriorityRow>[] = [
+  { id: "priority", header: "Priority", cell: (p) => <span className="capitalize">{p.priority}</span> },
+  ...(["completed", "open", "overdue"] as const).map(
+    (k): DataColumn<PriorityRow> => ({ id: k, header: { completed: "Completed", open: "Open", overdue: "Overdue" }[k], align: "end", cell: (p) => <span className="tabular">{p[k]}</span> }),
+  ),
+];
+
+/** Trend series: one config drives the chart datasets and the table columns. */
+const TREND_SERIES = [
+  { key: "attendancePercent", label: "Attendance (%)" },
+  { key: "volunteerHours", label: "Volunteer hours" },
+] as const;
+
+const VIEWS = [
+  { value: "chart", label: "Chart" },
+  { value: "table", label: "Data table" },
+] as const;
+
+const BUDGET_ROWS = [
+  { key: "allocated", label: "Allocated" },
+  { key: "committed", label: "Committed" },
+  { key: "actual", label: "Spent" },
+  { key: "available", label: "Available" },
+] as const;
 
 /** A two-column figure table that becomes label/value rows on phones. */
 function Figures({ title, rows }: { title: string; rows: { label: string; value: React.ReactNode }[] }) {
@@ -171,28 +193,7 @@ export function Reports({ ctx, report }: { ctx: Ctx; report: CommitteeReport }) 
               {report.projects.byPriority.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No projects this year.</p>
               ) : (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Priority</TableHead>
-                        <TableHead className="text-right">Completed</TableHead>
-                        <TableHead className="text-right">Open</TableHead>
-                        <TableHead className="text-right">Overdue</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {report.projects.byPriority.map((p) => (
-                        <TableRow key={p.priority}>
-                          <TableCell className="capitalize">{p.priority}</TableCell>
-                          <TableCell className="text-right tabular">{p.completed}</TableCell>
-                          <TableCell className="text-right tabular">{p.open}</TableCell>
-                          <TableCell className="text-right tabular">{p.overdue}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+                <DataTable columns={PRIORITY_COLUMNS} rows={report.projects.byPriority} getRowId={(p) => p.priority} mobile="table" bare />
               )}
             </section>
             <section className="rounded-card border bg-card p-4 shadow-card">
@@ -224,18 +225,11 @@ export function Reports({ ctx, report }: { ctx: Ctx; report: CommitteeReport }) 
                 {report.budget ? (
                   <>
                     <dl className="flex flex-col divide-y text-sm">
-                      {(
-                        [
-                          ["Allocated", report.budget.allocated],
-                          ["Committed", report.budget.committed],
-                          ["Spent", report.budget.actual],
-                          ["Available", report.budget.available],
-                        ] as const
-                      ).map(([label, value]) => (
-                        <div key={label} className="flex justify-between gap-3 py-2">
+                      {BUDGET_ROWS.map(({ key, label }) => (
+                        <div key={key} className="flex justify-between gap-3 py-2">
                           <dt className="text-muted-foreground">{label}</dt>
                           <dd>
-                            <MoneyText value={value} emphasis={label === "Available"} />
+                            <MoneyText value={report.budget![key]} emphasis={key === "available"} />
                           </dd>
                         </div>
                       ))}
@@ -255,46 +249,34 @@ export function Reports({ ctx, report }: { ctx: Ctx; report: CommitteeReport }) 
               <h3 className="text-base">How have attendance and volunteer hours changed month by month?</h3>
               {premium ? (
                 <ToggleGroup variant="outline" aria-label="Trend view" value={[view]} onValueChange={(v: string[]) => v[0] && setView(v[0] as "chart" | "table")}>
-                  <ToggleGroupItem value="chart" className="min-h-11">Chart</ToggleGroupItem>
-                  <ToggleGroupItem value="table" className="min-h-11">Data table</ToggleGroupItem>
+                  {VIEWS.map((v) => (
+                    <ToggleGroupItem key={v.value} value={v.value} className="min-h-11">
+                      {v.label}
+                    </ToggleGroupItem>
+                  ))}
                 </ToggleGroup>
               ) : null}
             </div>
             <PlanGate feature="reports.advanced" featureName="Report trends" features={ctx.features} isAdmin={ctx.isAdmin} billingHref={`${ctx.base}/admin`}>
               {view === "chart" ? (
-                <ChartContainer config={chartConfig} className="aspect-auto h-60 w-full lg:h-80">
-                  <LineChart data={trends} margin={{ left: 4, right: 12 }}>
-                    <CartesianGrid vertical={false} />
-                    <XAxis dataKey="month" tickLine={false} axisLine={false} />
-                    <YAxis tickLine={false} axisLine={false} width={32} />
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                    <Line dataKey="attendancePercent" stroke="var(--color-attendancePercent)" strokeWidth={2} dot={false} />
-                    <Line dataKey="volunteerHours" stroke="var(--color-volunteerHours)" strokeWidth={2} dot={false} />
-                  </LineChart>
-                </ChartContainer>
+                <AppChart
+                  type="line"
+                  labels={trends.map((t) => `${fy}-${t.month}`)}
+                  datasets={TREND_SERIES.map((d) => ({ label: d.label, data: trends.map((t: TrendRow) => t[d.key]) }))}
+                  height={300}
+                  ariaLabel="Monthly attendance percentage and volunteer hours. Switch to Data table for the figures."
+                />
               ) : (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Month</TableHead>
-                        <TableHead className="text-right">Attendance (%)</TableHead>
-                        <TableHead className="text-right">Volunteer hours</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {trends.map((t) => (
-                        <TableRow key={t.month}>
-                          <TableCell className="tabular">
-                            {fy}-{t.month}
-                          </TableCell>
-                          <TableCell className="text-right tabular">{t.attendancePercent}</TableCell>
-                          <TableCell className="text-right tabular">{t.volunteerHours}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+                <DataTable
+                  columns={[
+                    { id: "month", header: "Month", cell: (t: TrendRow) => <span className="tabular">{`${fy}-${t.month}`}</span> },
+                    ...TREND_SERIES.map((d): DataColumn<TrendRow> => ({ id: d.key, header: d.label, align: "end", cell: (t) => <span className="tabular">{t[d.key]}</span> })),
+                  ]}
+                  rows={trends}
+                  getRowId={(t) => t.month}
+                  mobile="table"
+                  bare
+                />
               )}
             </PlanGate>
           </section>

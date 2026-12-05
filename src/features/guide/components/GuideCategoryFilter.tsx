@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger, tabsCountClassName } from "@/components/ui/tabs";
 import type { GuideCategoryCount } from "@/lib/api/domains/guide/types";
 import { guideIndexHref } from "../labels";
 
@@ -45,11 +45,11 @@ export function GuideCategoryFilter({
           </SelectContent>
         </Select>
       </div>
-      <Tabs value={current} onValueChange={go} className="hidden sm:flex">
-        <TabsList aria-label="Category" className="h-auto flex-wrap">
+      <Tabs value={current} onValueChange={go} className="hidden w-full sm:flex">
+        <TabsList aria-label="Category">
           {options.map((o) => (
-            <TabsTrigger key={o.key} value={o.key} className="min-h-11">
-              {o.label} <span className="text-muted-foreground tabular-nums">{o.count}</span>
+            <TabsTrigger key={o.key} value={o.key}>
+              {o.label} <span className={tabsCountClassName}>{o.count}</span>
             </TabsTrigger>
           ))}
         </TabsList>

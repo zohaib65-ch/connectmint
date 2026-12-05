@@ -1,10 +1,11 @@
+import { mainSideGrid } from "@/components/shared/layout-classes";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** COM-08 and COM-10: a tab bar, row skeletons with a square date block, and an optional side card. */
 export function RowsSkeleton({ label, rows = 5, side = false }: { label: string; rows?: number; side?: boolean }) {
   return (
-    <div role="status" aria-label={label} className="grid gap-6 lg:grid-cols-3">
-      <div className="space-y-3 lg:col-span-2">
+    <div role="status" aria-label={label} className={mainSideGrid}>
+      <div className="space-y-3">
         <Skeleton className="h-10 w-64" />
         {Array.from({ length: rows }, (_, i) => (
           <div key={i} className="flex items-center gap-3 rounded-card border p-3">

@@ -9,7 +9,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, 
 import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { formatBytes, listTypes, validateFiles, type UploadedFile, type Uploader } from "./file-validation";
+import { formatBytes, listTypes, validateFiles, type FileMessages, type UploadedFile, type Uploader } from "./file-validation";
 
 export type { UploadedFile, Uploader } from "./file-validation";
 
@@ -24,6 +24,8 @@ export type FileDropzoneProps = {
   description?: string;
   id?: string;
   invalid?: boolean;
+  /** Overrides the default rejection messages. */
+  messages?: FileMessages;
 };
 
 let counter = 0;
@@ -40,6 +42,7 @@ export function FileDropzone({
   description,
   id,
   invalid,
+  messages,
 }: FileDropzoneProps) {
   const [errors, setErrors] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -67,7 +70,13 @@ export function FileDropzone({
   };
 
   const addFiles = (files: File[]) => {
-    const { accepted, errors: problems } = validateFiles(files, { accept, maxSizeBytes, maxFiles, existing: latest.current.length });
+    const { accepted, errors: problems } = validateFiles(files, {
+      accept,
+      maxSizeBytes,
+      maxFiles,
+      existing: latest.current.length,
+      messages,
+    });
     setErrors(problems);
     const added = accepted.map((file) => {
       const entry: UploadedFile = { id: newId(), name: file.name, size: file.size, type: file.type, status: "uploading", progress: 0 };

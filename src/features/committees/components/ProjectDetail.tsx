@@ -1,5 +1,6 @@
 "use client";
 
+import { mainSideGrid } from "@/components/shared/layout-classes";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronDownIcon, EllipsisVerticalIcon, ListChecksIcon } from "lucide-react";
 import Link from "next/link";
@@ -379,7 +380,7 @@ export function ProjectDetail({
         </Alert>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className={mainSideGrid}>
         <div className="contents lg:block lg:space-y-6">
           <div className="order-3 lg:order-none">{description}</div>
           <div className="order-1 lg:order-none">{tasksSection}</div>

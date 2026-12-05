@@ -1,3 +1,4 @@
+import { mainSideGrid } from "@/components/shared/layout-classes";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const rows = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -99,7 +100,7 @@ export function ProjectSkeleton() {
         <Skeleton className="h-4 w-56" />
         <Skeleton className="h-8 w-72 max-w-full" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className={mainSideGrid}>
         <div className="space-y-3">
           <Skeleton className="h-3 w-full" />
           {rows(6).map((i) => (

@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand-colors";
 import "server-only";
 import { mockUploadUrl } from "../../mock/uploads";
 import type { PlanKey } from "@/lib/entitlements/plans";
@@ -17,7 +18,7 @@ import {
   seedCorrections,
   seedSetups,
   takenSlugs,
-} from "./seed";
+} from "@/demo-data/setup";
 import type {
   CampProfile,
   EnrollmentCode,
@@ -339,7 +340,7 @@ export const setupMock: SetupApi = {
       slug: input.slug,
       name: input.name.trim(),
       initials: initialsOf(input.name),
-      brandColor: "#542B83",
+      brandColor: BRAND.royal,
       timeZone: input.timeZone,
       currency: input.currency,
       locale: input.locale,
@@ -349,7 +350,7 @@ export const setupMock: SetupApi = {
     });
     person.memberships.push({ campId, roles: ["camp_admin"] });
     const trialEndsAt = new Date(Date.now() + plan.trialDays * 86_400_000).toISOString();
-    const setup = blankSetup(input.name.trim(), "#542B83", trialEndsAt);
+    const setup = blankSetup(input.name.trim(), BRAND.royal, trialEndsAt);
     setup.failPublishOnce = input.slug.includes("retry");
     db().camps.set(campId, setup);
     return { campId, slug: input.slug, status: "draft", trialEndsAt };
@@ -451,7 +452,7 @@ export const setupMock: SetupApi = {
     const { setup, camp } = adminIn(session, campId);
     if (ifMatch !== setup.branding.version) throw stale();
     if (!isHexColor(input.brandColor))
-      throw validation([{ field: "brandColor", code: "invalid", message: "Enter a colour as a six-digit hex code, such as #542B83." }]);
+      throw validation([{ field: "brandColor", code: "invalid", message: `Enter a colour as a six-digit hex code, such as ${BRAND.royal}.` }]);
     const color = (input.brandColor.startsWith("#") ? input.brandColor : `#${input.brandColor}`).toUpperCase();
     let logoUrl = input.removeLogo ? undefined : setup.branding.logoUrl;
     if (input.logoUploadId) {

@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand-colors";
 import type { Metadata, Viewport } from "next";
 import { Red_Hat_Display, Red_Hat_Text } from "next/font/google";
 import { Toaster } from "@/components/ui/toast";
@@ -16,13 +17,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#542B83",
+  themeColor: BRAND.royal,
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={cn("h-full antialiased", display.variable, text.variable)}>
+    // suppressHydrationWarning: browser extensions (e.g. page rulers) add inline styles to <html> before React
+    // loads. It only ignores attribute differences on this element, not its children.
+    <html lang="en" className={cn("h-full antialiased", display.variable, text.variable)} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
         <TooltipProvider>
           {children}

@@ -1,3 +1,4 @@
+import { mainSideGrid } from "@/components/shared/layout-classes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -46,7 +47,7 @@ export default function CrewPage({ params, searchParams }: { params: Promise<{ c
         return (
           <>
             <OfflineBanner />
-            <div className="grid w-full gap-6 xl:grid-cols-[1fr_300px]">
+            <div className={mainSideGrid}>
               <div className="flex min-w-0 flex-col gap-4">
                 {header}
                 <LinkTabs
@@ -63,7 +64,7 @@ export default function CrewPage({ params, searchParams }: { params: Promise<{ c
                   items={res.data.items}
                 />
               </div>
-              <aside aria-label="Job counts" className="hidden xl:block">
+              <aside aria-label="Job counts" className="hidden lg:block">
                 <ul className="divide-y rounded-card border bg-card shadow-card">
                   {TABS.map((t) => (
                     <li key={t.id}>

@@ -3,9 +3,9 @@
 
 import "server-only";
 import type { RealtimeEvent } from "../types";
-import { buses, busRoutes, busTerm, rides, shifts } from "./seed/bus";
-import { committees, events, groups, maintenanceRequests, meetings, notices, notifications, staffTasks, wallPosts } from "./seed/community";
-import { camps, households, people } from "./seed/people";
+import { buses, busRoutes, busTerm, rides, shifts } from "@/demo-data/bus";
+import { committees, events, groups, maintenanceRequests, meetings, notices, notifications, staffTasks, wallPosts } from "@/demo-data/community";
+import { camps, households, people } from "@/demo-data/people";
 
 function build() {
   const clone = <T>(v: T): T => structuredClone(v);
@@ -36,7 +36,7 @@ function build() {
     emittedStatus: new Set<string>(),
     uploads: new Map<
       string,
-      { campId: string; fileName: string; contentType: string; size: number; received: number; status: "pending" | "ready" | "rejected"; dataUrl?: string }
+      { campId: string; fileName: string; contentType: string; size: number; received: number; status: "pending" | "ready" | "rejected"; dataUrl?: string; sha256?: string }
     >(),
     /** Idempotency-Key → serialized response (replays return the original result). */
     idempotency: new Map<string, unknown>(),

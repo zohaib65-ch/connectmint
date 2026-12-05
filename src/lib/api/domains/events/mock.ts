@@ -18,7 +18,7 @@ import {
   type StoredEvent,
   type StoredRegistration,
   type StoredRound,
-} from "./seed";
+} from "@/demo-data/events";
 import type {
   ApprovalView,
   EventDetail,
@@ -853,7 +853,7 @@ export const eventsMock: EventsApi = {
         .reverse(),
       budget: detail.budget,
       facilityHold: hold && fac ? { facilityId: fac.id, name: fac.name, startsAt: e.startsAt, endsAt: e.endsAt, state: hold } : undefined,
-      closeout: e.closeout ? { ...e.closeout, reconcileUrl: `/c/${v.camp.slug}/finance` } : undefined,
+      closeout: e.closeout ? { ...e.closeout, reconcileUrl: `/c/${v.camp.slug}/finance/reports?tab=closeout&scope=event&scopeId=${e.id}` } : undefined,
       history: all.slice(0, offset + PAGE).map((h) => ({ id: h.id, occurredAt: h.at, actor: h.actorId === "system" ? { id: "system", name: "ConnectMint" } : ref(h.actorId), action: h.action, reason: h.reason })),
       historyNextCursor: offset + PAGE < all.length ? String(offset + PAGE) : null,
     };

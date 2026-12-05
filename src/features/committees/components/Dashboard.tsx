@@ -18,6 +18,7 @@ import { useOnline } from "@/hooks/use-online";
 import type { ActivityItem, Committee, CommitteeDashboard, Member, Project } from "@/lib/api/domains/committees/types";
 import { activityPageAction, leaveCommitteeAction } from "../actions";
 import { ProjectDialog } from "./ProjectDialog";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 const OFFLINE = "You're offline. Connect to make changes.";
 
@@ -154,8 +155,11 @@ export function UpcomingEvents({
             <ItemContent>
               <ItemTitle>{e.title}</ItemTitle>
               <ItemDescription>
-                <DateText value={e.startsAt} format="datetime" timeZone={timeZone} />
-                {e.place ? ` · ${e.place}` : null} · {e.hostedBy}
+                <MetaLine>
+                  <DateText value={e.startsAt} format="datetime" timeZone={timeZone} />
+                  {e.place ? e.place : null}
+                  {e.hostedBy}
+                </MetaLine>
               </ItemDescription>
             </ItemContent>
           </Item>

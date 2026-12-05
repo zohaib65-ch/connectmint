@@ -7,7 +7,7 @@ import { HandHeartIcon, MoreVerticalIcon, PlusIcon, UsersIcon, WifiOffIcon } fro
 import { TextareaField, TextField } from "@/components/forms/fields";
 import { DateField, TimeField } from "@/components/forms/fields-advanced";
 import { PersonField } from "@/components/forms/fields-choice";
-import { DataTableView } from "@/components/shared/data/DataTableView";
+import { DataTable } from "@/components/shared/data/DataTable";
 import { DateText } from "@/components/shared/display/DateText";
 import { StatusBadge } from "@/components/shared/display/StatusBadge";
 import { ButtonLink } from "@/components/shared/ButtonLink";
@@ -134,8 +134,8 @@ export function Volunteers({ ctx, view, range, opportunities, volunteers, events
       </div>
       <Tabs value={view} onValueChange={(v) => go({ view: v === "volunteers" ? "volunteers" : undefined })}>
         <TabsList>
-          <TabsTrigger value="opportunities" className="min-h-10">Opportunities</TabsTrigger>
-          <TabsTrigger value="volunteers" className="min-h-10">Volunteers</TabsTrigger>
+          <TabsTrigger value="opportunities">Opportunities</TabsTrigger>
+          <TabsTrigger value="volunteers">Volunteers</TabsTrigger>
         </TabsList>
         <TabsContent value="opportunities" className="flex flex-col gap-4 pt-4">
           <ToggleGroup
@@ -367,7 +367,7 @@ function VolunteersTable({
         </Select>
         <Input type="search" aria-label="Search volunteers" placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} className="h-11 sm:w-64" />
       </div>
-      <DataTableView
+      <DataTable
         caption="Volunteers this fiscal year"
         rows={volunteers.items}
         getRowId={(r) => r.person.id}

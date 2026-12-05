@@ -30,7 +30,8 @@ export function MediaViewer({ items, open, onOpenChange, index, onIndexChange, d
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="flex h-dvh max-w-none flex-col gap-3 rounded-none bg-black p-4 text-white sm:max-w-none"
+        // eslint-disable-next-line no-restricted-syntax -- neutral black backdrop so photos are not tinted
+        className="flex h-dvh max-w-none flex-col gap-3 rounded-none bg-black p-4 text-primary-foreground sm:max-w-none"
         onKeyDown={(event) => {
           if (event.key === "ArrowLeft") go(-1);
           if (event.key === "ArrowRight") go(1);
@@ -47,7 +48,7 @@ export function MediaViewer({ items, open, onOpenChange, index, onIndexChange, d
         }}
       >
         <DialogTitle className="sr-only">Media viewer</DialogTitle>
-        <DialogDescription className="tabular text-sm text-white/80" aria-live="polite">
+        <DialogDescription className="tabular text-sm text-primary-foreground/80" aria-live="polite">
           {index + 1} of {items.length}
         </DialogDescription>
         <div className="relative min-h-0 flex-1">

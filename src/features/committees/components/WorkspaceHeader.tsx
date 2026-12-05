@@ -56,11 +56,9 @@ export function WorkspaceHeader({ committee, base, canOpenWorkspace }: { committ
             {committee.status === "paused" ? <StatusBadge status="pending" label="Paused" /> : null}
             {committee.status === "archived" ? <StatusBadge status="archived" /> : null}
           </div>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             <span>{typeLabels[committee.type]}</span>
-            <span aria-hidden>·</span>
             <Badge variant="outline">{committee.visibility === "public" ? "Public" : "Private"}</Badge>
-            <span aria-hidden>·</span>
             <span>Chair: {committee.chair.name}</span>
           </p>
         </div>

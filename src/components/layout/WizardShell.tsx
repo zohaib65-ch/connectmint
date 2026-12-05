@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { StepperHeader, type Step } from "@/components/shared/data/StepperHeader";
 
 /** Chrome for the setup wizard and resident onboarding: no app navigation, just progress and the step. */
@@ -18,7 +19,7 @@ export function WizardShell({
   return (
     <div className="min-h-svh bg-background">
       <header className="border-b bg-card px-4 py-4 md:px-8">
-        <span className="font-heading text-lg font-semibold">ConnectMint</span>
+        <BrandLogo />
       </header>
       <main id="main" className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 md:px-8">
         <StepperHeader steps={steps} current={current} />

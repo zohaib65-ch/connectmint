@@ -22,7 +22,7 @@ export function VersionBadge({ status }: { status: MapVersionStatus }) {
 
 export function versionMeta(v: MapVersion, timeZone: string) {
   const type = v.fileType === "pdf" ? `PDF${v.pageCount ? `, ${v.pageCount} ${v.pageCount === 1 ? "page" : "pages"}` : ""}` : "Image";
-  return `${type} · Uploaded by ${v.uploadedBy.name}, ${formatInZone(v.createdAt, "date", timeZone)}`;
+  return `${type}. Uploaded by ${v.uploadedBy.name}, ${formatInZone(v.createdAt, "date", timeZone)}`;
 }
 
 export function MapVersionList({

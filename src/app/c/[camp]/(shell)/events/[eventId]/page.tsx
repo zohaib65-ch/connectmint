@@ -1,3 +1,4 @@
+import { mainSideGrid } from "@/components/shared/layout-classes";
 import { Share2Icon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -72,8 +73,8 @@ export default function EventPage({ params, searchParams }: { params: Params; se
                 {e.cancelReason ? <AlertDescription>{e.cancelReason}</AlertDescription> : null}
               </Alert>
             ) : null}
-            <div className="flex flex-col gap-6 pb-24 lg:flex-row lg:items-start lg:pb-0">
-              <div className="w-full max-w-[720px] space-y-6">
+            <div className={`${mainSideGrid} pb-24 lg:pb-0`}>
+              <div className="min-w-0 space-y-6">
                 <MetaList
                   items={[
                     { label: "When", value: <DateText value={e.startsAt} end={e.endsAt} format="timeRange" timeZone={tz} /> },
@@ -97,7 +98,7 @@ export default function EventPage({ params, searchParams }: { params: Params; se
                   </ButtonLink>
                 ) : null}
               </div>
-              <aside className="w-full space-y-4 lg:w-80 lg:shrink-0">
+              <aside className="space-y-4">
                 <RegistrationPanel campId={ctx.camp.campId} base={base} timeZone={tz} event={e} mine={mine} childNames={children} />
                 <VolunteerRoleList campId={ctx.camp.campId} event={e} />
                 {manager ? (
@@ -110,7 +111,7 @@ export default function EventPage({ params, searchParams }: { params: Params; se
                       isFinance={isFinance}
                       isAdmin={isAdmin}
                       registeredHouseholds={e.registeredHouseholds ?? 0}
-                      reconcileUrl={`${base}/finance`}
+                      reconcileUrl={`${base}/finance/reports?tab=closeout&scope=event&scopeId=${e.id}`}
                     />
                     {e.budget && ctx.camp.features.includes("finance") ? (
                       <BudgetReservationCard budget={e.budget} timeZone={tz} financeHref={isFinance || isAdmin ? `${base}/finance` : undefined} />

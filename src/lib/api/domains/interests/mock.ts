@@ -2,7 +2,7 @@ import "server-only";
 import { forbidden, validation } from "../../errors";
 import { accessIn, defineDomainStore, delay } from "../../mock/core";
 import type { InterestsApi } from "./contract";
-import { interestCatalog, seededSelections } from "./seed";
+import { interestCatalog, seededSelections } from "@/demo-data/interests";
 import { MAX_INTERESTS } from "./types";
 
 /** Exported for the directory mock, which shows interests a person made visible. */

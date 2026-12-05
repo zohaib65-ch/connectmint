@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
+import { NavTabs } from "@/components/shared/data/NavTabs";
 
 const tabs = [
   { segment: "", label: "Dashboard" },
@@ -23,30 +21,13 @@ export function CommitteeNav({ href, canViewReports }: { href: string; canViewRe
     if (!segment) return pathname === href || pathname === `${href}/edit`;
     return pathname === `${href}/${segment}` || pathname.startsWith(`${href}/${segment}/`);
   };
+  const active = visible.find((t) => activeOf(t.segment))?.segment ?? "";
   return (
-    <nav aria-label="Committee workspace">
-      <ScrollArea className="w-full">
-        <ul className="flex w-max gap-1 border-b">
-          {visible.map((t) => {
-            const active = activeOf(t.segment);
-            return (
-              <li key={t.label}>
-                <Link
-                  href={t.segment ? `${href}/${t.segment}` : href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-medium transition-colors",
-                    active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {t.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        <ScrollBar orientation="horizontal" />
-      </ScrollArea>
-    </nav>
+    <NavTabs
+      label="Committee workspace"
+      variant="line"
+      active={active}
+      tabs={visible.map((t) => ({ id: t.segment, label: t.label, href: t.segment ? `${href}/${t.segment}` : href }))}
+    />
   );
 }

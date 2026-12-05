@@ -21,7 +21,13 @@ export type CampMap = {
   previewStatus: "ready" | "processing" | "failed";
   fileUrl: string;
   description?: string;
+  /** Who the residents see as the source, e.g. "Camp office". */
+  updatedBy?: string;
+  /** Colour key the admin added for this map. Hidden when absent. */
+  legend?: MapLegendItem[];
 };
+
+export type MapLegendItem = { label: string; color: string };
 
 export type MapVersionStatus = "processing" | "draft" | "published" | "superseded";
 

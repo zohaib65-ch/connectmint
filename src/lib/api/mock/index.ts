@@ -5,7 +5,7 @@ import "server-only";
 import type { ConnectMintApi, CoreApi, MockControls } from "../contract";
 import { domainMocks, resetDomainStores } from "../domains/mock";
 import { committeeMembershipOf } from "../domains/committees/mock";
-import { seedCommittees } from "../domains/committees/seed";
+import { seedCommittees } from "@/demo-data/committees";
 import { publishedEvents } from "../domains/events/mock";
 import { publishedMapOf } from "../domains/map/mock";
 import { upcomingMeetings } from "../domains/meetings/mock";
@@ -15,7 +15,8 @@ import type { AppNotification, DemoAccount, HomeSummary, TodayItem } from "../ty
 import { deriveAccess, headcount, todayFor, toCamp, toMembership } from "./derive";
 import { tickLiveStatus } from "./realtime";
 import { delay, memberCamp, personFrom, requestTime, tokenFor } from "./core";
-import { demoAccounts } from "./seed/people";
+import { receiptIdByHash } from "../domains/finance/mock";
+import { demoAccounts } from "@/demo-data/people";
 import { emit, resetStore, store } from "./store";
 import { mockUploadUrl, recordMockUpload } from "./uploads";
 import { featuresForPlan } from "@/lib/entitlements/plans";
@@ -208,8 +209,16 @@ const coreMock: CoreApi = {
       size: input.size,
       received: 0,
       status: "pending",
+      sha256: input.sha256,
     });
-    return { uploadId, putUrl: `mock-upload:${uploadId}`, expiresAt: new Date(Date.now() + 15 * 60_000).toISOString() };
+    // Receipts: an identical file already kept in Finance comes back as duplicateOf (FIN-04, business rule 11).
+    const duplicateOf = input.purpose === "receipt" && input.sha256 ? receiptIdByHash(campId, input.sha256) : undefined;
+    return {
+      uploadId,
+      putUrl: `mock-upload:${uploadId}`,
+      expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+      ...(duplicateOf ? { duplicateOf } : {}),
+    };
   },
   async completeUpload(session, campId, uploadId) {
     await delay();

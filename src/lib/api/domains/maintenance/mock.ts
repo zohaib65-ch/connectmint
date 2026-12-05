@@ -20,7 +20,7 @@ import {
   type StoredRequest,
   type StoredRule,
   type StoredTimeline,
-} from "./seed";
+} from "@/demo-data/maintenance";
 import type {
   AccessTimes,
   Delivery,

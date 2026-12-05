@@ -10,7 +10,7 @@ import { mockUploadUrl } from "../../mock/uploads";
 import { publishedEvents } from "../events/mock";
 import { upcomingMeetings } from "../meetings/mock";
 import { store } from "../../mock/store";
-import type { SeedCamp, SeedPerson } from "../../mock/seed/people";
+import type { SeedCamp, SeedPerson } from "@/demo-data/people";
 import type { CommitteesApi } from "./contract";
 import {
   seedAudit,
@@ -21,7 +21,7 @@ import {
   seedRequests,
   seedTasks,
   type SeedCommittee,
-} from "./seed";
+} from "@/demo-data/committees";
 import type {
   ActivityItem,
   AuditEntry,
@@ -261,6 +261,19 @@ function viewerFor(personId: string, c: CommitteeRec): CommitteeViewer {
     canDraftMinutes: manager || role === "secretary",
     canApproveMinutes: officerManager,
   };
+}
+
+/** For the finance mock: a camp's committees with their officers (chair, co-chair, treasurer). */
+export function committeesForFinance(campId: string): { id: string; name: string; officers: { personId: string; role: CommitteeRole }[] }[] {
+  return db()
+    .committees.filter((c) => c.campId === campId)
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      officers: db()
+        .members.filter((m) => m.committeeId === c.id && (m.role === "chair" || m.role === "co_chair" || m.role === "treasurer"))
+        .map((m) => ({ personId: m.personId, role: m.role })),
+    }));
 }
 
 /**

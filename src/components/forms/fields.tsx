@@ -3,7 +3,7 @@
 // Field wrappers: shadcn Field + Controller, data-invalid on Field, aria-invalid on the control
 // (docs/design-system.md § Form standard).
 
-import type { ReactNode } from "react";
+import { createContext, use, type ReactNode } from "react";
 import { Controller, type Control, type FieldPath, type FieldValues } from "react-hook-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -11,6 +11,17 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+
+const FieldIdPrefix = createContext("");
+
+/** Prefixes field ids inside it, so several copies of one form on a page keep unique ids. */
+export function FieldIdScope({ prefix, children }: { prefix: string; children: ReactNode }) {
+  return <FieldIdPrefix value={`${prefix}-`}>{children}</FieldIdPrefix>;
+}
+
+export function useFieldIdPrefix() {
+  return use(FieldIdPrefix);
+}
 
 export type BaseFieldProps<T extends FieldValues> = {
   name: FieldPath<T>;
@@ -34,17 +45,18 @@ export function TextField<T extends FieldValues>({
   inputMode?: "text" | "numeric" | "decimal" | "email" | "tel";
   placeholder?: string;
 }) {
+  const idp = useFieldIdPrefix();
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+          <FieldLabel htmlFor={idp + field.name}>{label}</FieldLabel>
           <Input
             {...field}
             value={field.value ?? ""}
-            id={field.name}
+            id={idp + field.name}
             type={type}
             autoComplete={autoComplete}
             inputMode={inputMode}
@@ -66,14 +78,15 @@ export function TextareaField<T extends FieldValues>({
   description,
   rows = 4,
 }: BaseFieldProps<T> & { rows?: number }) {
+  const idp = useFieldIdPrefix();
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
-          <Textarea {...field} value={field.value ?? ""} id={field.name} rows={rows} aria-invalid={fieldState.invalid} />
+          <FieldLabel htmlFor={idp + field.name}>{label}</FieldLabel>
+          <Textarea {...field} value={field.value ?? ""} id={idp + field.name} rows={rows} aria-invalid={fieldState.invalid} />
           {description ? <FieldDescription>{description}</FieldDescription> : null}
           {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
         </Field>
@@ -92,15 +105,16 @@ export function SelectField<T extends FieldValues>({
   options,
   placeholder = "Choose one",
 }: BaseFieldProps<T> & { options: Option[]; placeholder?: string }) {
+  const idp = useFieldIdPrefix();
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+          <FieldLabel htmlFor={idp + field.name}>{label}</FieldLabel>
           <Select items={options} value={field.value ?? null} onValueChange={(value) => field.onChange(value)}>
-            <SelectTrigger id={field.name} aria-invalid={fieldState.invalid} onBlur={field.onBlur} className="w-full">
+            <SelectTrigger id={idp + field.name} aria-invalid={fieldState.invalid} onBlur={field.onBlur} className="w-full">
               <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent>
@@ -120,6 +134,7 @@ export function SelectField<T extends FieldValues>({
 }
 
 export function SwitchField<T extends FieldValues>({ name, control, label, description }: BaseFieldProps<T>) {
+  const idp = useFieldIdPrefix();
   return (
     <Controller
       name={name}
@@ -127,16 +142,16 @@ export function SwitchField<T extends FieldValues>({ name, control, label, descr
       render={({ field, fieldState }) => (
         <Field orientation="horizontal" data-invalid={fieldState.invalid}>
           <FieldContent>
-            <FieldLabel id={`${field.name}-label`} htmlFor={field.name}>
+            <FieldLabel id={`${idp}${field.name}-label`} htmlFor={idp + field.name}>
               {label}
             </FieldLabel>
             {description ? <FieldDescription>{description}</FieldDescription> : null}
           </FieldContent>
           <Switch
-            id={field.name}
+            id={idp + field.name}
             checked={Boolean(field.value)}
             onCheckedChange={field.onChange}
-            aria-labelledby={`${field.name}-label`}
+            aria-labelledby={`${idp}${field.name}-label`}
             aria-invalid={fieldState.invalid}
           />
         </Field>
@@ -146,6 +161,7 @@ export function SwitchField<T extends FieldValues>({ name, control, label, descr
 }
 
 export function CheckboxField<T extends FieldValues>({ name, control, label, description }: BaseFieldProps<T>) {
+  const idp = useFieldIdPrefix();
   return (
     <Controller
       name={name}
@@ -153,14 +169,14 @@ export function CheckboxField<T extends FieldValues>({ name, control, label, des
       render={({ field, fieldState }) => (
         <Field orientation="horizontal" data-invalid={fieldState.invalid}>
           <Checkbox
-            id={field.name}
+            id={idp + field.name}
             checked={Boolean(field.value)}
             onCheckedChange={field.onChange}
-            aria-labelledby={`${field.name}-label`}
+            aria-labelledby={`${idp}${field.name}-label`}
             aria-invalid={fieldState.invalid}
           />
           <FieldContent>
-            <FieldLabel id={`${field.name}-label`} htmlFor={field.name}>
+            <FieldLabel id={`${idp}${field.name}-label`} htmlFor={idp + field.name}>
               {label}
             </FieldLabel>
             {description ? <FieldDescription>{description}</FieldDescription> : null}

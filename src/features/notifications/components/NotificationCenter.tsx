@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NavTabs } from "@/components/shared/data/NavTabs";
 import { useRouter } from "next/navigation";
 import {
   BellIcon,
@@ -174,21 +175,17 @@ export function NotificationCenter({
       </div>
       {!online ? <p className="text-sm text-muted-foreground">{OFFLINE}</p> : null}
       <PushPrompt base={base} />
-      <nav aria-label="Filter notifications" className="flex gap-1 border-b">
-        {(["all", "unread", "urgent"] as const).map((f) => (
-          <Link
-            key={f}
-            href={`?filter=${f}`}
-            aria-current={filter === f ? "page" : undefined}
-            className={cn(
-              "-mb-px inline-flex h-11 items-center border-b-2 px-3 text-sm font-medium",
-              filter === f ? "border-brand text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {f === "all" ? "All" : f === "unread" ? `Unread (${unread})` : "Urgent"}
-          </Link>
-        ))}
-      </nav>
+      <NavTabs
+        label="Filter notifications"
+        variant="line"
+        active={filter}
+        tabs={(["all", "unread", "urgent"] as const).map((f) => ({
+          id: f,
+          label: f === "all" ? "All" : f === "unread" ? "Unread" : "Urgent",
+          count: f === "unread" ? unread : undefined,
+          href: `?filter=${f}`,
+        }))}
+      />
       {incoming > 0 ? (
         <div className="sticky top-16 z-10 flex justify-center">
           <Button

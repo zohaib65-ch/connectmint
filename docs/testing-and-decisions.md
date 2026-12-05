@@ -737,3 +737,42 @@ None yet.
 | D-065 | 2026-12-05 | **Verification is per camp.** Seed people can carry an `unverified` flag per membership. `isVerifiedAdult` is false in that camp only, so the camp opens read-only for verified-only actions (wall, maintenance, volunteering answer 403 `not_verified`). | Client decision 5. | Mei Lin (`unverifiedResident`) is also a Social committee member, so COM-10 shows `not_verified`. |
 | D-066 | 2026-12-05 | **Committees, meetings and events (COM-01..12, EVT-01..08).** Committee screens use the `viewer` flags from the API, not `/me/access`. COM-12 is a cut-down documents module: list, folders, upload (same name saves a new version), view, download and delete. Share and Upload new version wait for DOC-03. Event approval runs committee review, then Finance and Facility in parallel. A return sends the event to revision. Approval reserves the budget. Mock QR codes are drawn as an SVG pattern (no QR package), so check-in works by typed code. | Batch 3. | New fields are listed in api-contract.md as requests for the backend. The 409 `already_decided` race on EVT-05 isn't seeded. There's no committee with 30+ members. |
 | D-067 | 2026-12-05 | **SYS-03 page not found** (`src/app/not-found.tsx`): a static page with Go to Home and Your communities. | Client asked for a 404 page. | |
+| D-068 | 2026-12-05 | **Client brand redesign (visual only).** Royal purple `#542B83` primary, gold `#D4AF37` accent, lavender `#F2ECF9` background, white cards, ink `#2A1546` text, all as tokens in `globals.css` (design-system.md § Palette, § Gold rules, § Brand components). Full width with 16/24/32px gutters; `.measure` keeps reading text near 72ch. Home opens with the purple welcome band ("Welcome home!"), which supersedes D-046's "Hello, [name]" greeting; Quick access uses the client's fixed tile list filtered by access and plan instead of `home/summary.quickLinks` ordering. The per-camp brand still overrides `--brand`; `ensureContrast` now checks against `#E7DCF3`, the darkest light surface. Birch keeps blue `#2563A8` to show the override. Thin gold lines on light surfaces became Ink, Royal or Amber. | Client brand brief. Features, routes, states and behaviour are unchanged. | The smoke test still expects "Hello, [name]"; not updated (no-testing rule). |
+| D-069 | 2026-12-05 | **Design fixes and shadcn audit.** (1) One compact purple top bar on every screen; desktop shows "Welcome home, [first name]!" on Home and the section title elsewhere (the camp lives in the sidebar), mobile shows the camp logo and name; the separate welcome band is gone; "Demo data" sits by the avatar and in the user menu. (2) Gold only in the places listed in design-system.md § Gold rules; amber only for status; calmer urgent banner. (3) Tabs restyled once in `ui/tabs-styles.ts`; route tabs use the new `NavTabs` (links with `aria-current`, the correct pattern for navigation, same classes as `Tabs`); native date/time inputs replaced by `DatePicker` / `TimeSelect`; hand-made pagination replaced by the shared `Pager`; ESLint now also bans raw table markup, tab roles, native date/time inputs and clickable a/div/span/li. (4) Today strip edge labels stay inside the rail, and the now-line is offset by the rail padding. (5) The dev "1 Issue" was a hydration mismatch on `<html>` caused by a browser ruler extension's inline styles; `suppressHydrationWarning` on `<html>` only. (6) Tabs restyled to the brand underline with count badges and sideways scroll. (7) Main + side pages share `mainSideGrid` (no empty middle gap). (8) Camp Guide: category badge meta, Contacts card with tap-to-call, Lavender + Royal-edge row hover. (9) Middle-dot meta lines replaced by separate elements (`MetaLine`), except the client's Coming up line. | Client design review. | Tests that expect "Welcome home!", "Unread (n)" or the old tab markup are not updated (no-testing rule). |
+
+### D-070: Camp map layout and colour lint
+
+1. MAP-01 shows the title and version date once, in the page header. The viewer card has no title row, opens fitted,
+   and fills the rest of the screen height. On mobile it runs edge to edge and the toolbar is centred at the bottom.
+   Every toolbar button has a tooltip and an `aria-label`; Fit is dimmed only when the map is already fitted.
+2. The demo map SVGs in `public/mock/maps` were recoloured to the brand palette. Uploaded maps are never recoloured.
+3. A `no-restricted-syntax` colour rule bans hardcoded colour values and raw Tailwind palette classes outside
+   `globals.css`, `src/components/ui`, `src/lib/brand-colors.ts` and unit tests.
+4. MAP-01 redesign: one rounded (16px) overflow-hidden white surface, no wrapper card. The map is a white sheet with a
+   soft shadow on a dotted lavender ground, fitted with 24px room. One floating pill toolbar (shadcn ButtonGroup) at
+   the bottom centre: Zoom out, zoom Select (50–800%), Zoom in, separator, Fit to screen (Toggle, purple when
+   fitted, never disabled), Full screen. A version card beside the title (row under it on mobile) shows the date,
+   "Updated by", Download and, for admins, Previous versions. The legend strip shows only when the map has one
+   (`CampMap.legend`, the demo map sets it).
+
+### D-071: Finance (batch 4)
+
+1. FIN-01…FIN-12 built on the finance domain (`src/lib/api/domains/finance`). A shared `finance/layout.tsx` shows role-filtered section tabs (NavTabs); every page still enforces its own access, plan lock (Starter) and Premium-only trends.
+2. Contract additions: optional request `lineItems` (must sum to the amount, 422 `line_items_mismatch`), `FinanceLimits.canApprove`, `ExpenseQuery.status = "open"`, and the 423 feature name in `problem.current.feature`.
+3. Spending limits are cumulative over the delegation period (open question FINANCE-2) and also cap per-request approval. Closing years are read-only like closed ones. Rollover cancels open commitment remainders and re-creates them in the new year.
+4. Demo accounts: Finance Officer (Hiba) and Environment treasurer (Zara). Resident finance requests come only from committee grants (`financeRequestCommitteeIds`).
+5. Event closeout links to `/finance/reports?tab=closeout&scope=event&scopeId=<eventId>`.
+6. Committee documents (COM-12) gain "Share link" (copies a members-only link) and "Upload new version" (single file saved as the next version).
+
+### D-072: Chart.js, DataTable and demo data folder (2026-12-06)
+
+1. `chart.js` and `react-chartjs-2` (exact versions) replace `recharts` and the shadcn `chart` component, approved by
+   the client. All charts go through `AppChart` / `ChartCard` (design-system.md, "Charts and data-driven UI").
+2. `DataTable` (renamed from `DataTableView`, which stays as an alias only for the old unit test) is the only table.
+   Hand-built tables in finance, committee reports and documents, notification settings and setup invitations
+   now use it. The dashboard and allocations screens share one `AllocationTable`.
+3. Finance follow-ups: coordinators see the remaining spending limit; single approvals are capped by what's left;
+   rollover shows what gets cancelled and re-created; receipt summaries carry `fileUrl`; each multi-upload form has
+   its own field ids (`FieldIdScope`); finance file messages use the spec wording.
+4. Demo data lives in `src/demo-data/` (data only). Only the mock adapters in `src/lib/api` import it (ESLint).
+

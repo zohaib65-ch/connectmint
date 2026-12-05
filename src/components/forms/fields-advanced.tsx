@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND, BRAND_PRESETS } from "@/lib/brand-colors";
 import { CalendarDaysIcon, CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { Controller, type FieldValues } from "react-hook-form";
@@ -13,13 +14,124 @@ import { ensureContrast, isHexColor } from "@/lib/format/color";
 import { formatInZone } from "@/lib/format/date";
 import { formatMoney, minorDigits, parseMoneyInput } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
-import type { BaseFieldProps } from "./fields";
+import { useFieldIdPrefix, type BaseFieldProps } from "./fields";
 
 const toLocalDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const fromLocalDate = (s: string) => {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
 };
+
+/** shadcn Date Picker (Popover + Calendar) without react-hook-form. Value is a local "YYYY-MM-DD" or "". */
+export function DatePicker({
+  id,
+  value,
+  onChange,
+  disabled,
+  invalid,
+  placeholder = "Pick a date",
+  clearable,
+  className,
+}: {
+  id?: string;
+  value: string | undefined;
+  onChange: (value: string) => void;
+  disabled?: (date: Date) => boolean;
+  invalid?: boolean;
+  placeholder?: string;
+  clearable?: boolean;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <Button
+            id={id}
+            variant="outline"
+            aria-invalid={invalid || undefined}
+            className={cn(
+              "h-11 w-full justify-start border-input font-normal text-foreground",
+              !value && "text-muted-foreground",
+              className,
+            )}
+          />
+        }
+      >
+        <CalendarDaysIcon aria-hidden />
+        {value ? formatInZone(value, "dateLong", "UTC") : placeholder}
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align="start">
+        <Calendar
+          mode="single"
+          selected={value ? fromLocalDate(value) : undefined}
+          defaultMonth={value ? fromLocalDate(value) : undefined}
+          onSelect={(date) => {
+            onChange(date ? toLocalDate(date) : "");
+            setOpen(false);
+          }}
+          disabled={disabled}
+          weekStartsOn={1}
+        />
+        {clearable && value ? (
+          <div className="border-t p-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full"
+              onClick={() => {
+                onChange("");
+                setOpen(false);
+              }}
+            >
+              Clear date
+            </Button>
+          </div>
+        ) : null}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** Time Select without react-hook-form. Value is "HH:mm" or "". */
+export function TimeSelect({
+  id,
+  value,
+  onChange,
+  stepMinutes = 15,
+  from,
+  to,
+  invalid,
+  placeholder = "Choose a time",
+  className,
+}: {
+  id?: string;
+  value: string | undefined;
+  onChange: (value: string) => void;
+  stepMinutes?: number;
+  from?: string;
+  to?: string;
+  invalid?: boolean;
+  placeholder?: string;
+  className?: string;
+}) {
+  const slots = timeSlots(stepMinutes, from, to);
+  return (
+    <Select value={value || null} onValueChange={(v) => onChange((v as string | null) ?? "")}>
+      <SelectTrigger id={id} aria-invalid={invalid || undefined} className={cn("h-11 w-full tabular", className)}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent className="max-h-72">
+        {slots.map((slot) => (
+          <SelectItem key={slot} value={slot} className="tabular">
+            {slot}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
 /** Value is a camp-local "YYYY-MM-DD" date. */
 export function DateField<T extends FieldValues>({
@@ -29,41 +141,21 @@ export function DateField<T extends FieldValues>({
   description,
   disabled,
 }: BaseFieldProps<T> & { disabled?: (date: Date) => boolean }) {
-  const [open, setOpen] = useState(false);
+  const idp = useFieldIdPrefix();
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger
-              render={
-                <Button
-                  id={field.name}
-                  variant="outline"
-                  aria-invalid={fieldState.invalid}
-                  className={cn("w-full justify-start border-input font-normal", !field.value && "text-muted-foreground")}
-                />
-              }
-            >
-              <CalendarDaysIcon aria-hidden />
-              {field.value ? formatInZone(field.value, "dateLong", "UTC") : "Pick a date"}
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                selected={field.value ? fromLocalDate(field.value) : undefined}
-                onSelect={(date) => {
-                  field.onChange(date ? toLocalDate(date) : "");
-                  setOpen(false);
-                }}
-                disabled={disabled}
-                weekStartsOn={1}
-              />
-            </PopoverContent>
-          </Popover>
+          <FieldLabel htmlFor={idp + field.name}>{label}</FieldLabel>
+          <DatePicker
+            id={idp + field.name}
+            value={field.value}
+            onChange={field.onChange}
+            disabled={disabled}
+            invalid={fieldState.invalid}
+          />
           {description ? <FieldDescription>{description}</FieldDescription> : null}
           {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
         </Field>
@@ -92,15 +184,16 @@ export function TimeField<T extends FieldValues>({
   to,
 }: BaseFieldProps<T> & { stepMinutes?: number; from?: string; to?: string }) {
   const slots = timeSlots(stepMinutes, from, to);
+  const idp = useFieldIdPrefix();
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+          <FieldLabel htmlFor={idp + field.name}>{label}</FieldLabel>
           <Select value={field.value ?? null} onValueChange={(value) => field.onChange(value)}>
-            <SelectTrigger id={field.name} aria-invalid={fieldState.invalid} className="w-full tabular">
+            <SelectTrigger id={idp + field.name} aria-invalid={fieldState.invalid} className="w-full tabular">
               <SelectValue placeholder="Choose a time" />
             </SelectTrigger>
             <SelectContent className="max-h-72">
@@ -128,13 +221,14 @@ export function MoneyField<T extends FieldValues>({
   currency,
 }: BaseFieldProps<T> & { currency: string }) {
   const digits = minorDigits(currency);
+  const idp = useFieldIdPrefix();
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
         <MoneyInput
-          id={field.name}
+          id={idp + field.name}
           label={label}
           description={description}
           currency={currency}
@@ -192,7 +286,7 @@ function MoneyInput(props: {
   );
 }
 
-export const brandPresets = ["#542B83", "#1F6B5C", "#2563A8", "#8A4B0F", "#7A2E3A", "#3D5A1E", "#12302B"];
+export const brandPresets = BRAND_PRESETS;
 
 /** Hex Input plus preset swatches. Shows the darkened colour when contrast had to be fixed. */
 export function BrandColorField<T extends FieldValues>({
@@ -202,6 +296,7 @@ export function BrandColorField<T extends FieldValues>({
   description,
   presets = brandPresets,
 }: BaseFieldProps<T> & { presets?: string[] }) {
+  const idp = useFieldIdPrefix();
   return (
     <Controller
       name={name}
@@ -212,7 +307,7 @@ export function BrandColorField<T extends FieldValues>({
         const fixed = valid ? ensureContrast(value.startsWith("#") ? value : `#${value}`) : null;
         return (
           <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={idp + field.name}>{label}</FieldLabel>
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Preset colours">
               {presets.map((preset) => (
                 <Button
@@ -225,7 +320,10 @@ export function BrandColorField<T extends FieldValues>({
                   className="size-11 rounded-control p-0"
                   onClick={() => field.onChange(preset)}
                 >
-                  <span className="flex size-7 items-center justify-center rounded-sm text-white" style={{ background: preset }}>
+                  <span
+                    className="flex size-7 items-center justify-center rounded-sm text-primary-foreground"
+                    style={{ background: preset }}
+                  >
                     {value.toUpperCase() === preset ? <CheckIcon aria-hidden className="size-4" /> : null}
                   </span>
                 </Button>
@@ -236,11 +334,11 @@ export function BrandColorField<T extends FieldValues>({
                 <span aria-hidden className="size-4 rounded-sm border" style={{ background: valid ? fixed?.color : "transparent" }} />
               </InputGroupAddon>
               <InputGroupInput
-                id={field.name}
+                id={idp + field.name}
                 value={value}
                 onChange={(e) => field.onChange(e.target.value.trim())}
                 onBlur={field.onBlur}
-                placeholder="#542B83"
+                placeholder={BRAND.royal}
                 className="tabular uppercase"
                 aria-invalid={fieldState.invalid}
               />

@@ -42,20 +42,28 @@ function matches(type: string, accept: string[]): boolean {
 }
 
 /** Splits picked files into those to upload and messages for the rest. */
+/** Screen-specific wording for the three rejection reasons; each gets the file name. */
+export type FileMessages = { type?: (file: string) => string; size?: (file: string) => string; count?: (file: string) => string };
+
 export function validateFiles(
   files: File[],
-  rules: { accept: string[]; maxSizeBytes: number; maxFiles: number; existing: number },
+  rules: { accept: string[]; maxSizeBytes: number; maxFiles: number; existing: number; messages?: FileMessages },
 ): { accepted: File[]; errors: string[] } {
   const accepted: File[] = [];
   const errors: string[] = [];
   let room = rules.maxFiles - rules.existing;
   for (const file of files) {
     if (!matches(file.type, rules.accept)) {
-      errors.push(`${file.name} isn't a supported file type. Use ${listTypes(rules.accept)}.`);
+      errors.push(rules.messages?.type?.(file.name) ?? `${file.name} isn't a supported file type. Use ${listTypes(rules.accept)}.`);
     } else if (file.size > rules.maxSizeBytes) {
-      errors.push(`${file.name} is larger than ${formatBytes(rules.maxSizeBytes)}. Choose a smaller file.`);
+      errors.push(
+        rules.messages?.size?.(file.name) ?? `${file.name} is larger than ${formatBytes(rules.maxSizeBytes)}. Choose a smaller file.`,
+      );
     } else if (room <= 0) {
-      errors.push(`You can add up to ${rules.maxFiles} ${rules.maxFiles === 1 ? "file" : "files"}. Remove one to add ${file.name}.`);
+      errors.push(
+        rules.messages?.count?.(file.name) ??
+          `You can add up to ${rules.maxFiles} ${rules.maxFiles === 1 ? "file" : "files"}. Remove one to add ${file.name}.`,
+      );
     } else {
       accepted.push(file);
       room -= 1;

@@ -1,5 +1,6 @@
 "use client";
 
+import { mainSideGrid } from "@/components/shared/layout-classes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -172,7 +173,7 @@ export function WallScreen({ ctx, feed, events: initialEvents, query, initialEve
     );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] 2xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className={mainSideGrid}>
       <div className="flex min-w-0 flex-col gap-4">
         {ctx.verified ? (
           <WallComposer

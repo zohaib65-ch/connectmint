@@ -2,7 +2,7 @@ import "server-only";
 import { mockUploadUrl } from "../../mock/uploads";
 import { conflict, forbidden, notFound, problem, validation } from "../../errors";
 import { accessIn, defineDomainStore, delay, memberCamp, personFrom } from "../../mock/core";
-import { DEMO_PASSWORD } from "../../mock/seed/people";
+import { DEMO_PASSWORD } from "@/demo-data/people";
 import { store } from "../../mock/store";
 import type { AccountApi } from "./contract";
 import {
@@ -14,7 +14,7 @@ import {
   profileSeed,
   sessionSeed,
   type SeedCorrection,
-} from "./seed";
+} from "@/demo-data/account";
 import type {
   AuthSession,
   Correction,

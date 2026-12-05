@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand-colors";
 import { z } from "zod";
 
 const email = (required: string) => z.string().trim().min(1, required).email("Enter an email address like office@example.com.");
@@ -31,7 +32,7 @@ export function slugify(name: string): string {
 }
 
 export const brandSchema = z.object({
-  brandColor: z.string().regex(/^#?[0-9a-fA-F]{6}$/, "Enter a colour as a six-digit hex code, such as #542B83."),
+  brandColor: z.string().regex(/^#?[0-9a-fA-F]{6}$/, `Enter a colour as a six-digit hex code, such as ${BRAND.royal}.`),
   logo: z.array(z.object({ uploadId: z.string().optional(), status: z.string() }).passthrough()),
   displayName: z.string().trim().min(2, "Enter the name residents will see.").max(80, "Enter the name residents will see."),
   tagline: z.string().trim().min(10, "Describe your community in at least 10 characters.").max(280, "Use 280 characters or fewer."),

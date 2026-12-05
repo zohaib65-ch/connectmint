@@ -1,5 +1,6 @@
 "use client";
 
+import { DataTable } from "@/components/shared/data/DataTable";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -12,7 +13,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useOnline } from "@/hooks/use-online";
 import type { NotificationPreferences } from "@/lib/api/domains/account/types";
 import { saveNotificationPreferencesAction } from "../actions";
@@ -108,6 +108,8 @@ function MentionsSwitch({
 }
 
 /** Category rows with In-app / Push / Email switches, mentions-only where allowed, and quiet hours. */
+type MatrixRow = { cat: NotificationPreferences["categories"][number]; i: number };
+
 export function NotificationMatrix({ campId, prefs }: { campId: string; prefs: NotificationPreferences }) {
   const [stale, setStale] = useState(false);
   return (
@@ -171,46 +173,38 @@ function MatrixForm({ campId, prefs, onStale }: { campId: string; prefs: Notific
           How you hear about things
         </h2>
 
-        {/* Desktop: one table row per category. */}
-        <div className="hidden rounded-card border bg-card lg:block shadow-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">Category</TableHead>
-                {CHANNELS.map((c) => (
-                  <TableHead key={c.key} scope="col" className="w-24 text-center">
-                    {c.label}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {prefs.categories.map((cat, i) => (
-                <TableRow key={cat.key}>
-                  <TableCell className="whitespace-normal">
-                    <span className="font-medium">{cat.label}</span>
-                    {cat.locked ? (
-                      <span id={`${cat.key}-locked`} className="block text-[13px] text-muted-foreground">
-                        {LOCKED}
-                      </span>
-                    ) : null}
-                    <MentionsSwitch control={form.control} index={i} cat={cat} disabled={disabled} />
-                  </TableCell>
-                  {CHANNELS.map((c) => (
-                    <TableCell key={c.key} className="text-center">
-                      <ChannelSwitch control={form.control} index={i} channel={c} cat={cat} disabled={disabled} />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-
-        {/* Mobile: each category is a group with three labelled switches. */}
-        <ul className="divide-y rounded-card border bg-card lg:hidden shadow-card">
-          {prefs.categories.map((cat, i) => (
-            <li key={cat.key} className="space-y-1 p-4">
+        {/* One row per category; on phones each category is a group with labelled switches. */}
+        <DataTable
+          columns={[
+            {
+              id: "category",
+              header: "Category",
+              className: "whitespace-normal",
+              cell: ({ cat, i }: MatrixRow) => (
+                <>
+                  <span className="font-medium">{cat.label}</span>
+                  {cat.locked ? (
+                    <span id={`${cat.key}-locked`} className="block text-[13px] text-muted-foreground">
+                      {LOCKED}
+                    </span>
+                  ) : null}
+                  <MentionsSwitch control={form.control} index={i} cat={cat} disabled={disabled} />
+                </>
+              ),
+            },
+            ...CHANNELS.map((c) => ({
+              id: c.key,
+              header: c.label,
+              align: "center" as const,
+              className: "w-24",
+              cell: ({ cat, i }: MatrixRow) => <ChannelSwitch control={form.control} index={i} channel={c} cat={cat} disabled={disabled} />,
+            })),
+          ]}
+          rows={prefs.categories.map((cat, i) => ({ cat, i }))}
+          getRowId={({ cat }) => cat.key}
+          caption="Notification channels by category"
+          mobileRow={({ cat, i }) => (
+            <div className="w-full space-y-1">
               <p className="font-medium">{cat.label}</p>
               {cat.locked ? <p className="text-[13px] text-muted-foreground">{LOCKED}</p> : null}
               <div className="flex flex-col">
@@ -219,9 +213,9 @@ function MatrixForm({ campId, prefs, onStale }: { campId: string; prefs: Notific
                 ))}
                 <MentionsSwitch control={form.control} index={i} cat={cat} disabled={disabled} />
               </div>
-            </li>
-          ))}
-        </ul>
+            </div>
+          )}
+        />
       </section>
 
       <FieldSet disabled={disabled}>

@@ -59,7 +59,7 @@ export type PostMenuItem = { label: string; onSelect: () => void; destructive?: 
 const variantClass = {
   default: "bg-card",
   official: "bg-card border-l-4 border-l-info",
-  urgent: "bg-attention-soft border-l-4 border-l-attention",
+  urgent: "bg-attention-soft/70 border-l-[3px] border-l-attention",
 } as const;
 
 export function PostCard({

@@ -10,62 +10,102 @@ component structure; its default palette and Inter font are replaced.
 
 ## Palette
 
+The client brand: royal purple, gold, lavender, white and ink. It applies to every screen, including future ones.
+
 | Token | Hex | Role |
 | --- | --- | --- |
-| `pine` → `--foreground` | `#12302B` | Body and heading text, icons |
-| `spruce` → `--primary` | `#1F6B5C` | Primary actions, links, focus ring, selected states |
-| `mint` → `--highlight` | `#A8E6CF` | Highlights, today marker, selected chips. **Always with Pine text** |
-| `mist` → `--background` | `#F5F8F7` | Page background |
-| `white` → `--card`, `--popover` | `#FFFFFF` | Cards, dialogs, sheets, inputs |
-| `marigold` → `--attention` | `#E8A317` | Attention: pending, waitlist, urgent notice bar. **Always with Pine text** |
+| `ink` → `--foreground` | `#2A1546` | Body and heading text, icons on light surfaces |
+| `royal` → `--brand` → `--primary`, `--ring` | `#542B83` | Primary buttons, links, active nav, focus ring, section headings ("Coming up"), the top bar |
+| `gold` → `--highlight` | `#D4AF37` | Accent, only in the places listed under Gold rules. **Always a fill with Ink text, or on purple** |
+| `gold-soft` → `--highlight-soft` | `#F9EFCF` | Gold tint behind a dark icon or Ink text (today's date block, Bus duty tile, selected highlights) |
+| `lavender` → `--background`, `--accent` | `#F2ECF9` | Page background, icon tiles, date blocks, subtle surfaces |
+| `lavender-strong` → `--secondary`, `--sidebar-accent` | `#E7DCF3` | Secondary buttons, the active nav pill |
+| `white` → `--card`, `--popover`, `--input`, `--sidebar` | `#FFFFFF` | Cards, sidebar, dialogs, sheets, inputs |
+| `ink-muted` → `--muted-foreground` | `#655478` | Secondary text, captions, timestamps |
+| `--muted` | `#EDE6F6` | Skeletons, hovered rows, disabled controls |
+| `--border` | `#E4DBEF` | Light lavender-grey card and divider borders (decorative) |
+| `--control-border` | `#857499` | 1px boundary on inputs, selects, checkboxes, radios and unchecked switches (3:1, WCAG 1.4.11); applied by `data-slot` in `globals.css` |
 | `brick` → `--destructive` | `#B42318` | Destructive actions, errors, emergency notices |
-| `harbor` → `--info` | `#2563A8` | Informational notices, official announcement accent |
-| `--border` | `#DCE5E2` | Card and divider borders (decorative) |
-| `--input` | `#DCE5E2` | Fill of Rhea's filled controls |
-| `--control-border` | `#7A8E89` | 1px boundary on inputs, selects, checkboxes, radios and unchecked switches (meets 3:1, WCAG 1.4.11); applied by `data-slot` in `globals.css` |
-| `--muted-foreground` | `#5B6F6A` | Secondary text, captions, timestamps |
-| `--muted` | `#EDF2F0` | Subtle fills: skeletons, hovered rows, disabled controls |
+| `harbor` → `--info` | `#1B5A9E` | Informational notices, official announcement accent |
+| `leaf` → `--success` | `#1E6B43` | Success text and dot |
+| `--attention` | `#E08A1E` | Attention borders and dots only, never text |
+| `amber` → `--attention-foreground` | `#8F4500` | Attention text |
+| `--brand-muted-foreground` | `#F2ECF9` | Secondary text on the purple band ("ConnectMint Community") |
 
-Tinted surfaces for status rows and alerts (text on them: Pine, or the matching strong colour):
-`--highlight-soft #E6F6EF`, `--attention-soft #FDF3DC`, `--destructive-soft #FBE9E7`, `--info-soft #E7EFF8`.
+Tinted surfaces for status badges, rows and alerts: `--success-soft #E2F3E9`, `--attention-soft #FCEBD5`,
+`--info-soft #E3EDF9`, `--destructive-soft #FBE7E5`, `--highlight-soft #F9EFCF`.
+
+### Gold rules
+
+Gold appears only where the client design uses it. The complete list:
+
+| Where | Treatment | Code |
+| --- | --- | --- |
+| Notification bell | Gold icon on the purple top bar (4.87:1) | `TopBar` |
+| Current time | Gold label with Ink text on the Today strip | `TodayStrip` |
+| Today | Gold fill, Ink number (calendar month); Gold-soft header (week); Gold-soft day (date picker) | `CalendarGrid`, `ui/calendar` |
+| Today's or a highlighted event's date block | Gold-soft tile, Ink text | `DateBlock` (Coming up, event cards) |
+| Bus duty tile | Gold-soft icon square, Royal icon | Quick access in `HomeSections` |
+| Selected highlights | Gold-soft fill: pressed reactions, a just-added comment, request or member row | `ReactionBar`, `ReactionList`, `PostScreen`, maintenance `RequestRow`, committee `Members` |
+
+Anywhere else gold is a bug. Gold on white is 2.10:1 and on lavender 1.82:1, so never gold text, icons or thin
+lines on light surfaces; a gold fill always carries Ink text (7.72:1). Charts don't use gold (`--chart-3` is Leaf).
+
+### Amber is for status only
+
+Amber/orange (`--attention`, `--attention-soft`, `--attention-foreground`) means "needs attention" and nothing
+else: urgent notices (home banner, urgent wall posts), pending, waitlist, delay and waiting badges, warning alerts
+(conflicts, unsaved or failed sync, guide warning callouts) and the grace-period banner. The urgent banner is calm:
+a light Attention-soft tint, a 3px Attention left border, a dark Amber icon, Ink text and compact padding.
+Decorative uses are not allowed (calendar holiday stripes are Leaf, bookings and maintenance visits use the
+control-border grey, demo badges are Lavender).
+
+### No hardcoded colours
+
+Colours come only from the CSS variables in `src/app/globals.css`. Raw hex, `rgb()`/`hsl()`/`oklch()` values and
+Tailwind palette classes (`green-*`, `amber-*`, `white`, `black` and so on) fail lint outside `globals.css` and
+`src/components/ui`. Where CSS can't reach (web manifest, viewport theme colour, contrast maths on a camp's chosen
+colour, SVGs built as strings in the mock), use `BRAND` from `src/lib/brand-colors.ts`, a literal mirror of the
+variables. Kept on purpose, with an eslint-disable reason: the white QR code backgrounds (scanners need a white
+quiet zone) and the black photo viewer backdrop (photos aren't tinted). Status badges use the status tokens
+(success, attention, info, destructive). Demo map images use the brand palette (lavender ground, white blocks,
+purple labels, gold only for Gate 2); maps a camp uploads are shown exactly as uploaded.
 
 ### Measured contrast (WCAG 2.2)
 
-Computed with `contrastRatio()` in `src/lib/format/color.ts` (unit-tested) — re-run it for any new pair and add the result here.
+Computed with `contrastRatio()` in `src/lib/format/color.ts` (unit-tested). Re-run it for any new pair and add the result here.
 
 | Foreground | Background | Ratio | Use allowed |
 | --- | --- | --- | --- |
-| Pine | Mist | 13.25 | All text |
-| Pine | White | 14.16 | All text |
-| Pine | Mint | 10.03 | All text |
-| Pine | Marigold | 6.53 | All text |
-| White | Spruce | 6.33 | Button labels |
-| White | Brick | 6.57 | Button labels |
-| White | Harbor | 6.12 | Button labels |
-| Muted | White | 5.35 | Secondary text |
-| Muted | Mist | 5.00 | Secondary text |
-| Spruce | White / Mist | 6.33 / 5.93 | Links, text buttons |
-| Brick | White / Mist | 6.57 / 6.15 | Error text |
-| Harbor | White / Mist | 6.12 / 5.73 | Info text |
-| Pine / Brick / Harbor / Spruce / Muted | any `*-soft` tint | ≥ 4.56 | Status rows, alerts |
-| Control border | White / Mist | 3.47 / 3.24 | Control boundaries (1.4.11) |
-| **Muted** | **Mint** | **3.79 — fails** | Never. Mint carries Pine only |
-| **Spruce** | **Mint** | **4.49 — fails for text** | Never as text |
-| Border | White | 1.28 | Decorative dividers only, never the only boundary of a control |
+| Ink | White / Lavender | 16.2 / 14.0 | All text |
+| Ink | Lavender-strong / Gold-soft | 12.31 / 14.1 | All text |
+| Ink | Gold | 7.72 | All text on a gold fill |
+| White | Royal | 10.2 | Button labels, band text |
+| Lavender | Royal | 8.85 | Secondary text on the band |
+| Gold | Royal | 4.87 | Bell icon, accents on purple |
+| Royal | White / Lavender | 10.2 / 8.85 | Links, headings, outline and text buttons |
+| Royal | Lavender-strong / Muted / Gold-soft | 7.77 / 8.41 / 8.91 | Active nav pill, secondary buttons, icon tiles |
+| Muted | White / Lavender / Muted fill | 6.79 / 5.87 / 5.58 | Secondary text |
+| Leaf | Success-soft / White | 5.63 / 6.48 | Success badge |
+| Amber | Attention-soft / White | 5.96 / 6.96 | Attention badge |
+| Harbor | Info-soft / White | 5.91 / 6.99 | Info badge |
+| Brick | Destructive-soft / White / Lavender | 5.53 / 6.57 / 5.68 | Danger badge, error text |
+| White | Brick | 6.57 | Destructive button labels |
+| Control border | White / Lavender | 4.2 / 3.66 | Control boundaries (1.4.11) |
+| **Gold** | **White / Lavender** | **2.10 / 1.82 — fails** | Never as text, icon or line |
+| Border | White | 1.34 | Decorative dividers only, never the only boundary of a control |
 
 ### Per-camp brand colour
 
-Each camp sets a brand colour and logo. Branding is applied by `CampThemeProvider` as inline CSS variables on the
-`/c/[camp]` layout root (`--brand`, `--brand-foreground`), so it cannot leak to another camp (test 2).
+Each camp sets a brand colour and logo. `AppShell` applies the colour as an inline `--brand` on the camp shell, so
+it cannot leak to another camp. `--primary`, `--ring` and the nav and heading colours all follow `--brand`.
 
-- `--brand` drives: sidebar active item, the camp name lockup, primary buttons inside the camp, the Today strip
-  "now" marker outline. System status colours (marigold, brick, harbor) never change with branding.
-- `ensureContrast(hex)` (in `src/lib/format/color.ts`) darkens the colour in OKLCH lightness steps of 2% until
-  white text on it reaches 4.5:1; the saved value is shown to the admin with the adjusted swatch
-  ("We darkened your colour slightly so white text stays readable").
-- Hues between 250° and 310° (indigo/purple) are allowed for a camp's own brand, because it is their identity,
-  but ConnectMint's own chrome never uses them.
-- No camp brand → Spruce.
+- Without a camp colour the brand is Royal `#542B83`. The demo camps use Royal except Birch (`#2563A8`), which
+  stays blue on purpose to show the override.
+- `ensureContrast(hex, "#E7DCF3")` (in `src/lib/format/color.ts`) darkens the colour in OKLCH lightness steps
+  until it reaches 4.5:1 against Lavender-strong, the darkest light surface, which also guarantees 4.5:1 with white text on it and as text on white or Lavender. The
+  admin sees the adjusted swatch ("We darkened your colour slightly so white text stays readable").
+- Gold, Lavender, Ink and the status colours never change with branding.
 - Light theme only. No dark-mode tokens are shipped.
 
 ## Typography
@@ -88,9 +128,17 @@ Each camp sets a brand colour and logo. Branding is applied by `CampThemeProvide
 ## Spacing and layout
 
 - 4px base. Allowed steps: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
-- Page gutter: 16px (< 768), 24px (768–1279), 32px (≥ 1280). Content max width 1200px; reading pages 720px.
+- Full width: no centred max-width container. Page gutter 16px (< 768), 24px (768–1279), 32px (≥ 1024 `lg`).
+- Main list + side panel pages (Camp Guide, Social wall, event detail, meetings, crew, maintenance console and
+  routing, project detail) share `mainSideGrid` (`components/shared/layout-classes.ts`): the main column fills
+  the space (`minmax(0,1fr)`), the side column is 320px (360px from `2xl`), 24–32px gap, no max-width on the
+  main column, no `justify-between`. Below 1024px the side panel stacks with the main column. Search fields and
+  tabs span the main column; rows and cards stretch to it, while long text inside keeps `.measure`.
+- Wide screens get more columns (Quick access 4 → 8 tiles, Coming up 1 → 2 columns at `xl`, side panels from `xl`).
+- Long reading text (post bodies, notice detail, minutes) keeps about 72 characters per line with the `.measure`
+  utility. Long forms and detail pages cap at 960px but stay left-aligned.
 - Vertical rhythm between sections: 32px mobile, 40px desktop. Inside a card: 16px.
-- Content is left-aligned. Centring is only for the content of an `Empty` block and single-field auth cards.
+- Content is left-aligned. Centring is only for the content of an `Empty` block and the auth and deep-link cards outside the shell.
 - Breakpoints (Tailwind defaults): `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536. Test widths: 360, 390,
   768, 1024, 1280, 1440.
 - App shell: Sidebar (256px, collapsible to 56px icons) at `lg` and up; BottomNav (5 items, 64px tall plus safe
@@ -103,7 +151,8 @@ Radius follows hierarchy — the bigger the surface, the rounder:
 | Surface | Radius | Token |
 | --- | --- | --- |
 | Controls: buttons, inputs, selects, chips, badges | 8px | `rounded-control` (Rhea's `rounded-2xl` is remapped to 8px) |
-| Cards, list groups, table wrappers | 12px | `rounded-card` |
+| Cards, list groups, table wrappers | 14px | `rounded-card` |
+| Icon tiles, date blocks, camp logo tile | 12px | `rounded-tile` |
 | Dialogs, drawers, sheets, popovers | 16px | `rounded-overlay` (Rhea's `rounded-3xl` / `rounded-4xl` are remapped to 16px) |
 | Avatars, HouseChip dot, status dot | full | `rounded-full` |
 
@@ -111,16 +160,17 @@ Our components use the semantic names `rounded-control`, `rounded-card` and `rou
 
 ## Surfaces and elevation
 
-- Static surfaces (cards, tables, list groups, sidebars) use a 1px `--border`, **no shadow**.
-- Shadows only on floating layers, and they differ by layer:
-  - `--shadow-popover`: menus, popovers, comboboxes, tooltips — `0 4px 12px rgb(18 48 43 / 0.10)`
-  - `--shadow-overlay`: dialogs, drawers, sheets — `0 12px 32px rgb(18 48 43 / 0.16)`
-  - `--shadow-toast`: toasts and the "new posts" pill — `0 6px 16px rgb(18 48 43 / 0.14)`
-- Overlay scrim: Pine at 40%. No blur.
+- Cards are white with a 1px light `--border` and a soft purple-tinted `--shadow-card`
+  (`0 1px 2px rgb(42 21 70 / 0.04), 0 4px 16px rgb(42 21 70 / 0.05)`), applied to `[data-slot=card]` and the
+  `shadow-card` utility. The sidebar and inputs are white with no shadow.
+- Floating layers have stronger, distinct shadows: `--shadow-popover` (menus, popovers, tooltips),
+  `--shadow-overlay` (dialogs, drawers, sheets), `--shadow-toast` (toasts and the "new posts" pill), all tinted
+  with Ink.
+- Overlay scrim: Ink at 40%. No blur.
 - Cards are only for real objects (an event, a bus, a request, a household). Collections are `Item` rows inside one
   bordered group, or tables. Never a card inside a card.
 - Official announcements: White card with a 4px Harbor left border, a Harbor `Megaphone` icon and the label
-  "Official". Urgent notices: Marigold-soft background, Marigold left border, `TriangleAlert` icon, placed first.
+  "Official". Urgent notices: Attention-soft background, Attention left border, `TriangleAlert` icon, placed first.
   Emergency (bus emergency notice, safety): Brick-soft background, Brick border.
 
 ## Status colours (StatusBadge)
@@ -129,13 +179,13 @@ Our components use the semantic names `rounded-control`, `rounded-card` and `rou
 
 | Tone | Badge style | Examples |
 | --- | --- | --- |
-| `neutral` | Muted fill, Pine text | Draft, Archived, Closed, Expected |
+| `neutral` | Muted fill, Ink text | Draft, Archived, Closed, Expected |
 | `info` | Info-soft, Harbor text | Submitted, Committee review, Scheduled, Heading home |
-| `attention` | Attention-soft, Pine text, Marigold dot | Pending approval, Waitlisted, Awaiting parts, Delay, Waiting to sync |
-| `success` | Highlight-soft, Spruce text | Approved, Published, Boarded, Completed, Paid |
+| `attention` | Attention-soft, Amber text, Attention dot | Pending approval, Waitlisted, Awaiting parts, Delay, Waiting to sync |
+| `success` | Success-soft, Leaf text, Leaf dot | Approved, Published, Boarded, Completed, Paid |
 | `danger` | Destructive-soft, Brick text | Rejected, Cancelled, Absent, Overdue, Emergency |
 
-A status always carries text, never colour alone.
+Green, orange, blue and red keep their meaning under every camp brand. A status always carries text, never colour alone.
 
 ## HouseChip
 
@@ -147,9 +197,9 @@ House numbers always render through `HouseChip`: a compact 8px-radius chip with 
 The one bold element. A horizontal timeline of the signed-in user's day on Home:
 
 - A 24-hour rail clipped to 06:00–22:00 by default, scrolled so "now" sits one-third from the left on load.
-- A Mint "now" marker line with a Pine time label. Past items use a dashed border and muted fill (not opacity, which failed contrast) and drop their live status.
+- An Ink "now" line with a gold time label (gold fill, Ink text). Past items use a dashed border and muted fill (not opacity, which failed contrast) and drop their live status.
 - Items are 12px-radius blocks sized by duration (min 120px wide), coloured by kind with a left stripe:
-  bus ride (brand), duty shift (Spruce), event (Harbor), meeting (Pine outline), maintenance visit (Marigold).
+  bus ride (brand), duty shift (primary), event (Harbor), meeting (Ink), maintenance visit (Attention).
 - Bus rides show live status from the real-time feed in a `StatusBadge` ("5 minutes away").
 - Horizontal Scroll Area with snap points on mobile; arrow keys move between items; each item is a link.
 - Empty day: a single line "Nothing scheduled today" with links to Calendar and Events.
@@ -177,6 +227,8 @@ The one bold element. A horizontal timeline of the signed-in user's day on Home:
 ## Copy
 
 - Sentence case, plain words, active voice, second person ("You're riding on Bus 2").
+- No exclamation marks, with one exception: the Home welcome "Welcome home, [first name]!".
+- No arrows in link or button text, except the section links "View calendar →" and "View all →" in section headers.
 - Buttons say what happens: "Publish event", "Claim shift", "Send request". Toasts reuse the verb:
   "Event published", "Shift claimed".
 - Errors say what happened and how to fix it: "This shift is now full. Pick another time or join the waitlist."
@@ -188,6 +240,56 @@ The one bold element. A horizontal timeline of the signed-in user's day on Home:
   not brackets.
 - Every visible string for a feature lives in `features/<feature>/copy.ts`.
 - Toasts come from the shadcn `Toast`.
+
+## Brand components
+
+These patterns apply to every screen, including future ones.
+
+- **Section headings:** `h2` inside `#main` is Royal, semibold (global rule in `globals.css`); `SectionCard`
+  titles follow it. Red Hat Display and Red Hat Text stay.
+- **Top bar** (`TopBar`, `src/components/layout`): one compact Royal bar on every screen, 64px (72px from
+  `lg`). Desktop (sidebar visible; the sidebar already shows the camp): on Home "Welcome home, [first name]!"
+  with "Stay connected with your community." in Lavender below; elsewhere the page's section title. Mobile (no
+  sidebar): the camp logo tile and camp name, with the welcome line below on Home, or the section title on other
+  pages. Right side: search, the gold bell, the avatar, and in mock mode a small "Demo data" badge (also in the
+  user menu). Home keeps a screen-reader `h1`.
+- **Camp logo tile** (`CampLogoTile`, `src/components/layout`): white, `rounded-tile`, a light border; the camp
+  logo, or the initials in Royal. Used in the mobile top bar and the camp switcher.
+- **Date block** (`DateBlock`, `src/components/shared/feeds`): the day number large over the month, on a Lavender
+  tile with Royal text, or Gold-soft with Ink text for today or a highlighted (official) event.
+- **Coming up cards:** a section header with a Royal heading and "View calendar →". Each card is a whole-card
+  link: date block, title, "day · time · place" on one line, a status badge and a chevron. One column on mobile,
+  two from `xl`.
+- **Quick access tiles:** white card tiles with a Lavender icon square and a Royal Lucide icon (Gold-soft square
+  for Bus duty). Four per row on mobile, eight from `md`. Tiles: Bus duty, Household, Camp guide, Camp map,
+  Directory, Social wall, Groups, Committees, filtered by the person's access and the camp plan. The header ends
+  with "View all →" to Explore.
+- **Bottom nav:** a white bar; the active item is a Lavender-strong pill with a Royal icon and a Royal label.
+- **Sidebar:** white; the active item is a Lavender-strong rounded pill with Royal icon and text. The camp
+  switcher uses the logo tile.
+- **Cards:** white, `rounded-card` (14px), light border, `shadow-card`.
+- **Buttons:** primary is Royal with white text. Secondary is white with a Royal border and Royal text
+  (`outline`), or Lavender-strong with Royal text (`secondary`). Destructive is Brick with white text.
+- **Tabs:** every tab bar looks the same, styled once in `ui/tabs-styles.ts` (used by `ui/tabs.tsx`). No grey
+  track: the list sits on a thin lavender bottom border; the active tab has Royal text and a 2px Royal underline;
+  inactive tabs are muted and turn Royal on hover. 40px tall, labels never wrap; on narrow screens the list
+  scrolls sideways with no visible scrollbar and the active tab scrolls into view. Royal focus ring. Counts are
+  small Lavender badges with Royal text (`tabsCountClassName`, "Policies [3]"). In-page panels use shadcn
+  `Tabs`; tabs that change the URL use `NavTabs` (`components/shared/data`), which renders links with
+  `aria-current` and reuses the same classes. Don't override tab sizes per page.
+- **List rows:** linked `Item` rows (and the current row, `aria-current`) get a light Lavender fill with a
+  3px Royal left edge on hover, never a grey block. Set once in `ui/item.tsx`.
+- **Meta lines:** separate elements with a gap (`MetaLine`, `components/shared/display`), or a small badge plus
+  text ("About" badge, "Updated 20 November 2026"). Never "·" separators; the one exception is the Coming up
+  card's "day · time · place" line from the client design.
+- **Side panel cards:** each block in a side panel is a card with a title (Camp map, Contacts). Contacts shows
+  the camp's first three contacts with tap-to-call and "View all contacts", never a lone outline button.
+- **Side nav** (Account): Lavender-strong pill for the active page, like the sidebar.
+- **Dates and times:** `DatePicker` / `DateField` (Popover + Calendar) and `TimeSelect` / `TimeField` (Select of
+  slots) from `components/forms/fields-advanced.tsx`. Never a native date or time input.
+- **Pagination:** `Pager` (`components/shared/data`) on shadcn `Pagination`; tables use `DataTableView`.
+- **Today markers:** the calendar month view's today number is a gold fill with Ink text; the week view's today
+  header is Gold-soft; the Today strip time label is a gold fill with Ink text.
 
 ## Components: the shadcn-only rule
 
@@ -241,7 +343,10 @@ Every visible element is a shadcn component from `src/components/ui`, or a proje
 
 | Banned | Enforcement |
 | --- | --- |
-| Raw `button`, `input`, `select`, `textarea` JSX outside `components/ui` | ESLint `no-restricted-syntax` on JSX element names |
+| Raw `button`, `input`, `select`, `option`, `textarea`, `table` (and `thead`/`tbody`/`tr`/`td`/`th`) JSX outside `components/ui` | ESLint `no-restricted-syntax` on JSX element names |
+| Hand-built tabs (`role="tab"`, `"tablist"`, `"tabpanel"`) | ESLint `no-restricted-syntax`; use `Tabs` or `NavTabs` |
+| Native date and time inputs (`type="date"`, `"time"`, `"datetime-local"`, `"month"`, `"week"`) | ESLint `no-restricted-syntax`; use `DatePicker` / `TimeSelect` |
+| Clickable `a`, `div`, `span` or `li` (`onClick`) | ESLint `no-restricted-syntax`; use `Button` or `ButtonLink` |
 | `NativeSelect` import | ESLint `no-restricted-imports` |
 | `alert()`, `confirm()`, `prompt()` | ESLint `no-alert` |
 | `title` attribute on JSX outside `components/ui` | ESLint `no-restricted-syntax` |
@@ -313,7 +418,7 @@ const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues, mod
   `DateText` / `formatInCampZone`. Never `new Date().toLocaleString()` in components.
 - **IDs and secrets:** no child data, dates of birth or tokens in URLs (except one-time tokens on auth routes),
   query strings, logs, analytics or push payloads.
-- **Accessibility:** WCAG 2.2 AA. Keyboard reachable, visible focus ring (2px Spruce, 2px offset), 44px touch
+- **Accessibility:** WCAG 2.2 AA. Keyboard reachable, visible focus ring (2px brand, 2px offset), 44px touch
   targets, labels on every control, `aria-live` for real-time updates, axe-clean pages.
 - **Errors:** handle 401, 403, 404, 409, 422, 429 and 5xx on every screen (see README.md § Architecture).
 - **Mock data only through the adapter.** Seed data lives in `src/lib/api/mock/` and is reachable only through the
@@ -431,6 +536,66 @@ never rendered. In mock mode `TopBar` also shows the "Demo data" badge and the a
 | `ConsentGate` | `consentKey`, `title`, `description`, `children` | Asks for consent before the gated action (recording, AI summaries, ETA, event consent) | planned |
 | `OnlineOnly` | `children`, `reason` | Disables a control offline with an explanation | planned |
 
+## Charts and data-driven UI
+
+### Charts: Chart.js through `AppChart` only
+
+Every chart uses `AppChart` from `components/shared/charts`, wrapped in `ChartCard`. `AppChart` is the only code
+that touches Chart.js (`AppChartCanvas.tsx`, loaded with a dynamic import so pages without charts don't ship it).
+ESLint blocks `chart.js` and `react-chartjs-2` imports anywhere else, and `recharts` everywhere.
+
+- **One theme** (`charts/theme.ts`): series colours read from `--chart-1`…`--chart-5`, text, grid and tooltip
+  colours from the theme tokens, the app font, bottom legend, responsive sizing, and no animation under
+  `prefers-reduced-motion`. Screens never pass Chart.js options.
+- **Values** are raw numbers (money in integer minor units). `format` picks the formatter for ticks and tooltips:
+  `{ kind: "money", currency }`, `"number"`, `"percent"` or `"hours"`.
+- **States**: `ChartCard` takes `state` = `ready | loading | empty | error | offline | denied`, with optional copy.
+- **Accessibility**: pass a short `ariaLabel`, and show the same figures in a `DataTable` next to the chart.
+
+```tsx
+<ChartCard title="Which committees are close to their budget?" state={rows.length ? "ready" : "empty"}>
+  <AppChart
+    type="bar"
+    horizontal
+    labels={rows.map((r) => r.label)}
+    datasets={[
+      { label: "Allocated", data: rows.map((r) => r.allocated.amountMinor) },
+      { label: "Actual plus committed", data: rows.map((r) => r.used.amountMinor) },
+    ]}
+    format={{ kind: "money", currency }}
+    ariaLabel="Allocated against spending by committee. The table lists the figures."
+  />
+</ChartCard>
+```
+
+### Tables: one `DataTable`
+
+`components/shared/data/DataTable` is the only table. A screen passes `columns` and `rows`. Sorting (URL `?sort=`
+or in-memory with `sortMode="client"` and `sortValue`), URL pagination, the empty and loading states, an optional
+total row (`footer`) and the phone layout (Item rows, or `mobile="table"` for matrices) all live inside it.
+
+```tsx
+const columns: DataColumn<Receipt>[] = [
+  { id: "vendor", header: "Vendor", cell: (r) => r.vendor, sortable: true },
+  { id: "amount", header: "Amount", align: "end", cell: (r) => <MoneyText value={r.amount} />, sortable: true },
+  { id: "status", header: "Status", cell: (r) => <StatusBadge {...receiptStatusBadge[r.status]} /> },
+];
+
+<DataTable columns={columns} rows={items} getRowId={(r) => r.id} page={page} pageSize={20} total={total} empty={<EmptyState … />} />
+```
+
+Grouped tables (committee subtotals) are one row union (`{ kind: "group" } | { kind: "line" }`) through the same
+component, as `features/finance/components/shared/AllocationTable` does.
+
+### Arrays and `.map()` for anything repeated
+
+- Lists, cards, stat tiles, quick-access tiles, tabs, nav items, filters, option lists and badge mappings are arrays
+  or config objects rendered with `.map()` through a shared component. Never write the same JSX block by hand
+  several times.
+- Status maps (status → label, colour token, icon) live in one `labels.ts` per feature, not in `if/else` chains
+  spread across screens.
+- No copy-pasted components with small changes: make one component with props or variants.
+
 ## The six states (plus server error)
 
 Every screen implements these, through `PageState` where the whole page depends on one load, or per section.
@@ -448,18 +613,19 @@ Every screen implements these, through `PageState` where the whole page depends 
 ## Never do
 
 - Gradients, glows, glassmorphism, blobs, noise textures
-- Purple or indigo accents in ConnectMint chrome
+- Gold text, gold icons or thin gold lines on white or lavender
 - Emoji anywhere in the UI
 - ALL-CAPS text or eyebrow labels
 - "A · B · C" meta strings — use separate labelled items or line breaks instead
-- Arrows in button text ("Continue →")
+- Arrows in button text ("Continue →"); only section links "View calendar →" and "View all →" carry one
 - Monospace for data labels or numbers (use `tabular-nums`)
-- Identical card grids, cards inside cards, the same shadow on everything
+- Cards inside cards, or heavy shadows on static cards
 - Fake KPI tiles or decorative charts — every number links to its source list and every chart answers a
   question someone asked
 - Fade-in section animations, hover-lift cards
 - Centred body text
 - The stock shadcn look: default neutral palette, Inter, Geist
+- A centred max-width page container inside the app shell
 - Lorem ipsum or placeholder people
 - "Something went wrong" without a cause and a fix
 - Decorative Sparkles icons

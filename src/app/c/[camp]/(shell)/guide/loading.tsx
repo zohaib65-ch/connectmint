@@ -1,3 +1,4 @@
+import { mainSideGrid } from "@/components/shared/layout-classes";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** GDE-01 loading: header, search bar, tab row, map card and 6 rows. */
@@ -8,7 +9,7 @@ export default function Loading() {
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-4 w-96 max-w-full" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,720px)_320px] lg:justify-between">
+      <div className={mainSideGrid}>
         <div className="space-y-4">
           <Skeleton className="h-11 w-full" />
           <Skeleton className="h-11 w-full sm:w-3/4" />

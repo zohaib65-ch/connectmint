@@ -6,15 +6,15 @@ export const noticeStyle: Record<NoticeKind, { icon: LucideIcon; label: string |
   emergency: {
     icon: OctagonAlertIcon,
     label: "Emergency",
-    surface: "border-l-4 border-l-destructive bg-destructive-soft",
+    surface: "border-l-[3px] border-l-destructive bg-destructive-soft",
     iconClass: "text-destructive",
   },
   urgent: {
     icon: TriangleAlertIcon,
     label: "Urgent",
-    surface: "border-l-4 border-l-attention bg-attention-soft",
-    iconClass: "text-foreground",
+    surface: "border-l-[3px] border-l-attention bg-attention-soft/70",
+    iconClass: "text-attention-foreground",
   },
-  official: { icon: MegaphoneIcon, label: "Official", surface: "border-l-4 border-l-info bg-card", iconClass: "text-info" },
+  official: { icon: MegaphoneIcon, label: "Official", surface: "border-l-[3px] border-l-info bg-card", iconClass: "text-info" },
   standard: { icon: NewspaperIcon, label: null, surface: "bg-card", iconClass: "text-muted-foreground" },
 };

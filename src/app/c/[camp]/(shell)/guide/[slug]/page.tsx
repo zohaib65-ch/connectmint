@@ -1,3 +1,4 @@
+import { mainSideGrid } from "@/components/shared/layout-classes";
 import type { Metadata } from "next";
 import { FileQuestionIcon } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -90,7 +91,7 @@ export default function GuideArticlePage({ params }: { params: Promise<{ camp: s
               ]}
               actions={<CopyLinkButton />}
             />
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,720px)_280px] lg:justify-between">
+            <div className={mainSideGrid}>
               <div className="flex min-w-0 flex-col gap-6">
                 <div className="lg:hidden">{meta}</div>
                 {empty ? (

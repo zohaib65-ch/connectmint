@@ -12,6 +12,7 @@ import type { WallApi } from "./wall/contract";
 import type { CommitteesApi } from "./committees/contract";
 import type { MeetingsApi } from "./meetings/contract";
 import type { EventsApi } from "./events/contract";
+import type { FinanceApi } from "./finance/contract";
 import type { PrivacyApi } from "./privacy/contract";
 
 export interface DomainApis extends PrivacyApi, InterestsApi, OnboardingApi, AccountApi, DirectoryApi, GuideApi, CalendarApi, SetupApi,
@@ -20,4 +21,5 @@ export interface DomainApis extends PrivacyApi, InterestsApi, OnboardingApi, Acc
     WallApi,
     CommitteesApi,
     MeetingsApi,
-    EventsApi {}
+    EventsApi,
+    FinanceApi {}

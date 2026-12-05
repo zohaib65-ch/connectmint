@@ -41,7 +41,8 @@ export function TicketView({ ticket: t, timeZone }: { ticket: Ticket; timeZone: 
             width={280}
             height={280}
             unoptimized
-            className="aspect-square w-full max-w-[280px] rounded-control border bg-white p-2"
+            // eslint-disable-next-line no-restricted-syntax -- QR codes need a pure white quiet zone to scan
+        className="aspect-square w-full max-w-[280px] rounded-control border bg-white p-2"
           />
           {t.ticketToken ? <p className="font-mono text-sm break-all select-all">{t.ticketToken}</p> : null}
           <Button variant="outline" className="min-h-11" onClick={download}>

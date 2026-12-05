@@ -13,6 +13,7 @@ import { wallHttp } from "./wall/http";
 import { committeesHttp } from "./committees/http";
 import { meetingsHttp } from "./meetings/http";
 import { eventsHttp } from "./events/http";
+import { financeHttp } from "./finance/http";
 import { privacyHttp } from "./privacy/http";
 
 export const domainHttp: DomainApis = {
@@ -30,4 +31,5 @@ export const domainHttp: DomainApis = {
   ...committeesHttp,
   ...meetingsHttp,
   ...eventsHttp,
+  ...financeHttp,
 };

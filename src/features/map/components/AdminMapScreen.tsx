@@ -23,6 +23,7 @@ import { MapVersionList, VersionBadge, versionMeta } from "./MapVersionList";
 import { OpenPdfButton } from "./MapScreen";
 import { PublishMapDialog } from "./PublishMapDialog";
 import { UploadMapDialog } from "./UploadMapDialog";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 const OFFLINE = "You're offline. Connect to publish the map.";
 
@@ -105,12 +106,13 @@ export function AdminMapScreen({
                 <div className="space-y-3">
                   <MapViewer key={current.id} map={viewerMap(current, timeZone)} timeZone={timeZone} />
                   <p className="text-sm">
-                    <span className="font-medium">{current.label}</span>
-                    <span className="text-muted-foreground">
-                      {" "}
-                      · Published {formatInZone(current.publishedAt ?? current.createdAt, "date", timeZone)}
-                      {current.publishedBy ? ` by ${current.publishedBy.name}` : ""}
-                    </span>
+                    <MetaLine>
+                      <span className="font-medium">{current.label}</span>
+                      <span className="text-muted-foreground">
+                        Published {formatInZone(current.publishedAt ?? current.createdAt, "date", timeZone)}
+                        {current.publishedBy ? ` by ${current.publishedBy.name}` : ""}
+                      </span>
+                    </MetaLine>
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <ButtonLink variant="outline" className="min-h-11" href={`${base}/map`}>

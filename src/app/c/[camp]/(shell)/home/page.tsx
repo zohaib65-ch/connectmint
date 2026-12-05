@@ -17,7 +17,7 @@ import {
   StatsSkeleton,
   StripSkeleton,
   TodaySection,
-  WelcomeBand,
+  HomeHeading,
   WelcomeSection,
   UrgentNoticeBanner,
 } from "@/features/home/components/HomeSections";
@@ -60,7 +60,7 @@ export default function HomePage({ params }: { params: Promise<{ camp: string }>
         const ctx = { campId: camp.campId, base, timeZone: camp.timeZone, campName: camp.name };
         return (
           <>
-            <WelcomeBand />
+            <HomeHeading />
             <OfflineBanner />
             <div className="space-y-6">
               <Suspense fallback={<BannerSkeleton />}>

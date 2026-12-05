@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand-colors";
 import "server-only";
 import { publishedEvent } from "../events/mock";
 import { mockUploadUrl } from "../../mock/uploads";
@@ -6,10 +7,10 @@ import { conflict, forbidden, notFound, problem, validation } from "../../errors
 import { accessIn, defineDomainStore, delay } from "../../mock/core";
 import { emit, store } from "../../mock/store";
 import { addBlock, blockedBy, blocksOf, removeBlock, whoBlocked } from "../../mock/blocks";
-import { extraHouseholds, extraPeople } from "../directory/seed";
+import { extraHouseholds, extraPeople } from "@/demo-data/directory";
 import { privacyOf } from "../privacy/mock";
 import type { WallApi } from "./contract";
-import { seedAnswers, seedComments, seedPosts, seedReports, svgPhoto, timerPosts } from "./seed";
+import { seedAnswers, seedComments, seedPosts, seedReports, svgPhoto, timerPosts } from "@/demo-data/wall";
 import {
   WALL_REACTIONS,
   type AuditEntry,
@@ -439,7 +440,7 @@ function attachmentsFrom(campId: string, uploadIds: string[] = []): WallAttachme
       type === "image"
         ? kept.startsWith("data:image/")
           ? kept
-          : svgPhoto(upload.fileName.slice(0, 28), "#DCEFE9", "#B9D8C7")
+          : svgPhoto(upload.fileName.slice(0, 28), BRAND.lavender, BRAND.lavenderMid)
         : kept.startsWith("data:")
           ? kept
           : "#";

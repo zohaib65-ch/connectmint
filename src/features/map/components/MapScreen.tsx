@@ -2,7 +2,7 @@
 
 // MAP-01 client island: the shared MapViewer plus the PDF and page controls, offline and decode states.
 
-import { ChevronLeftIcon, ChevronRightIcon, CloudOffIcon, FileTextIcon, SettingsIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, CloudOffIcon, DownloadIcon, FileTextIcon, HistoryIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -13,6 +13,7 @@ import { ErrorState } from "@/components/shared/states/ErrorState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOnline } from "@/hooks/use-online";
 import type { CampMap } from "@/lib/api/domains/map/types";
 import { cacheMapImages } from "@/lib/offline/map-cache";
@@ -94,23 +95,38 @@ export function MapScreen({
     cacheMapImages(Array.from({ length: pages }, (_, i) => pageImageUrl(map, i + 1)));
   }, [status, processing, pages, map]);
 
+  const download = online ? (
+    <ButtonLink variant="outline" size="sm" className="min-h-9" href={map.fileUrl} target="_blank" rel="noopener" download>
+      <DownloadIcon aria-hidden />
+      Download
+    </ButtonLink>
+  ) : (
+    <Tooltip>
+      <TooltipTrigger render={<Button variant="outline" size="sm" className="min-h-9" disabled aria-label="Download (offline)" />}>
+        <DownloadIcon aria-hidden />
+        Download
+      </TooltipTrigger>
+      <TooltipContent>You&apos;re offline. Connect to download the map.</TooltipContent>
+    </Tooltip>
+  );
+
+  // Version card: beside the title on desktop (PageHeader actions), a row under it on mobile.
   const actions = (
-    <>
-      {pdf ? <OpenPdfButton href={map.fileUrl} online={online} /> : null}
-      {manageHref ? (
-        online ? (
-          <ButtonLink variant="outline" className="min-h-11" href={manageHref}>
-            <SettingsIcon aria-hidden />
-            Manage map
+    <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-card border bg-card px-4 py-2.5 shadow-card sm:w-auto">
+      <div className="min-w-0 text-sm">
+        <p className="font-medium">Version of {date}</p>
+        <p className="text-muted-foreground">Updated by {map.updatedBy ?? "Camp office"}</p>
+      </div>
+      <div className="ml-auto flex items-center gap-2">
+        {download}
+        {manageHref ? (
+          <ButtonLink variant="link" size="sm" className="min-h-9 px-1" href={manageHref}>
+            <HistoryIcon aria-hidden />
+            Previous versions
           </ButtonLink>
-        ) : (
-          <Button variant="outline" className="min-h-11" disabled title="You're offline. Connect to manage the map.">
-            <SettingsIcon aria-hidden />
-            Manage map
-          </Button>
-        )
-      ) : null}
-    </>
+        ) : null}
+      </div>
+    </div>
   );
 
   return (
@@ -142,13 +158,14 @@ export function MapScreen({
           onRetry={() => router.refresh()}
         />
       ) : status === "loading" ? (
-        <div role="status" className="flex min-h-80 items-center justify-center gap-2 rounded-card border bg-muted text-sm">
+        <div role="status" className="-mx-4 flex h-[calc(100dvh-15rem)] min-h-96 items-center justify-center gap-2 border-y bg-card text-sm sm:mx-0 sm:rounded-2xl sm:border lg:h-[calc(100dvh-13rem)]">
           <Spinner />
           Loading map
         </div>
       ) : (
         <MapViewer
           key={url}
+          fill
           timeZone={timeZone}
           map={{
             imageUrl: url,
@@ -173,6 +190,16 @@ export function MapScreen({
             <ChevronRightIcon aria-hidden />
           </Button>
         </nav>
+      ) : null}
+      {map.legend?.length ? (
+        <ul aria-label="Map key" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          {map.legend.map((item) => (
+            <li key={item.label} className="flex items-center gap-2">
+              <span aria-hidden className="size-3.5 rounded-sm border border-control-border/50" style={{ background: item.color }} />
+              {item.label}
+            </li>
+          ))}
+        </ul>
       ) : null}
       {map.description ? (
         <section aria-labelledby="about-map" className="mt-4 space-y-1">

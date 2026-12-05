@@ -22,6 +22,7 @@ import { committeeTypes, type CommitteeSummary } from "@/lib/api/domains/committ
 import { typeLabels } from "../copy";
 import { CommitteeIcon } from "./CommitteeIcon";
 import { MembershipAction } from "./MembershipAction";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 function csvToggle(csv: string, value: string, on: boolean) {
   const set = new Set(csv ? csv.split(",") : []);
@@ -63,14 +64,15 @@ export function CommitteeRow({ c, base, campId, verified }: { c: CommitteeSummar
           {c.status === "archived" ? <StatusBadge status="archived" size="sm" /> : null}
         </ItemTitle>
         <ItemDescription>
-          {typeLabels[c.type]}
-          {c.memberCount !== undefined ? (
-            <>
-              {" · "}
-              <span className="tabular">{c.memberCount}</span> {c.memberCount === 1 ? "member" : "members"}
-            </>
-          ) : null}
-          {c.parent ? ` · Subcommittee of ${c.parent.name}` : null}
+          <MetaLine>
+            {typeLabels[c.type]}
+            {c.memberCount !== undefined ? (
+              <>
+                <span className="tabular">{c.memberCount}</span> {c.memberCount === 1 ? "member" : "members"}
+              </>
+            ) : null}
+            {c.parent ? `Subcommittee of ${c.parent.name}` : null}
+          </MetaLine>
         </ItemDescription>
       </ItemContent>
       <ItemActions className="w-full sm:w-auto">

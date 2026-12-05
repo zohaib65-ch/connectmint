@@ -29,13 +29,9 @@ type Ctx = { campId: string; base: string; timeZone: string; campName: string };
  * The lower half of the royal purple welcome band (client design). The TopBar above it is the band's top row
  * on Home. It bleeds over the shell's page padding so the band spans the whole content area.
  */
-export function WelcomeBand() {
-  return (
-    <div className="-mx-4 -mt-6 mb-6 rounded-b-overlay bg-primary px-4 pb-7 pt-3 text-primary-foreground md:-mx-6 md:px-6 lg:-mx-8 lg:px-8 lg:pb-9">
-      <h1 className="font-heading text-2xl font-bold lg:text-3xl">Welcome home!</h1>
-      <p className="mt-1 text-brand-muted-foreground">Stay connected with your community.</p>
-    </div>
-  );
+/** The welcome ("Welcome home, [name]!") lives in the purple top bar; the page keeps its h1 for screen readers. */
+export function HomeHeading() {
+  return <h1 className="sr-only">Home</h1>;
 }
 
 const urgentKinds = new Set(["emergency", "urgent"]);

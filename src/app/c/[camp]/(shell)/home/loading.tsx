@@ -5,13 +5,13 @@ import {
   RowsSkeleton,
   StatsSkeleton,
   StripSkeleton,
-  WelcomeBand,
+  HomeHeading,
 } from "@/features/home/components/HomeSections";
 
 export default function Loading() {
   return (
     <>
-      <WelcomeBand />
+      <HomeHeading />
       <div role="status" aria-label="Loading Home" className="space-y-6">
         <StripSkeleton />
         <GridSkeleton />

@@ -1,6 +1,7 @@
 // Colour helpers for per-camp branding (docs/design-system.md § Per-camp brand colour).
 // ensureContrast keeps the hue and lowers OKLCH lightness until white text reaches the target ratio.
 
+import { BRAND } from "@/lib/brand-colors";
 const HEX = /^#?([0-9a-f]{6})$/i;
 
 export function isHexColor(value: string): boolean {
@@ -63,7 +64,7 @@ function oklchToHex({ l, c, h }: Oklch): string {
 export type ContrastResult = { color: string; adjusted: boolean; ratio: number };
 
 /** Darken `hex` in 2% OKLCH lightness steps until `foreground` on it reaches `target` (default 4.5:1). */
-export function ensureContrast(hex: string, foreground = "#FFFFFF", target = 4.5): ContrastResult {
+export function ensureContrast(hex: string, foreground: string = BRAND.white, target = 4.5): ContrastResult {
   const original = toHex(toRgb(hex));
   let ratio = contrastRatio(original, foreground);
   if (ratio >= target) return { color: original, adjusted: false, ratio };

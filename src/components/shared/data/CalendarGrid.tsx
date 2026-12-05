@@ -13,9 +13,9 @@ export const calendarKindStyle: Record<CalendarItemKind, { stripe: string; label
   event: { stripe: "before:bg-info", label: "Event" },
   meeting: { stripe: "before:bg-foreground", label: "Meeting" },
   school: { stripe: "before:bg-primary", label: "School" },
-  holiday: { stripe: "before:bg-highlight", label: "Holiday" },
+  holiday: { stripe: "before:bg-success", label: "Holiday" },
   bus: { stripe: "before:bg-brand", label: "Bus ride" },
-  booking: { stripe: "before:bg-attention", label: "Booking" },
+  booking: { stripe: "before:bg-control-border", label: "Booking" },
   task: { stripe: "before:bg-muted-foreground", label: "Task" },
 };
 
@@ -98,7 +98,7 @@ function MonthView({ items, anchorDate, timeZone, weekStartsOn = 1, dayHref = de
                   aria-label={`${formatInZone(d, "dateLong", timeZone)}, ${dayItems.length} ${dayItems.length === 1 ? "item" : "items"}`}
                   className={cn(
                     "inline-flex size-7 items-center justify-center rounded-control text-xs tabular hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                    d === today && "bg-brand font-semibold text-primary-foreground",
+                    d === today && "bg-highlight font-semibold text-foreground hover:bg-highlight/85",
                   )}
                 >
                   {Number(d.slice(8))}
@@ -139,7 +139,7 @@ function WeekView({ items, anchorDate, timeZone, weekStartsOn = 1, dayHref = def
             href={dayHref(d)}
             className={cn(
               "border-b border-l px-2 py-1.5 text-xs hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-              d === today && "font-semibold",
+              d === today && "bg-highlight-soft font-semibold",
             )}
           >
             {formatInZone(d, "date", timeZone)}

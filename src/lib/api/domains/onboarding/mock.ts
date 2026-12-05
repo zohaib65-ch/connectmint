@@ -2,8 +2,8 @@ import "server-only";
 import type { Session } from "../../contract";
 import { conflict, forbidden, notFound, problem, validation } from "../../errors";
 import { defineDomainStore, delay, personFrom, tokenFor } from "../../mock/core";
-import type { SeedPerson } from "../../mock/seed/people";
-import { DEMO_PASSWORD } from "../../mock/seed/people";
+import type { SeedPerson } from "@/demo-data/people";
+import { DEMO_PASSWORD } from "@/demo-data/people";
 import { store } from "../../mock/store";
 import { roleLabels } from "@/lib/permissions/keys";
 import type { OnboardingApi } from "./contract";
@@ -17,7 +17,7 @@ import {
   throttledSeed,
   unverifiedSeed,
   VERIFICATION_CODE,
-} from "./seed";
+} from "@/demo-data/onboarding";
 import type { PendingMembership } from "./types";
 
 const MINUTE = 60_000;

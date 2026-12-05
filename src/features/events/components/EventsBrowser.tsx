@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker } from "@/components/forms/fields-advanced";
 import { CalendarDaysIcon, ListIcon, PlusIcon, SearchIcon, SlidersHorizontalIcon, CalendarPlusIcon, SearchXIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -14,7 +15,6 @@ import { EmptyState } from "@/components/shared/states/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldContent, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -26,6 +26,7 @@ import type { EventStatus, EventSummary } from "@/lib/api/domains/events/types";
 import { formatInZone, localDateInZone } from "@/lib/format/date";
 import { eventStatusBadge, placesText, registrationBadge } from "../labels";
 import { EventsOffline } from "./common";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 export type BrowserProps = {
   base: string;
@@ -235,19 +236,23 @@ export function EventListItem({ event: e, base, timeZone, managing }: { event: E
       href={`${base}/events/${e.id}`}
       className="flex min-h-11 gap-3 p-3 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
-      <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-control border bg-background text-center leading-tight">
-        <span className="text-[11px] text-muted-foreground">{formatInZone(e.startsAt, "weekday", timeZone)}</span>
+      <div aria-hidden className="flex size-12 shrink-0 flex-col items-center justify-center rounded-control border bg-background text-center leading-tight">
+        <span className="text-[11px] font-medium uppercase text-muted-foreground">{formatInZone(e.startsAt, "weekday", timeZone).slice(0, 3)}</span>
         <span className="text-lg font-semibold tabular">{formatInZone(e.startsAt, "dayMonth", timeZone).split(" ")[0]}</span>
       </div>
       <div className="min-w-0 flex-1 space-y-0.5">
         <p className="truncate font-medium">{e.title}</p>
         <p className="text-sm text-muted-foreground">
-          <DateText value={e.startsAt} end={e.endsAt} format="timeRange" timeZone={timeZone} />
-          {e.venue.name ? ` · ${e.venue.name}` : ""}
+          <MetaLine>
+            <DateText value={e.startsAt} end={e.endsAt} format="timeRange" timeZone={timeZone} />
+            {e.venue.name ? e.venue.name : null}
+          </MetaLine>
         </p>
         <p className="text-sm text-muted-foreground">
-          {e.hostedBy.name}
-          {places ? <span className="tabular"> · {places}</span> : null}
+          <MetaLine>
+            {e.hostedBy.name}
+            {places ? <span className="tabular">{places}</span> : null}
+          </MetaLine>
         </p>
       </div>
       {badge ? (
@@ -353,11 +358,11 @@ function EventFilters({ committees, managing, compact }: { committees: { id: str
             <div className="grid grid-cols-2 gap-2">
               <Field>
                 <FieldLabel htmlFor="f-from">From</FieldLabel>
-                <Input id="f-from" type="date" value={draft.from} onChange={(e) => set("from", e.target.value)} />
+                <DatePicker id="f-from" value={draft.from} onChange={(v) => set("from", v)} clearable />
               </Field>
               <Field data-invalid={Boolean(error)}>
                 <FieldLabel htmlFor="f-to">To</FieldLabel>
-                <Input id="f-to" type="date" value={draft.to} aria-invalid={Boolean(error)} onChange={(e) => set("to", e.target.value)} />
+                <DatePicker id="f-to" value={draft.to} invalid={Boolean(error)} onChange={(v) => set("to", v)} clearable />
               </Field>
             </div>
             {error ? <FieldError>{error}</FieldError> : null}

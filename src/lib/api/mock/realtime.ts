@@ -4,7 +4,7 @@
 import "server-only";
 import { localDateInZone } from "@/lib/format/date";
 import { rideStatus } from "./derive";
-import type { SeedCamp } from "./seed/people";
+import type { SeedCamp } from "@/demo-data/people";
 import { emit, store } from "./store";
 
 export function tickLiveStatus(camp: SeedCamp, now = new Date()): void {

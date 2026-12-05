@@ -17,10 +17,10 @@ export type Stage = {
 
 const stageIcon = { done: CheckIcon, current: CircleDotIcon, upcoming: CircleDashedIcon, rejected: XIcon } as const;
 const stageTone = {
-  done: "bg-primary text-white border-primary",
+  done: "bg-primary text-primary-foreground border-primary",
   current: "bg-card text-info border-info",
   upcoming: "bg-card text-muted-foreground border-border",
-  rejected: "bg-destructive text-white border-destructive",
+  rejected: "bg-destructive text-primary-foreground border-destructive",
 } as const;
 const stateLabel = { done: "Done", current: "In progress", upcoming: "Not started", rejected: "Returned for revision" } as const;
 

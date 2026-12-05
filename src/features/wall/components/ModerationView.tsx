@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { NavTabs } from "@/components/shared/data/NavTabs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MessageSquareIcon, MessagesSquareIcon, LightbulbIcon, UserRoundIcon, ShieldCheckIcon, SearchXIcon } from "lucide-react";
-import { DataTableView, type DataColumn } from "@/components/shared/data/DataTableView";
+import { DataTable, type DataColumn } from "@/components/shared/data/DataTable";
 import { FilterSheet } from "@/components/shared/data/FilterSheet";
 import { hrefWith } from "@/components/shared/data/url-params";
 import { AuditTimeline } from "@/components/shared/data/timelines";
@@ -115,22 +116,19 @@ export function ModerationView({ slug, campId, timeZone, data, status, source, s
     { id: "status", header: "Status", cell: (r) => <StatusBadge status={statusKeys[r.status]} label={statusLabels[r.status]} size="sm" /> },
   ];
 
-  const tab = (value: "open" | "resolved", label: string, count: number) => (
-    <Link
-      href={hrefWith(pathname, params, { status: value === "open" ? null : value, page: null, item: null })}
-      aria-current={status === value ? "page" : undefined}
-      className="inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 font-medium aria-[current=page]:border-primary aria-[current=page]:text-foreground text-muted-foreground"
-    >
-      {label} <span className="tabular">{count}</span>
-    </Link>
-  );
-
   return (
     <div className="flex flex-col gap-4">
-      <nav aria-label="Report status" className="flex gap-2 border-b border-border">
-        {tab("open", "Open", data.counts.open)}
-        {tab("resolved", "Resolved", data.counts.resolved)}
-      </nav>
+      <NavTabs
+        label="Report status"
+        variant="line"
+        active={status}
+        tabs={(["open", "resolved"] as const).map((value) => ({
+          id: value,
+          label: value === "open" ? "Open" : "Resolved",
+          count: data.counts[value],
+          href: hrefWith(pathname, params, { status: value === "open" ? null : value, page: null, item: null }),
+        }))}
+      />
       <div className="flex flex-wrap items-center gap-2">
         <div className="hidden md:block">
           <p id="mod-source" className="sr-only">
@@ -216,7 +214,7 @@ export function ModerationView({ slug, campId, timeZone, data, status, source, s
         </Select>
       </div>
 
-      <DataTableView
+      <DataTable
         columns={columns}
         rows={data.items}
         getRowId={(r) => r.id}

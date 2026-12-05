@@ -84,7 +84,7 @@ export function CommunityRow({ membership, current }: { membership: Membership; 
         <ItemMedia>
           <Avatar className="size-10 rounded-control">
             {membership.logoUrl ? <AvatarImage src={membership.logoUrl} alt="" /> : null}
-            <AvatarFallback className="rounded-control text-sm font-medium text-white" style={{ backgroundColor: membership.brandColor }}>
+            <AvatarFallback className="rounded-control text-sm font-medium text-primary-foreground" style={{ backgroundColor: membership.brandColor }}>
               {membership.initials}
             </AvatarFallback>
           </Avatar>

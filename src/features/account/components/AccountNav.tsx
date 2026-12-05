@@ -10,12 +10,12 @@ import type { AccountNavItem } from "./nav-items";
 const isActive = (pathname: string, item: AccountNavItem) =>
   item.key === "profile" ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
-/** Desktop: vertical tab list of the account pages, active state from the URL. */
+/** Desktop: vertical nav of the account pages (lavender pill for the active page, like the sidebar), of the account pages, active state from the URL. */
 export function AccountNav({ items }: { items: AccountNavItem[] }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Account" className="sticky top-20">
-      <ul className="flex flex-col gap-1 border-l">
+      <ul className="flex flex-col gap-1">
         {items.map((item) => {
           const active = isActive(pathname, item);
           return (
@@ -24,8 +24,8 @@ export function AccountNav({ items }: { items: AccountNavItem[] }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "-ml-px flex min-h-11 items-center border-l-2 border-transparent px-4 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
-                  active && "border-primary font-medium text-foreground",
+                  "flex min-h-11 items-center rounded-full px-4 text-sm text-muted-foreground transition-colors hover:bg-card hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                  active && "bg-secondary font-semibold text-primary hover:bg-secondary",
                 )}
               >
                 {item.label}

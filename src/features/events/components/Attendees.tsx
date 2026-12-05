@@ -3,7 +3,7 @@
 import { MoreHorizontalIcon, SearchIcon, UsersIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { DataTableView, type DataColumn } from "@/components/shared/data/DataTableView";
+import { DataTable, type DataColumn } from "@/components/shared/data/DataTable";
 import { FilterSheet } from "@/components/shared/data/FilterSheet";
 import { DateText } from "@/components/shared/display/DateText";
 import { HouseChip } from "@/components/shared/display/HouseChip";
@@ -23,6 +23,7 @@ import { cancelRegistrationAction } from "../actions";
 import { partyText, registrationBadge } from "../labels";
 import { CheckInSheetBody } from "./CheckIn";
 import { ControlledConfirm } from "./common";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 export type AttendeeTab = "confirmed" | "waitlist" | "cancelled" | "attendance";
 
@@ -159,7 +160,7 @@ export function AttendeeTable({
           )}
         </FilterSheet>
       </div>
-      <DataTableView
+      <DataTable
         caption="Registrations"
         columns={columns}
         rows={rows}
@@ -174,9 +175,11 @@ export function AttendeeTable({
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{r.registrant.name}</p>
               <p className="text-sm text-muted-foreground">
-                {partyText(r.party)}
-                {tab === "waitlist" && r.waitlistPosition ? ` · position ${r.waitlistPosition}` : ""}
-                {tab === "attendance" ? ` · ${r.checkedIn.count} of ${r.checkedIn.total} in` : ""}
+                <MetaLine>
+                  {partyText(r.party)}
+                  {tab === "waitlist" && r.waitlistPosition ? `position ${r.waitlistPosition}` : null}
+                  {tab === "attendance" ? `${r.checkedIn.count} of ${r.checkedIn.total} in` : null}
+                </MetaLine>
               </p>
             </div>
             {status(r)}
@@ -196,7 +199,7 @@ export function AttendeeTable({
         <SheetContent side={mobile ? "bottom" : "right"} className={mobile ? "rounded-t-overlay" : ""}>
           <SheetHeader>
             <SheetTitle className="font-heading">{detail ? `House ${detail.houseNumber}` : "Registration"}</SheetTitle>
-            <SheetDescription>{detail ? `${detail.registrant.name} · ${partyText(detail.party)}` : null}</SheetDescription>
+            <SheetDescription>{detail ? `${detail.registrant.name}, ${partyText(detail.party)}` : null}</SheetDescription>
           </SheetHeader>
           <div className="overflow-y-auto px-4 pb-4">
             {detail ? <CheckInSheetBody campId={campId} eventId={eventId} registrationId={detail.id} timeZone={timeZone} onChanged={() => router.refresh()} readOnly /> : null}

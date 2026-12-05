@@ -9,7 +9,7 @@ import { store } from "../../mock/store";
 import type { CalendarApi } from "./contract";
 import { publishedEvents } from "../events/mock";
 import { noticesFor } from "./home";
-import { calendarSeed } from "./seed";
+import { calendarSeed } from "@/demo-data/calendar";
 import { calendarKinds, type CalendarFeedItem, type ExploreSection, type ExploreTool } from "./types";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

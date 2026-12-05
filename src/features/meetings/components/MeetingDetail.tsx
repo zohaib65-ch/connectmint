@@ -94,10 +94,10 @@ export function MeetingDetail({ ctx, meeting, initialTab }: { ctx: Ctx; meeting:
       <Tabs defaultValue={tab}>
         <div className="-mx-4 overflow-x-auto px-4">
           <TabsList>
-            <TabsTrigger value="agenda" className="min-h-10">Agenda</TabsTrigger>
-            <TabsTrigger value="attendance" className="min-h-10">Attendance</TabsTrigger>
-            <TabsTrigger value="minutes" className="min-h-10">Minutes</TabsTrigger>
-            <TabsTrigger value="actions" className="min-h-10">Action items</TabsTrigger>
+            <TabsTrigger value="agenda">Agenda</TabsTrigger>
+            <TabsTrigger value="attendance">Attendance</TabsTrigger>
+            <TabsTrigger value="minutes">Minutes</TabsTrigger>
+            <TabsTrigger value="actions">Action items</TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value="agenda" className="pt-4">

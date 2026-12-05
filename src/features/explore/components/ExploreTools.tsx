@@ -15,6 +15,7 @@ import { planLabel } from "@/lib/entitlements/plans";
 import { formatFromNow } from "@/lib/format/date";
 import { useOnline } from "@/hooks/use-online";
 import { useRealtime } from "@/lib/realtime/RealtimeProvider";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 function ToolItem({ tool }: { tool: ExploreTool }) {
   const Icon = navIcons[tool.icon];
@@ -87,8 +88,10 @@ export function ExploreTools({ feed }: { feed: ExploreFeed }) {
         sections.map((s) => (
           <section key={s.key} aria-labelledby={`tools-${s.key}`} className="space-y-3">
             <h2 id={`tools-${s.key}`} className="text-lg">
-              {s.title}
-              {s.scopeLabel ? <span className="text-muted-foreground"> · {s.scopeLabel}</span> : null}
+              <MetaLine>
+                {s.title}
+                {s.scopeLabel ? <span className="text-muted-foreground">{s.scopeLabel}</span> : null}
+              </MetaLine>
             </h2>
             <ItemGroup className="grid gap-2 lg:grid-cols-2">
               {s.tools.map((t) => (

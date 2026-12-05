@@ -1,11 +1,13 @@
 "use client";
 
+import { mainSideGrid } from "@/components/shared/layout-classes";
+import { DatePicker } from "@/components/forms/fields-advanced";
 import { EllipsisIcon, SearchIcon, UsersIcon, WrenchIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ButtonLink } from "@/components/shared/ButtonLink";
-import { DataTableView, type DataColumn } from "@/components/shared/data/DataTableView";
+import { DataTable, type DataColumn } from "@/components/shared/data/DataTable";
 import { FilterSheet } from "@/components/shared/data/FilterSheet";
 import { StatGroup } from "@/components/shared/data/StatGroup";
 import { StatusBadge } from "@/components/shared/display/StatusBadge";
@@ -30,6 +32,7 @@ import { useRealtime } from "@/lib/realtime/RealtimeProvider";
 import { priorities, statusBadge, urgencyBadge, urgencyLabels } from "../labels";
 import { LinkTabs, LocationChip, RequestBadges, visitText } from "./common";
 import { useRequestDialogs, type DialogKind } from "./RequestDialogs";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 export const QUEUES: { id: RequestQueue; label: string }[] = [
   { id: "unassigned", label: "Unassigned" },
@@ -379,11 +382,11 @@ export function Console(p: Props) {
               />
               <div className="flex flex-col gap-2">
                 <Label htmlFor="f-from">Submitted from</Label>
-                <Input id="f-from" type="date" className="h-11" value={draft.from ?? ""} onChange={(e) => set("from", e.target.value)} />
+                <DatePicker id="f-from" value={draft.from ?? ""} onChange={(v) => set("from", v)} clearable />
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="f-to">Submitted to</Label>
-                <Input id="f-to" type="date" className="h-11" value={draft.to ?? ""} onChange={(e) => set("to", e.target.value)} />
+                <DatePicker id="f-to" value={draft.to ?? ""} onChange={(v) => set("to", v)} clearable />
               </div>
             </>
           )}
@@ -419,9 +422,9 @@ export function Console(p: Props) {
           </AlertDescription>
         </Alert>
       ) : null}
-      <div className="grid gap-6 xl:grid-cols-[1fr_300px]">
+      <div className={mainSideGrid}>
         <div className="min-w-0">
-          <DataTableView
+          <DataTable
             caption="Maintenance requests"
             columns={columns}
             rows={p.items}
@@ -441,7 +444,10 @@ export function Console(p: Props) {
                   </span>
                   <RequestBadges request={r} urgency priority />
                   <span className="text-[13px] text-muted-foreground">
-                    {r.assignee?.name ?? "Not assigned"} · {ageText(r.createdAt, now)}
+                    <MetaLine>
+                      {r.assignee?.name ?? "Not assigned"}
+                      {ageText(r.createdAt, now)}
+                    </MetaLine>
                   </span>
                 </Link>
                 {menu(r)}

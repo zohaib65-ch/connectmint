@@ -10,7 +10,8 @@ in-process mock adapter that implements this list.
 
 ## Mock data and the mock adapter
 
-- Lives in `src/lib/api/mock/` (core) and `src/lib/api/domains/*/mock.ts`: typed seed data, an in-memory store,
+- The demo data lives in `src/demo-data/` (one file per area; only the mock adapters import it). The adapters live
+  in `src/lib/api/mock/` (core) and `src/lib/api/domains/*/mock.ts`: an in-memory store built from that data,
   simulated rules and real-time timers. It runs **in-process**: there are no HTTP routes in this repo. Sign-in,
   uploads (bytes handed over by a Server Action, ticket `putUrl` starts with `mock-upload:`), "Reset demo data" and
   real-time simulation (polled through a Server Action) all happen inside the adapter. Components never import it.
@@ -693,7 +694,7 @@ Shared shapes:
   receipts: ReceiptSummary[], impact?: { availableNow, availableAfter }, allowedActions: ("approve"|"reject"|
   "request_changes"|"edit"|"submit"|"withdraw"|"record_payment"|"comment")[], blockedActions: [{ action, code,
   reason }], expenseId?, paid?, outstanding?, latestChangeRequest?: { by, comment, at }, version }`.
-- `ReceiptSummary` = `{ id, fileName, contentType, thumbnailUrl?, vendor, receiptDate, amount, status:
+- `ReceiptSummary` = `{ id, fileName, contentType, thumbnailUrl?, fileUrl (signed URL of the original image or PDF; frontend request), previewImageUrl? (page 1 image for PDFs), vendor, receiptDate, amount, status:
   "needs_review"|"reviewed"|"rejected", duplicate?: { ofReceiptId, reason?, matchedOn: "file"|"details" } }`.
 - `Expense` = `{ id, reference, description, committee, allocation, source: { type: "request"|"event"|"direct",
   id?, reference? }, vendor, dueDate?, status: "committed"|"partially_paid"|"paid"|"partially_refunded"|
@@ -763,6 +764,16 @@ Shared shapes:
 | POST | `/camps/{campId}/finance/approval-rules` | `{ name, appliesTo, committeeIds, minAmount, maxAmount?, steps }` | `201 ApprovalRule` | 403; 409 `rule_overlap` | FIN-12 |
 | PATCH | `/camps/{campId}/finance/approval-rules/{ruleId}` | Any create field or `{ position }` + `If-Match` | `ApprovalRule` | 403; 409 `rule_overlap`; 412 | FIN-12 |
 | DELETE | `/camps/{campId}/finance/approval-rules/{ruleId}` | — (archives; in-flight requests keep their route) | `204` | 403 | FIN-12 |
+
+### Requests for the backend team (finance, approved 2026-12-06)
+
+- **Who can open a request.** Committee chairs and treasurers can `GET /finance/requests/{requestId}` for requests
+  on their own committee, not only requesters, approvers and finance roles. Requests on other committees stay 404.
+- **Spending limit (FINANCE-2).** A coordinator's delegated limit counts across the whole delegation period and
+  also caps any single approval: approving is blocked (`403 spending_limit_exceeded`) above `remaining`.
+  `GET /finance/limits` returns `approvalLimit` equal to `spendingLimit.remaining`.
+- **Receipt file URL.** `ReceiptSummary` adds `fileUrl` (signed URL of the original image or PDF) and
+  `previewImageUrl?` (page 1 image for PDFs), so receipts attached to requests and expenses can be previewed.
 
 ## Messaging
 

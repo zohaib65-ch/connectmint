@@ -29,7 +29,7 @@ export function DemoAccountPicker({ accounts }: { accounts: DemoAccount[] }) {
         <h2 id="demo-title" className="text-lg">
           Sign in as
         </h2>
-        <Badge variant="outline" className="rounded-control border-attention bg-attention-soft text-foreground">
+        <Badge variant="outline" className="rounded-full border-primary/40 bg-secondary text-primary">
           Demo data
         </Badge>
       </div>

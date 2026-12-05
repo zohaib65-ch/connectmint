@@ -26,14 +26,59 @@ export type TopBarProps = {
   accountSwitcher?: React.ReactNode;
 };
 
+/** Section titles for routes that aren't in the nav model (Explore sections). Nav labels win when they match. */
+const sectionTitles: Record<string, string> = {
+  account: "My Account",
+  admin: "Admin",
+  assistant: "Assistant",
+  bus: "Bus",
+  calendar: "Calendar",
+  committees: "Committees",
+  coordinator: "Coordinator",
+  crew: "Maintenance crew",
+  directory: "Directory",
+  documents: "Documents",
+  events: "Events",
+  explore: "Explore",
+  facilities: "Facilities",
+  feedback: "Feedback",
+  finance: "Finance",
+  groups: "Groups",
+  guide: "Camp guide",
+  "home-connect": "Household",
+  maintenance: "Maintenance",
+  map: "Camp map",
+  marketplace: "Marketplace",
+  messages: "Messages",
+  notices: "Notices",
+  notifications: "Notifications",
+  rewards: "Rewards",
+  school: "School",
+  staff: "Staff",
+  tickets: "Tickets",
+  wall: "Social wall",
+};
+
+function pageTitle(pathname: string, base: string, pages: NavItem[]): string {
+  const match = pages
+    .filter((p) => p.href !== base && (pathname === p.href || pathname.startsWith(`${p.href}/`)))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  if (match) return match.label;
+  const segment = pathname.slice(base.length + 1).split("/")[0] ?? "";
+  return sectionTitles[segment] ?? "";
+}
+
 /**
- * On Home the bar is the top of the royal purple welcome band (client design): white logo tile, camp name,
- * "ConnectMint Community" in lavender, and a gold bell (gold on purple is 4.9:1). Everywhere else it is white,
- * and the bell stays ink, because gold on white is only 2.1:1.
+ * One compact royal purple bar (client design). Desktop: the sidebar already shows the camp, so the bar shows
+ * the welcome on Home and the page title elsewhere. Mobile (no sidebar): the camp logo tile and name, with the
+ * welcome line on Home, or the page title elsewhere. The bell is gold, which is allowed on purple (4.9:1).
  */
-export function TopBar({ camp, base, unreadNotifications: serverUnread, searchPages, demoMode, accountSwitcher }: TopBarProps) {
+export function TopBar({ camp, base, user, unreadNotifications: serverUnread, searchPages, demoMode, accountSwitcher }: TopBarProps) {
   const pathname = usePathname();
-  const onBand = pathname === base || pathname === `${base}/home`;
+  const onHome = pathname === base || pathname === `${base}/home`;
+  const title = onHome ? "" : pageTitle(pathname, base, searchPages);
+  const firstName = user.name.split(" ")[0] ?? user.name;
+  const welcome = `Welcome home, ${firstName}!`;
   const [searchOpen, setSearchOpen] = useState(false);
   // Live unread count: server value, then user:{id} events and updates from the notification centre.
   const [unreadNotifications, setUnread] = useState(serverUnread);
@@ -54,49 +99,45 @@ export function TopBar({ camp, base, unreadNotifications: serverUnread, searchPa
     window.addEventListener("connectmint:unread", onUnread);
     return () => window.removeEventListener("connectmint:unread", onUnread);
   }, []);
+  const onPurple = "text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground";
   return (
     <header
-      data-variant={onBand ? "band" : "default"}
-      className={cn(
-        "sticky top-0 z-30 flex items-center gap-2 px-4 lg:px-6",
-        onBand ? "h-16 bg-primary text-primary-foreground lg:h-[4.5rem]" : "h-14 border-b bg-card/95",
-      )}
+      data-variant={onHome ? "home" : "page"}
+      className="sticky top-0 z-30 flex h-16 items-center gap-2 bg-primary px-4 text-primary-foreground lg:h-[4.5rem] lg:px-6"
     >
-      <SidebarTrigger
-        className={cn("-ml-1 hidden size-10 lg:inline-flex", onBand && "text-primary-foreground hover:bg-white/15 hover:text-primary-foreground")}
-        aria-label="Collapse or expand the sidebar"
-      />
-      {onBand ? (
-        <Link href={base} className="flex min-w-0 items-center gap-3 rounded-control">
-          <CampLogoTile camp={camp} size="md" className="border-transparent" />
-          <span className="grid min-w-0 leading-tight">
-            <span className="truncate font-heading text-base font-semibold">{camp.name}</span>
-            <span className="truncate text-xs text-brand-muted-foreground">ConnectMint Community</span>
+      <SidebarTrigger className={cn("-ml-1 hidden size-10 lg:inline-flex", onPurple)} aria-label="Collapse or expand the sidebar" />
+      {/* Mobile: the camp lockup, because there is no sidebar. */}
+      <Link href={base} className="flex min-w-0 items-center gap-2.5 rounded-control lg:hidden">
+        <CampLogoTile camp={camp} size={onHome ? "md" : "sm"} className="border-transparent" />
+        <span className="grid min-w-0 leading-tight">
+          <span className={cn("truncate font-heading font-semibold", onHome ? "text-base" : "text-sm text-brand-muted-foreground")}>{camp.name}</span>
+          <span className={cn("truncate", onHome ? "text-xs text-brand-muted-foreground" : "font-heading text-base font-semibold")}>
+            {onHome ? welcome : title}
           </span>
-        </Link>
-      ) : (
-        <Link href={base} className="flex items-center gap-2 lg:hidden">
-          <CampLogoTile camp={camp} size="sm" />
-          <span className="max-w-[9rem] truncate font-heading font-semibold">{camp.name}</span>
-        </Link>
-      )}
-      {demoMode ? (
-        <Badge variant="outline" className="ml-1 h-6 rounded-control border-attention bg-attention-soft text-foreground">
-          Demo data
-        </Badge>
-      ) : null}
-      <div className={cn("ml-auto flex items-center gap-1", onBand && "[&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-white/40")}>
+        </span>
+      </Link>
+      {/* Desktop: the welcome on Home, the page title elsewhere. */}
+      <div className="hidden min-w-0 leading-tight lg:grid">
+        {onHome ? (
+          <>
+            <span className="truncate font-heading text-lg font-semibold">{welcome}</span>
+            <span className="truncate text-sm text-brand-muted-foreground">Stay connected with your community.</span>
+          </>
+        ) : (
+          <span className="truncate font-heading text-lg font-semibold">{title}</span>
+        )}
+      </div>
+      <div className="ml-auto flex shrink-0 items-center gap-1 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-primary-foreground/40">
         <Button
           variant="outline"
           className={cn(
-            "hidden h-10 w-64 justify-start gap-2 text-muted-foreground md:inline-flex",
-            onBand && "border-white/30 bg-white/10 text-primary-foreground hover:bg-white/20 hover:text-primary-foreground",
+            "hidden h-10 w-56 justify-start gap-2 border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground md:inline-flex xl:w-64",
           )}
           onClick={() => setSearchOpen(true)}
         >
           <SearchIcon aria-hidden />
           Search
-          <Kbd className="ml-auto">⌘K</Kbd>
+          <Kbd className="ml-auto bg-primary-foreground/15 text-primary-foreground">⌘K</Kbd>
         </Button>
         <Tooltip>
           <TooltipTrigger
@@ -104,7 +145,7 @@ export function TopBar({ camp, base, unreadNotifications: serverUnread, searchPa
               <Button
                 variant="ghost"
                 size="icon"
-                className={cn("size-11 md:hidden", onBand && "text-primary-foreground hover:bg-white/15 hover:text-primary-foreground")}
+                className={cn("size-11 md:hidden", onPurple)}
                 aria-label="Search"
                 onClick={() => setSearchOpen(true)}
               />
@@ -120,7 +161,7 @@ export function TopBar({ camp, base, unreadNotifications: serverUnread, searchPa
               <ButtonLink
                 variant="ghost"
                 size="icon"
-                className={cn("relative size-11", onBand && "text-highlight hover:bg-white/15 hover:text-highlight")}
+                className="relative size-11 text-highlight hover:bg-primary-foreground/15 hover:text-highlight"
                 aria-label={unreadNotifications ? `Notifications, ${unreadNotifications} unread` : "Notifications"}
                 href={`${base}/notifications`}
               />
@@ -128,13 +169,18 @@ export function TopBar({ camp, base, unreadNotifications: serverUnread, searchPa
           >
             <BellIcon aria-hidden />
             {unreadNotifications ? (
-              <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-white tabular">
+              <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-primary-foreground tabular">
                 {unreadNotifications > 99 ? "99+" : unreadNotifications}
               </span>
             ) : null}
           </TooltipTrigger>
           <TooltipContent>Notifications</TooltipContent>
         </Tooltip>
+        {demoMode ? (
+          <Badge variant="outline" className="hidden h-6 rounded-full border-primary-foreground/40 bg-primary-foreground/10 px-2 text-xs text-primary-foreground sm:inline-flex">
+            Demo data
+          </Badge>
+        ) : null}
         {accountSwitcher}
       </div>
       <CommandSearch open={searchOpen} onOpenChange={setSearchOpen} pages={searchPages} />

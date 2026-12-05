@@ -14,6 +14,7 @@ import { wallMock } from "./wall/mock";
 import { committeesMock } from "./committees/mock";
 import { meetingsMock } from "./meetings/mock";
 import { eventsMock } from "./events/mock";
+import { financeMock } from "./finance/mock";
 import { privacyMock } from "./privacy/mock";
 
 export const domainMocks: DomainApis = {
@@ -31,6 +32,7 @@ export const domainMocks: DomainApis = {
   ...committeesMock,
   ...meetingsMock,
   ...eventsMock,
+  ...financeMock,
 };
 
 export const resetDomainStores = resetAllDomainStores;

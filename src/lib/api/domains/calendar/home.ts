@@ -7,11 +7,11 @@ import { sectionById, type SectionId } from "@/lib/permissions/sections";
 import type { Access } from "@/lib/permissions/access";
 import { conflict, notFound } from "../../errors";
 import { defineDomainStore } from "../../mock/core";
-import type { SeedCamp, SeedPerson } from "../../mock/seed/people";
+import type { SeedCamp, SeedPerson } from "@/demo-data/people";
 import { emit, store } from "../../mock/store";
 import { publishedEvents } from "../events/mock";
 import type { AppNotification, MuteDuration, Notice, NoticeDetail, NoticeRsvpResult, QuickLink, Upcoming } from "../../types";
-import { calendarSeed, seedNotices, seedNotifications, simulatedNotification, type SeedNotice, type SeedNotification } from "./seed";
+import { calendarSeed, seedNotices, seedNotifications, simulatedNotification, type SeedNotice, type SeedNotification } from "@/demo-data/calendar";
 
 const homeDb = defineDomainStore("home", () => ({
   createdAt: Date.now(),

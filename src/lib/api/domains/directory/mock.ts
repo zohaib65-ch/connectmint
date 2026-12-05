@@ -18,7 +18,7 @@ import {
   seededGroupStatus,
   seededIntroductions,
   type DirectoryProfile,
-} from "./seed";
+} from "@/demo-data/directory";
 import type {
   DirectoryGroup,
   DirectoryMembership,

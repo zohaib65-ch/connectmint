@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -49,6 +50,11 @@ export function AccountMenu({ name, email, initials, accountHref, currentEmail, 
           <DropdownMenuLabel className="font-normal">
             <span className="block font-medium text-foreground">{name}</span>
             <span className="block truncate text-muted-foreground">{email}</span>
+            {demoAccounts ? (
+              <Badge variant="secondary" className="mt-1.5 h-5 rounded-full text-xs">
+                Demo data
+              </Badge>
+            ) : null}
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

@@ -17,6 +17,7 @@ import { MembershipAction } from "@/features/committees/components/MembershipAct
 import { RetryError } from "@/features/committees/components/RetryError";
 import type { Committee } from "@/lib/api/domains/committees/types";
 import { localDateInZone } from "@/lib/format/date";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 export const metadata: Metadata = { title: "Committee" };
 
@@ -195,8 +196,13 @@ function NextMeeting({ ws, d }: { ws: CommitteeWorkspace; d: { nextMeeting?: { i
             <DateText value={m.startsAt} end={m.endsAt} format="timeRange" timeZone={ws.ctx.camp.timeZone} />
           </p>
           <p className="text-sm text-muted-foreground">
-            <DateText value={m.startsAt} format="dateLong" timeZone={ws.ctx.camp.timeZone} />
-            {m.place ? ` · ${m.place}` : null} · <span className="tabular">{m.agendaCount}</span> agenda items
+            <MetaLine>
+              <DateText value={m.startsAt} format="dateLong" timeZone={ws.ctx.camp.timeZone} />
+              {m.place ? m.place : null}
+              <>
+                <span className="tabular">{m.agendaCount}</span> agenda items
+              </>
+            </MetaLine>
           </p>
           <Link className="text-sm font-medium underline underline-offset-4" href={`${ws.href}/meetings/${m.id}`}>
             Open meeting

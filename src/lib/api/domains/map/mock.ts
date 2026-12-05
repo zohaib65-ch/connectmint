@@ -5,7 +5,7 @@ import { conflict, forbidden, notFound, problem, validation } from "../../errors
 import { accessIn, defineDomainStore, delay } from "../../mock/core";
 import { store } from "../../mock/store";
 import type { MapApi } from "./contract";
-import { seedMapVersions, type SeedMapVersion } from "./seed";
+import { seedMapVersions, type SeedMapVersion } from "@/demo-data/map";
 import { mapEtag, type CampMap, type MapVersion } from "./types";
 
 /** How long a new upload stays "processing" in the mock (ADM-09 polls every 3 seconds). */
@@ -67,6 +67,8 @@ export function publishedMapOf(campId: string): CampMap | null {
     previewStatus: previewPending ? "processing" : "ready",
     fileUrl: v.url,
     description: v.description,
+    updatedBy: v.updatedBy,
+    legend: v.legend ? [...v.legend] : undefined,
   };
 }
 

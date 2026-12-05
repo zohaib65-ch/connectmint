@@ -3,7 +3,7 @@ import { forbidden, notFound, problem } from "../../errors";
 import { accessIn, defineDomainStore, delay } from "../../mock/core";
 import { publishedMapOf } from "../map/mock";
 import type { GuideApi } from "./contract";
-import { emergencyContactsSeed, guideSeed, type SeedArticle } from "./seed";
+import { emergencyContactsSeed, guideSeed, type SeedArticle } from "@/demo-data/guide";
 import type { GuideArticleSummary, GuideCategory, GuideCategoryCount, Range } from "./types";
 
 export const CATEGORY_ORDER: GuideCategory[] = ["about", "policies", "contacts", "faqs", "rules", "maps", "local_resources"];

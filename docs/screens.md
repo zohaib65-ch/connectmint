@@ -921,7 +921,7 @@ Module components:
   | Field | Wrapper | Rules | Error message |
   | --- | --- | --- | --- |
   | Logo | `FileField` | Optional; PNG, JPG or WebP; up to 2 MB; at least 256×256 px | Use a PNG, JPG or WebP image. / This logo is larger than 2 MB. / Use a logo at least 256 pixels on each side. |
-  | Brand colour | `BrandColorField` | Required; `#RRGGBB`; default Spruce | Enter a colour as a six-digit hex code, such as #1F6B5C. |
+  | Brand colour | `BrandColorField` | Required; `#RRGGBB`; default Royal purple (#542B83) | Enter a colour as a six-digit hex code, such as #542B83. |
   | Display name | `TextField` | Required, 2–80 characters; defaults to the camp name | Enter the name residents will see. |
   | Short description | `TextareaField` | Required, 10–280 characters | Describe your community in at least 10 characters. / Use 280 characters or fewer. |
   | About the community | `TextareaField` | Optional, up to 4,000 characters | Use 4,000 characters or fewer. |
@@ -944,7 +944,7 @@ Module components:
   - Offline: `OfflineBanner`; footer actions disabled with "You're offline. Connect to save your changes."; the
     preview still reacts to the colour field.
   - Server error: `Alert` "We couldn't save your changes. They're still here, so try again." with the request id.
-- **Mock scenarios:** a draft camp with no branding; a light brand colour (`#A8E6CF`) that the server adjusts; a
+- **Mock scenarios:** a draft camp with no branding; a light brand colour (`#E7DCF3`) that the server adjusts; a
   logo upload that is rejected as infected; a 412 on the profile save; a second camp whose branding must stay
   unchanged.
 - **Real-time:** None.
@@ -1405,7 +1405,8 @@ member's camp life into one view. Notifications is the in-app centre for reading
 Module components:
 
 - `features/home/components`
-  - `HomeGreeting` — "Good morning, [first name]", today's date and the household `HouseChip`.
+  - `HomeHeading` — a screen-reader `h1` "Home". The visible welcome ("Welcome home, [first name]!" and "Stay
+    connected with your community.") is in the purple `TopBar`; on mobile it sits under the camp name.
   - `UrgentNoticeBanner` — emergency and urgent notices stacked at the top, with `aria-live` for new ones.
   - `NoticeList` and `NoticeRow` — notices with the three treatments and an RSVP state badge.
   - `NoticeRsvp` — Going / Not going `ToggleGroup` with deadline text and the server's going count.
@@ -1427,7 +1428,7 @@ Module components:
   **Plan:** S  **Offline:** R
 - **Purpose:** Show the member their day, what needs their attention and the camp at a glance.
 - **Content** (each section loads in its own Suspense boundary with its own skeleton and error):
-  1. `HomeGreeting`.
+  1. `HomeHeading`; the welcome is in the top bar (design-system.md § Brand components, D-069).
   2. `UrgentNoticeBanner` — emergency and urgent notices from `GET …/notices?placement=home`, each with title, time
      and `View notice`.
   3. `SetupProgressCard` for admins when `home/summary.setup` is present: "Your portal isn't published yet." or
@@ -1441,9 +1442,12 @@ Module components:
      ("Going"). Footer link `All announcements` (MSG-04).
   7. **Coming up** `SectionCard` from `GET …/me/upcoming`: obligations first (duty shifts, volunteer shifts,
      meetings, consents to give, RSVP deadlines, tasks due, enrollment deadlines, maintenance visits) as `Item` rows
-     with due time and `StatusBadge`; then the next 3 events as compact `EventCard`s with the viewer's RSVP status.
-     Footer `Open calendar`.
-  8. **Quick links** from `home/summary.quickLinks` (up to 8, server ordered by role).
+     cards; then the next 3 events as compact `EventCard`s. Each card: `DateBlock` (gold tint for today or an
+     official event), title, "day · time · place" on one line, a status badge and a chevron. Section header
+     "Coming up" with "View calendar →".
+  8. **Quick access** tiles: Bus duty, Household, Camp guide, Camp map, Directory, Social wall, Groups,
+     Committees, in that fixed order, filtered by the person's access and the camp plan. Header "Quick access"
+     with "View all →" to Explore (D-068).
   9. **Social wall** (`WallPreview`, RES, ADM, COO only): `Composer` "Share something with your neighbours", then
      the three latest posts from `GET …/wall/posts?limit=3` as `PostCard`s (official variant for announcements), and
      `Open the wall` (WAL-01).
@@ -1473,12 +1477,15 @@ Module components:
 - **shadcn components:** Card, Item, Button, Badge, Avatar, Progress, Alert, ScrollArea, Textarea, DropdownMenu,
   Tooltip, Skeleton, Spinner, Separator, Empty
 - **Layout:**
-  - Mobile: one column in the order above; the Today strip scrolls horizontally with snap points; quick links in a
-    4-column icon grid; headcount as a 2×2 group.
-  - Desktop (≥ 1024): greeting, urgent banner and Today strip span the full width; below, a main column (8/12:
-    checklist, notices, coming up, wall) and a side rail (4/12: quick links, headcount, map card).
+  - Order on the page: urgent banner, setup card, Today strip, checklist, Quick access, then Coming
+    up, Notices and Wall, then Camp now and the map card.
+  - Mobile: one column; the Today strip scrolls horizontally with snap points; Quick access is a 4-column tile
+    grid; headcount as a 2×2 group.
+  - Desktop (≥ 1024): full width, no centred container. Urgent banner, Today strip and Quick access
+    (8 tiles per row from `md`) span the width; below, a main column (Coming up in 2 columns from `xl`, notices,
+    wall) and a side rail (headcount, map card).
 - **States:**
-  - Loading: per section — a greeting line; a full-width strip Skeleton with three blocks; five notice rows; four
+  - Loading: per section — a full-width strip Skeleton with three blocks; five notice rows; four
     obligation rows and three event cards; a 4×2 icon grid; a composer and three post Skeletons; a 2×2 stat group;
     a map thumbnail block.
   - Empty: Today — "Nothing scheduled today." with `Open calendar` and `Browse events`. Notices — "Notices from your
@@ -2178,7 +2185,9 @@ date and only ever loads the map of the camp in the URL. Both are readable offli
 - **Layout:**
   - Mobile: search, then the category `Select`, then `GuideMapEntry`, then the list. Rows are 56px or taller.
   - Desktop (≥1024): two columns. The list (max 720px) is on the left, and on the right a 320px column holds
-    `GuideMapEntry` and a "Contacts" shortcut that goes to `?category=contacts`. Categories show as `Tabs`.
+    `GuideMapEntry` and a `GuideContactsCard` (the camp's first three emergency or office contacts with tap-to-call
+    and "View all contacts" to `?category=contacts`). Categories show as `Tabs` with count badges. Rows show a
+    category badge and "Updated [date]" as separate elements.
 - **States:**
   - Loading: the search bar renders at once. A tab-row skeleton, then 6 row skeletons (title bar plus summary bar)
     and a map card skeleton.
@@ -12985,7 +12994,7 @@ Module-specific (`src/features/admin/components`):
   | Field | Wrapper | Rules | Error message |
   | --- | --- | --- | --- |
   | Logo | `FileField` | Optional; PNG, JPG or WebP; up to 2 MB; at least 256×256 px | Use a PNG, JPG or WebP image. / This logo is larger than 2 MB. / Use a logo at least 256 pixels on each side. |
-  | Brand colour | `BrandColorField` | Required; `#RRGGBB` | Enter a colour as a six-digit hex code, such as #1F6B5C. |
+  | Brand colour | `BrandColorField` | Required; `#RRGGBB` | Enter a colour as a six-digit hex code, such as #542B83. |
 
 - **shadcn components:** Card, Button, Field, Input, InputGroup, ToggleGroup, Item, Progress, Alert, AlertDialog,
   Skeleton, Spinner, Separator, Avatar

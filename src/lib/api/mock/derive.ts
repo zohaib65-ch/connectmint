@@ -6,8 +6,9 @@ import { addDaysToLocalDate, localDateInZone, zonedToUtc } from "@/lib/format/da
 import { committeeChairGrants, committeeMemberGrants, coordinatorAreaGrants, roleGrants, roleLabels } from "@/lib/permissions/keys";
 import type { Access, PermissionGrant } from "@/lib/permissions/access";
 import type { Camp, Headcount, Membership, TodayItem } from "../types";
-import { liveStatusPlan } from "./seed/bus";
-import type { SeedCamp, SeedPerson } from "./seed/people";
+import { seedCommittees, seedMembers } from "@/demo-data/committees";
+import { liveStatusPlan } from "@/demo-data/bus";
+import type { SeedCamp, SeedPerson } from "@/demo-data/people";
 import { store } from "./store";
 
 export function toMembership(camp: SeedCamp, person: SeedPerson): Membership | null {
@@ -49,6 +50,15 @@ export function deriveAccess(camp: SeedCamp, person: SeedPerson): Access {
     const keys = c.chairId === person.id ? committeeChairGrants : c.memberIds.includes(person.id) ? committeeMemberGrants : [];
     for (const key of keys) permissions.push({ key, scope: { type: "committee", id: c.id } });
   }
+  // Committee treasurers and co-chairs (committees seed) and chair-granted members can raise finance requests.
+  const financeCommittees = new Set(m.financeRequestCommitteeIds ?? []);
+  for (const x of seedMembers) {
+    const inCamp = seedCommittees.some((c) => c.id === x.committeeId && c.campId === camp.id);
+    if (inCamp && x.personId === person.id && (x.role === "treasurer" || x.role === "co_chair")) financeCommittees.add(x.committeeId);
+  }
+  for (const id of financeCommittees)
+    if (!permissions.some((g) => g.key === "finance.request" && g.scope.type === "committee" && g.scope.id === id))
+      permissions.push({ key: "finance.request", scope: { type: "committee", id } });
   if (m.coordinatorArea) for (const key of coordinatorAreaGrants[m.coordinatorArea]) permissions.push({ key, scope: camp_ });
   const household = s.households.find((h) => h.id === m.householdId);
   if (household) {

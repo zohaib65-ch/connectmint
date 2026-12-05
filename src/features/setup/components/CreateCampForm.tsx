@@ -61,7 +61,7 @@ export function CreateCampForm({ plans }: { plans: Plan[] }) {
   const zones = useMemo(() => supported("timeZone").map((z) => ({ value: z, label: z.replace(/_/g, " ") })), []);
   const currencies = useMemo(() => {
     const names = new Intl.DisplayNames(["en"], { type: "currency" });
-    return supported("currency").map((c) => ({ value: c, label: `${c} · ${names.of(c) ?? c}` }));
+    return supported("currency").map((c) => ({ value: c, label: `${c}, ${names.of(c) ?? c}` }));
   }, []);
 
   const onCheck = useCallback((c: SlugCheck) => setSlugState(c.state), []);

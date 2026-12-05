@@ -8,9 +8,9 @@ import { accessIn, defineDomainStore, delay } from "../../mock/core";
 import { store } from "../../mock/store";
 import { mockUploadUrl } from "../../mock/uploads";
 import { committeeMembershipOf } from "../committees/mock";
-import { seedCommittees } from "../committees/seed";
+import { seedCommittees } from "@/demo-data/committees";
 import type { MeetingsApi } from "./contract";
-import * as seed from "./seed";
+import * as seed from "@/demo-data/meetings";
 import type {
   ActionItem,
   Addendum,

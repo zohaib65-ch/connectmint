@@ -1,6 +1,8 @@
 "use client";
 
+import { mainSideGrid } from "@/components/shared/layout-classes";
 import Link from "next/link";
+import { NavTabs } from "@/components/shared/data/NavTabs";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CalendarClockIcon, CalendarPlusIcon, ListChecksIcon, MoreVerticalIcon, WifiOffIcon } from "lucide-react";
@@ -15,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import type { ActionItemWithMeeting, Meeting, MeetingPage } from "@/lib/api/domains/meetings/types";
-import { cn } from "@/lib/utils";
 import { useOnline } from "@/hooks/use-online";
 import { cancelMeetingAction } from "../actions";
 import { cancelSchema } from "../schemas";
@@ -184,20 +185,13 @@ export function MeetingCenter({ campId, committeeId, meetingsHref, timeZone, tab
         {scheduleButton}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-3 lg:col-span-2">
-          <nav aria-label="Meeting range" className="inline-flex w-fit rounded-card bg-muted p-1">
-            {(["upcoming", "past"] as const).map((t) => (
-              <Link
-                key={t}
-                href={`${meetingsHref}?tab=${t}`}
-                aria-current={tab === t ? "page" : undefined}
-                className={cn("min-h-10 rounded-card px-4 py-2 text-sm font-medium", tab === t ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}
-              >
-                {t === "upcoming" ? "Upcoming" : "Past"}
-              </Link>
-            ))}
-          </nav>
+      <div className={mainSideGrid}>
+        <div className="flex min-w-0 flex-col gap-3">
+          <NavTabs
+            label="Meeting range"
+            active={tab}
+            tabs={(["upcoming", "past"] as const).map((t) => ({ id: t, label: t === "upcoming" ? "Upcoming" : "Past", href: `${meetingsHref}?tab=${t}` }))}
+          />
           {data.items.length === 0 ? (
             tab === "upcoming" ? (
               <EmptyState icon={CalendarClockIcon} title="Upcoming meetings show here" description="None are scheduled." action={scheduleButton} />

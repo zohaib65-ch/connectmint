@@ -1,9 +1,9 @@
 "use client";
 
+import { DatePicker } from "@/components/forms/fields-advanced";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 /** Jump to date: keeps view and filters, replaces ?date=. */
@@ -34,15 +34,7 @@ export function JumpToDate({ date }: { date: string }) {
         <Label htmlFor="jump-date" className="sr-only">
           Jump to date
         </Label>
-        <Input
-          id="jump-date"
-          type="date"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          aria-invalid={!!error}
-          aria-describedby={error ? "jump-date-error" : undefined}
-          className="h-11 w-40"
-        />
+        <DatePicker id="jump-date" value={value} onChange={setValue} invalid={!!error} className="w-48" />
         {error ? (
           <p id="jump-date-error" className="mt-1 text-sm text-destructive">
             {error}

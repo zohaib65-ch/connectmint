@@ -34,6 +34,7 @@ export function QrCodeCard({ imageUrl, value, title, description }: QrCodeCardPr
         width={224}
         height={224}
         unoptimized
+        // eslint-disable-next-line no-restricted-syntax -- QR codes need a pure white quiet zone to scan
         className="rounded-control border bg-white p-2"
       />
       <p className="max-w-full font-mono text-sm break-all select-all">{value}</p>

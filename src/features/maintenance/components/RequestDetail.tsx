@@ -128,7 +128,7 @@ export function RequestDetail({ campId, base, timeZone, meId, tab, request: r, m
   const thread = (items: MaintenanceMessage[], visibility: "resident" | "internal") => (
     <div className="flex flex-col gap-3">
       {visibility === "internal" ? (
-        <p className="rounded-control bg-attention-soft px-3 py-2 text-sm text-foreground">Only crew and coordinators see these notes.</p>
+        <p className="rounded-control bg-secondary px-3 py-2 text-sm text-foreground">Only crew and coordinators see these notes.</p>
       ) : null}
       {items.length === 0 ? (
         <EmptyState

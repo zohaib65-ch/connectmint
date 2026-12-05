@@ -141,7 +141,7 @@
 
   --chart-1: var(--brand);
   --chart-2: var(--harbor);
-  --chart-3: var(--gold);
+  --chart-3: var(--leaf);
   --chart-4: var(--ink-muted);
   --chart-5: var(--brick);
 
@@ -253,5 +253,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Sideways-scrolling rows (tab lists) without a visible scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

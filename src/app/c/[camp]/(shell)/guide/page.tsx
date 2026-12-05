@@ -1,12 +1,14 @@
+import { mainSideGrid } from "@/components/shared/layout-classes";
 import type { Metadata } from "next";
-import { BookOpenIcon, PhoneIcon } from "lucide-react";
+import { BookOpenIcon } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionGate } from "@/components/layout/SectionGate";
 import { ButtonLink } from "@/components/shared/ButtonLink";
 import { EmptyState } from "@/components/shared/states/EmptyState";
 import { ErrorState } from "@/components/shared/states/ErrorState";
 import { PageState } from "@/components/shared/states/PageState";
-import { getGuideIndex, PAGE_SIZE } from "@/features/guide/api";
+import { getEmergencyContacts, getGuideIndex, PAGE_SIZE } from "@/features/guide/api";
+import { GuideContactsCard } from "@/features/guide/components/GuideContactsCard";
 import { GuideCategoryFilter } from "@/features/guide/components/GuideCategoryFilter";
 import { GuideMapEntry } from "@/features/guide/components/GuideMapEntry";
 import { GuideSearch } from "@/features/guide/components/GuideSearch";
@@ -30,11 +32,14 @@ export default function GuidePage({ params, searchParams }: { params: Promise<{ 
         const rawCategory = one(sp.category);
         const category = isGuideCategory(rawCategory) ? rawCategory : undefined;
         const page = Math.max(Number.parseInt(one(sp.page), 10) || 1, 1);
-        const result = await getGuideIndex(camp.campId, {
-          q: q || undefined,
-          category,
-          cursor: page > 1 ? String((page - 1) * PAGE_SIZE) : undefined,
-        });
+        const [result, contacts] = await Promise.all([
+          getGuideIndex(camp.campId, {
+            q: q || undefined,
+            category,
+            cursor: page > 1 ? String((page - 1) * PAGE_SIZE) : undefined,
+          }),
+          getEmergencyContacts(camp.campId),
+        ]);
         const canManage = access.permissions.some((p) => p.key === "content.manage");
         return (
           <>
@@ -88,7 +93,7 @@ export default function GuidePage({ params, searchParams }: { params: Promise<{ 
                       </nav>
                     ) : null;
                   return (
-                    <div className="grid gap-6 lg:grid-cols-[minmax(0,720px)_320px] lg:justify-between">
+                    <div className={mainSideGrid}>
                       <div className="flex min-w-0 flex-col gap-4">
                         <GuideCategoryFilter categories={categories} current={category ?? "all"} q={q || undefined} base={base} />
                         <div className="lg:hidden">
@@ -106,10 +111,7 @@ export default function GuidePage({ params, searchParams }: { params: Promise<{ 
                       </div>
                       <aside className="hidden flex-col gap-4 lg:flex" aria-label="Guide shortcuts">
                         <GuideMapEntry map={map} base={base} />
-                        <ButtonLink variant="outline" className="h-11 justify-start" href={guideIndexHref(base, { category: "contacts" })}>
-                          <PhoneIcon aria-hidden />
-                          Contacts
-                        </ButtonLink>
+                        <GuideContactsCard contacts={contacts} allHref={guideIndexHref(base, { category: "contacts" })} />
                       </aside>
                     </div>
                   );

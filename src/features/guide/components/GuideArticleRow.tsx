@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import type { GuideArticleSummary } from "@/lib/api/domains/guide/types";
 import { categoryLabel, formatLocalDate, usesRevisedDate } from "../labels";
@@ -14,10 +15,13 @@ export function GuideArticleRow({ article, base }: { article: GuideArticleSummar
     <Item render={<Link href={`${base}/guide/${article.slug}`} />} className="min-h-14 rounded-none">
       <ItemContent className="min-w-0">
         <ItemTitle className="text-base">{highlight(article.title, article.highlights?.title)}</ItemTitle>
-        <ItemDescription className="line-clamp-1">{highlight(article.summary, article.highlights?.summary)}</ItemDescription>
-        <p className="text-[13px] text-muted-foreground">
-          {categoryLabel(article.category)} · {articleDateLine(article)}
-        </p>
+        <ItemDescription className="measure line-clamp-1">{highlight(article.summary, article.highlights?.summary)}</ItemDescription>
+        <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+          <Badge variant="secondary" className="h-5 rounded-full text-xs">
+            {categoryLabel(article.category)}
+          </Badge>
+          <span>{articleDateLine(article)}</span>
+        </div>
       </ItemContent>
       <ItemActions>
         <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" />

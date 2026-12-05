@@ -1,11 +1,11 @@
 "use client";
 
 import { EllipsisVerticalIcon, InboxIcon, SearchIcon, UserPlusIcon, UsersIcon, WifiOffIcon } from "lucide-react";
-import Link from "next/link";
+import { Pager } from "@/components/shared/data/Pager";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { PersonField } from "@/components/forms/fields-choice";
-import { DataTableView } from "@/components/shared/data/DataTableView";
+import { DataTable } from "@/components/shared/data/DataTable";
 import { AuditTimeline } from "@/components/shared/data/timelines";
 import { hrefWith } from "@/components/shared/data/url-params";
 import { DateText } from "@/components/shared/display/DateText";
@@ -22,7 +22,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger, tabsCountClassName } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { useOnline } from "@/hooks/use-online";
@@ -164,7 +164,7 @@ export function Members({
 
   const roleBadge = (m: Member) => <Badge variant={m.role === "member" ? "outline" : m.role === "invited" ? "secondary" : "default"}>{roleLabels[m.role]}</Badge>;
   const nameCell = (m: Member) => (
-    <span className={cn("-mx-1 inline-block rounded-control px-1 transition-colors motion-reduce:transition-none", highlight === m.membershipId && "bg-[var(--highlight-soft)]")}>
+    <span className={cn("-mx-1 inline-block rounded-control px-1 transition-colors motion-reduce:transition-none", highlight === m.membershipId && "bg-highlight-soft")}>
       <Person p={m.person} />
     </span>
   );
@@ -186,15 +186,15 @@ export function Members({
 
       {manage ? (
         <Tabs value={tab} onValueChange={(t) => router.push(hrefWith(pathname, params, { tab: t === "members" ? null : String(t), page: null }))}>
-          <TabsList className="w-full sm:w-auto">
-            <TabsTrigger value="members" className="min-h-11 flex-1">
+          <TabsList>
+            <TabsTrigger value="members">
               Members
             </TabsTrigger>
-            <TabsTrigger value="requests" className="min-h-11 flex-1">
+            <TabsTrigger value="requests">
               Requests
-              {requests.length ? <Badge className="ml-1 tabular">{requests.length}</Badge> : null}
+              {requests.length ? <span className={tabsCountClassName}>{requests.length}</span> : null}
             </TabsTrigger>
-            <TabsTrigger value="history" className="min-h-11 flex-1">
+            <TabsTrigger value="history">
               History
             </TabsTrigger>
           </TabsList>
@@ -236,7 +236,7 @@ export function Members({
               <AlertDescription>Members show here. Only the officers have joined so far.</AlertDescription>
             </Alert>
           ) : null}
-          <DataTableView
+          <DataTable
             caption="Committee members"
             columns={[
               { id: "name", header: "Name", cell: nameCell },
@@ -310,10 +310,8 @@ export function Members({
 }
 
 function HistoryList({ audit, timeZone }: { audit: AuditEntry[]; timeZone: string }) {
-  const pathname = usePathname();
   const params = useSearchParams();
   const page = Math.max(1, Number(params.get("page")) || 1);
-  const pages = Math.max(1, Math.ceil(audit.length / PAGE));
   const slice = audit.slice((page - 1) * PAGE, page * PAGE);
   return (
     <div className="space-y-3">
@@ -328,20 +326,7 @@ function HistoryList({ audit, timeZone }: { audit: AuditEntry[]; timeZone: strin
           change: e.before || e.after ? [{ field: "Role", from: e.before ?? "None", to: e.after ?? "None" }] : undefined,
         }))}
       />
-      {pages > 1 ? (
-        <nav aria-label="History pages" className="flex gap-2">
-          {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-            <Link
-              key={p}
-              href={hrefWith(pathname, params, { page: p === 1 ? null : String(p) })}
-              aria-current={p === page ? "page" : undefined}
-              className={cn("inline-flex size-11 items-center justify-center rounded-control border", p === page && "bg-muted font-medium")}
-            >
-              {p}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
+      <Pager page={page} pageSize={PAGE} total={audit.length} />
     </div>
   );
 }

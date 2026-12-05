@@ -24,6 +24,7 @@ import type { Participant, RegistrationRow } from "@/lib/api/domains/events/type
 import { formatInZone } from "@/lib/format/date";
 import { checkInAction, participantsAction, searchRegistrationsAction, undoCheckInAction } from "../actions";
 import { peopleText } from "../labels";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 const consentLine = (p: Participant, tz: string) =>
   p.consent === "given" && p.consentAt ? (
@@ -304,8 +305,10 @@ export function CheckInSheetBody({
                     {name(p)}
                   </FieldLabel>
                   <span className="text-[13px] text-muted-foreground">
-                    {p.kind === "child" ? `Child${p.age !== undefined ? `, ${p.age}` : ""}` : "Adult"}
-                    {consentLine(p, timeZone) ? <> · {consentLine(p, timeZone)}</> : null}
+                    <MetaLine>
+                      {p.kind === "child" ? `Child${p.age !== undefined ? `, ${p.age}` : ""}` : "Adult"}
+                      {consentLine(p, timeZone) || null}
+                    </MetaLine>
                   </span>
                   {p.checkIn ? (
                     <span className="text-[13px]">

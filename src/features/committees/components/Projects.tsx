@@ -4,7 +4,7 @@ import { EllipsisVerticalIcon, FolderKanbanIcon, PlusIcon, SearchIcon, WifiOffIc
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DataTableView } from "@/components/shared/data/DataTableView";
+import { DataTable } from "@/components/shared/data/DataTable";
 import { FilterSheet } from "@/components/shared/data/FilterSheet";
 import { hrefWith } from "@/components/shared/data/url-params";
 import { DateText } from "@/components/shared/display/DateText";
@@ -23,7 +23,7 @@ import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger, tabsCountClassName } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { toast } from "@/components/ui/toast";
 import { useOnline } from "@/hooks/use-online";
@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { transitionProjectAction, updateProjectAction } from "../actions";
 import { priorityLabels, projectStatusLabels } from "../copy";
 import { ProjectDialog } from "./ProjectDialog";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 const initials = (n: string) =>
   n
@@ -68,8 +69,10 @@ function Deadline({ p, today, timeZone }: { p: Project; today: string; timeZone:
   const overdue = p.deadline < today && p.status !== "completed" && p.status !== "archived";
   return (
     <span className={cn(overdue && "font-medium text-destructive")}>
-      <DateText value={p.deadline} format="date" timeZone={timeZone} />
-      {overdue ? " · Overdue" : null}
+      <MetaLine>
+        <DateText value={p.deadline} format="date" timeZone={timeZone} />
+        {overdue ? "Overdue" : null}
+      </MetaLine>
     </span>
   );
 }
@@ -316,7 +319,7 @@ export function Projects({
       {!projects.length ? (
         empty
       ) : view === "list" ? (
-        <DataTableView
+        <DataTable
           caption="Projects"
           columns={[
             {
@@ -378,10 +381,10 @@ export function Projects({
             })}
           </div>
           <Tabs defaultValue="not_started" className="md:hidden">
-            <TabsList className="w-full">
+            <TabsList>
               {columns.map((col) => (
-                <TabsTrigger key={col.key} value={col.key} className="min-h-11 flex-1">
-                  {col.label} <span className="tabular">({projects.filter(col.match).length})</span>
+                <TabsTrigger key={col.key} value={col.key}>
+                  {col.label} <span className={tabsCountClassName}>{projects.filter(col.match).length}</span>
                 </TabsTrigger>
               ))}
             </TabsList>

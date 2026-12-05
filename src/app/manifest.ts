@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand-colors";
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -7,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Your camp's notices, calendar, bus duty, committees and neighbours in one place.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F5F8F7",
-    theme_color: "#542B83",
-    icons: [{ src: "/favicon.ico", sizes: "48x48", type: "image/x-icon" }],
+    background_color: BRAND.lavender,
+    theme_color: BRAND.royal,
+    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

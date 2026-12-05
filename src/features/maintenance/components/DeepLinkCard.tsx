@@ -1,4 +1,5 @@
 "use client";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 import { CheckCircle2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -28,7 +29,7 @@ export function DeepLinkFrame({ camp, children }: { camp: Camp; children: ReactN
           <div className="mb-4 flex items-center gap-3">
             <span
               aria-hidden
-              className="flex size-12 items-center justify-center rounded-full font-semibold text-white"
+              className="flex size-12 items-center justify-center rounded-full font-semibold text-primary-foreground"
               style={{ background: ensureContrast(camp.brandColor).color }}
             >
               {camp.initials}
@@ -36,7 +37,7 @@ export function DeepLinkFrame({ camp, children }: { camp: Camp; children: ReactN
             <span className="font-heading text-lg">{camp.name}</span>
           </div>
         ) : (
-          <p className="mb-4 font-heading text-lg">ConnectMint</p>
+          <BrandLogo className="mb-4" />
         )}
         <div className="flex flex-col gap-4">{children}</div>
       </div>

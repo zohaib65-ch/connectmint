@@ -1,6 +1,6 @@
 "use client";
 
-import { DataTableView, type DataColumn } from "@/components/shared/data/DataTableView";
+import { DataTable, type DataColumn } from "@/components/shared/data/DataTable";
 import { HouseChip } from "@/components/shared/display/HouseChip";
 import { StatusBadge } from "@/components/shared/display/StatusBadge";
 import { ItemContent, ItemActions } from "@/components/ui/item";
@@ -23,7 +23,7 @@ export function MembershipBadge({ status }: { status: MembershipStatus }) {
 
 const adultNames = (h: HouseholdRow) => h.adults.map((a) => (a.optedIn ? a.name : "Resident")).join(", ") || "No adults listed";
 
-/** DIR-02: DataTableView on desktop, Item rows on phones; sort and page in the URL. */
+/** DIR-02: DataTable on desktop, Item rows on phones; sort and page in the URL. */
 export function HouseholdList({
   rows,
   base,
@@ -62,7 +62,7 @@ export function HouseholdList({
       : []),
   ];
   return (
-    <DataTableView
+    <DataTable
       columns={columns}
       rows={rows}
       getRowId={(h) => h.id}

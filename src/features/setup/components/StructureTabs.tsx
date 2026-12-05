@@ -32,6 +32,7 @@ import { CommitteeDialog, FacilityDialog, PolicyDialog } from "./StructureDialog
 import { FinanceSetupForm, SchoolInfoForm } from "./StructureForms";
 import { SetupFooter } from "./SetupFooter";
 import { useSetupStep } from "./use-setup-step";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 const TABS = ["facilities", "committees", "policies", "school", "finance"] as const;
 type Tab = (typeof TABS)[number];
@@ -117,7 +118,7 @@ export function StructureTabs({
   };
 
   const tabLabel = (t: Tab, title: string, count: number | null) => (
-    <TabsTrigger value={t} className="min-h-11 gap-2">
+    <TabsTrigger value={t}>
       {title}
       <Badge variant="secondary" className="tabular">
         {count == null ? "Not set" : count}
@@ -142,7 +143,7 @@ export function StructureTabs({
       <p className="text-muted-foreground">Add what you have now. You can change all of this later in admin.</p>
       <Tabs value={tab} onValueChange={(t) => router.replace(`${pathname}?tab=${String(t)}`, { scroll: false })}>
         <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-          <TabsList className="w-max">
+          <TabsList>
             {tabLabel("facilities", "Facilities", counts.facilities || null)}
             {tabLabel("committees", "Committees", counts.plannedCommittees || null)}
             {tabLabel("policies", "Policies", counts.policies || null)}
@@ -170,7 +171,10 @@ export function StructureTabs({
                       <ItemContent>
                         <ItemTitle>{f.name}</ItemTitle>
                         <ItemDescription>
-                          {label(facilityTypes, f.type)} · Capacity {f.capacity}
+                          <MetaLine>
+                            {label(facilityTypes, f.type)}
+                            <>Capacity {f.capacity}</>
+                          </MetaLine>
                         </ItemDescription>
                       </ItemContent>
                       <ItemActions>
@@ -228,7 +232,10 @@ export function StructureTabs({
                   <ItemContent>
                     <ItemTitle>{c.name}</ItemTitle>
                     <ItemDescription>
-                      {label(committeeTypes, c.type)} · {c.visibility === "public" ? "Public" : "Private"}
+                      <MetaLine>
+                        {label(committeeTypes, c.type)}
+                        {c.visibility === "public" ? "Public" : "Private"}
+                      </MetaLine>
                     </ItemDescription>
                   </ItemContent>
                   <ItemActions>
@@ -282,7 +289,10 @@ export function StructureTabs({
                   <ItemContent>
                     <ItemTitle>{p.title}</ItemTitle>
                     <ItemDescription>
-                      {label(policyCategories, p.category)} · Effective {p.effectiveDate}
+                      <MetaLine>
+                        {label(policyCategories, p.category)}
+                        <>Effective {p.effectiveDate}</>
+                      </MetaLine>
                     </ItemDescription>
                   </ItemContent>
                   <ItemActions>

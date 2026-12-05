@@ -1,5 +1,6 @@
 "use client";
 
+import { mainSideGrid } from "@/components/shared/layout-classes";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowDownIcon, ArrowUpIcon, EllipsisIcon, InboxIcon, MailIcon, PlusIcon, RefreshCwIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { applyServerErrors } from "@/components/forms/apply-server-errors";
 import { SelectField, SwitchField, TextField } from "@/components/forms/fields";
 import { ComboboxField, ToggleGroupField } from "@/components/forms/fields-choice";
 import { SubmitButton } from "@/components/forms/SubmitButton";
-import { DataTableView, type DataColumn } from "@/components/shared/data/DataTableView";
+import { DataTable, type DataColumn } from "@/components/shared/data/DataTable";
 import { FilterSheet } from "@/components/shared/data/FilterSheet";
 import { MetaList } from "@/components/shared/display/MetaList";
 import { StatusBadge } from "@/components/shared/display/StatusBadge";
@@ -63,6 +64,7 @@ import {
 } from "../labels";
 import { inboxSchema, recipientSchema, ruleSchema } from "../schemas";
 import { LinkTabs } from "./common";
+import { MetaLine } from "@/components/shared/display/MetaLine";
 
 export type RoutingTab = "rules" | "recipients" | "inboxes" | "deliveries" | "inbound";
 
@@ -271,7 +273,7 @@ export function Routing(p: Props) {
     caption: string,
     total = rows.length,
   ) => (
-    <DataTableView
+    <DataTable
       caption={caption}
       columns={cols}
       rows={rows}
@@ -300,7 +302,7 @@ export function Routing(p: Props) {
         }
       />
     ) : (
-      <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
+      <div className={mainSideGrid}>
         <ol aria-label="Routing rules" className="divide-y rounded-card border bg-card shadow-card">
           {p.rules.items.map((rule, i) => {
             const skipped = [...rule.recipientIds, ...rule.inboxIds].map(name).filter((t) => t && t.status !== "verified");
@@ -513,7 +515,10 @@ export function Routing(p: Props) {
               </span>
               <span className="truncate text-sm">{d.recipient.email}</span>
               <span className="text-[13px] text-muted-foreground">
-                {deliveryTypeLabels[d.type]} · {formatInZone(d.createdAt, "datetime", p.timeZone)}
+                <MetaLine>
+                  {deliveryTypeLabels[d.type]}
+                  {formatInZone(d.createdAt, "datetime", p.timeZone)}
+                </MetaLine>
               </span>
               {d.error ? <span className="text-[13px] text-muted-foreground">{d.error}</span> : null}
               {deliveryActions(d)}
@@ -534,7 +539,10 @@ export function Routing(p: Props) {
           <span className="truncate font-medium">{x.from}</span>
           <StatusBadge status={inboundBadge[x.status]} label={inboundLabels[x.status]} size="sm" />
           <span className="text-[13px] text-muted-foreground">
-            {x.request?.reference ?? "No request"} · {formatInZone(x.receivedAt, "datetime", p.timeZone)}
+            <MetaLine>
+              {x.request?.reference ?? "No request"}
+              {formatInZone(x.receivedAt, "datetime", p.timeZone)}
+            </MetaLine>
           </span>
         </div>
       ),
