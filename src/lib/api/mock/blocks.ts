@@ -7,7 +7,7 @@ import { defineDomainStore } from "./core";
 
 const DAY = 86_400_000;
 
-/** Seeded blocks: blocker → blocked, in Alder Grove. */
+/** Seeded blocks: blocker → blocked, in Stephanie. */
 const seed: { campId: string; by: string; target: string; daysAgo: number }[] = [
   { campId: "camp_alder", by: "u_noor", target: "x_oliver", daysAgo: 12 },
   { campId: "camp_alder", by: "x_viktor", target: "u_noor", daysAgo: 20 },

@@ -1,4 +1,5 @@
 import "server-only";
+import { defaultPriority, photoPlaceholder } from "@/lib/api/mock/demo-utils";
 import { mockUploadUrl } from "../../mock/uploads";
 import { localDateInZone, zonedToUtc } from "@/lib/format/date";
 import { can } from "@/lib/permissions/access";
@@ -7,20 +8,8 @@ import { ApiError, conflict, forbidden, notFound, problem, validation } from "..
 import { accessIn, defineDomainStore, delay } from "../../mock/core";
 import { emit, store } from "../../mock/store";
 import type { MaintenanceApi } from "./contract";
-import {
-  buildSeed,
-  categoriesSeed,
-  locationsSeed,
-  defaultPriority,
-  photoPlaceholder,
-  type StoredDelivery,
-  type StoredInbox,
-  type StoredLink,
-  type StoredRecipient,
-  type StoredRequest,
-  type StoredRule,
-  type StoredTimeline,
-} from "@/demo-data/maintenance";
+import { categoriesSeed, locationsSeed, type StoredDelivery, type StoredInbox, type StoredLink, type StoredRecipient, type StoredRequest, type StoredRule, type StoredTimeline } from "@/demo-data/maintenance";
+import { buildSeed } from "../../mock/seeds/maintenance";
 import type {
   AccessTimes,
   Delivery,
@@ -37,8 +26,7 @@ import type {
   RoutingRule,
   RoutingRuleInput,
   TimelineEntry,
-  ViewerRole,
-} from "./types";
+  ViewerRole } from "./types";
 
 /** Uploaded photos come back as their data URL (D-053); the placeholder covers uploads with no kept bytes. */
 function photoUrl(uploadId: string, fileName: string, index: number): string {
@@ -65,8 +53,7 @@ export const maintenanceDb = defineDomainStore("maintenance", () => ({
   ]),
   submissions: new Map<string, number[]>(),
   idempotency: new Map<string, unknown>(),
-  previousStatus: new Map<string, "verified" | "pending_verification" | "bounced">(),
-}));
+  previousStatus: new Map<string, "verified" | "pending_verification" | "bounced">() }));
 
 const db = () => maintenanceDb();
 const id = (prefix: string) => `${prefix}_${Date.now().toString(36)}${(db().seq += 1).toString(36)}`;
@@ -83,8 +70,7 @@ export const statusLabels: Record<RequestStatus, string> = {
   completed: "Completed",
   closed: "Closed",
   reopened: "Reopened",
-  cancelled: "Cancelled",
-};
+  cancelled: "Cancelled" };
 
 // ---------------------------------------------------------------------------------------------------------------
 // Caller and request access
@@ -100,8 +86,7 @@ function viewerIn(session: Session, campId: string) {
     householdId: roles.has("resident") ? m?.householdId : undefined,
     crew: roles.has("maintenance_crew"),
     manage: can(access, "maintenance.manage"),
-    staffHouseholds: roles.has("household_staff") ? (m?.employerHouseholdIds ?? []) : [],
-  };
+    staffHouseholds: roles.has("household_staff") ? (m?.employerHouseholdIds ?? []) : [] };
 }
 type Viewer = ReturnType<typeof viewerIn>;
 
@@ -146,8 +131,7 @@ function tick() {
         from: "completed",
         to: "closed",
         note: "Closed automatically 7 days after completion.",
-        actor: { id: "system", name: "ConnectMint", role: "System" },
-      });
+        actor: { id: "system", name: "CollabMint", role: "System" } });
     }
   }
 }
@@ -194,8 +178,7 @@ function project(r: StoredRequest, role: ViewerRole, personId: string): Maintena
     location: {
       type: r.location.type,
       ...(r.location.type === "house" ? { houseNumber: r.houseNumber } : { areaId: r.location.areaId, areaName: area?.name }),
-      ...(r.location.details ? { details: r.location.details } : {}),
-    },
+      ...(r.location.details ? { details: r.location.details } : {}) },
     urgency: r.urgency,
     ...(role === "household" ? {} : { priority: r.priority }),
     description: r.description,
@@ -223,8 +206,7 @@ function project(r: StoredRequest, role: ViewerRole, personId: string): Maintena
     unreadCount: unread,
     version: r.version,
     createdAt: r.createdAt,
-    updatedAt: r.updatedAt,
-  };
+    updatedAt: r.updatedAt };
 }
 
 const findCategory = (campId: string, cid: string) => db().categories[campId]?.find((c) => c.id === cid);
@@ -259,8 +241,7 @@ function notify(r: StoredRequest, type: string, actor: string, data: Record<stri
     type,
     occurredAt,
     actor,
-    data: { requestId: r.id, reference: r.reference, status: r.status, assigneeId: r.assigneeId, ...data },
-  });
+    data: { requestId: r.id, reference: r.reference, status: r.status, assigneeId: r.assigneeId, ...data } });
 }
 
 /** If-Match check, plus the "someone else reassigned it" scenario (412 on MNT-04, 409/412 on MNT-05). */
@@ -279,8 +260,7 @@ function checkVersion(r: StoredRequest, version: number) {
         "Changed by someone else",
         `Someone else assigned this request a moment ago. It's now with ${to.name.split(" ")[0]}.`,
         {
-          current: { status: r.status, statusLabel: statusLabels[r.status], assignee: to.name, by: "Samir" },
-        },
+          current: { status: r.status, statusLabel: statusLabels[r.status], assignee: to.name, by: "Samir" } },
       );
     }
   }
@@ -296,9 +276,7 @@ function checkVersion(r: StoredRequest, version: number) {
           status: r.status,
           statusLabel: statusLabels[r.status],
           assignee: r.assigneeId ? crewRecord(r.assigneeId)?.name : undefined,
-          by: last?.actor.name,
-        },
-      },
+          by: last?.actor.name } },
     );
   }
 }
@@ -357,8 +335,7 @@ function logDelivery(d: Omit<StoredDelivery, "id" | "createdAt" | "settled" | "o
     id: id("dlv"),
     createdAt: nowIso(),
     settled: d.outcome === "skipped_unverified",
-    outcome: d.outcome ?? (d.recipient.email.includes("bounce") ? "bounced" : "delivered"),
-  };
+    outcome: d.outcome ?? (d.recipient.email.includes("bounce") ? "bounced" : "delivered") };
   if (row.outcome === "bounced") row.error = "Mailbox does not exist (550 5.1.1).";
   db().deliveries.push(row);
   return row;
@@ -413,8 +390,7 @@ function routeEmails(r: StoredRequest, type: EmailType) {
         type,
         subject: subjectFor(r, type),
         outcome: "skipped_unverified",
-        error: "Skipped until the address is verified.",
-      });
+        error: "Skipped until the address is verified." });
       continue;
     }
     const token = newToken("ext");
@@ -426,8 +402,7 @@ function routeEmails(r: StoredRequest, type: EmailType) {
       requestId: r.id,
       ...(t.kind === "inbox" ? { inboxId: t.id } : { recipientId: t.id }),
       email: t.email,
-      expiresAt: new Date(Date.now() + 30 * DAY).toISOString(),
-    });
+      expiresAt: new Date(Date.now() + 30 * DAY).toISOString() });
     logDelivery({
       campId: r.campId,
       requestId: r.id,
@@ -435,8 +410,7 @@ function routeEmails(r: StoredRequest, type: EmailType) {
       ruleId: rule.id,
       type,
       subject: subjectFor(r, type),
-      linkToken: token,
-    });
+      linkToken: token });
   }
   if (type === "escalation") {
     for (const admin of store().people.filter((p) => p.memberships.some((m) => m.campId === r.campId && m.roles.includes("camp_admin"))))
@@ -457,8 +431,7 @@ function emailMember(r: StoredRequest, personId: string, type: DeliveryType, sub
     requestId: r.id,
     personId,
     email,
-    expiresAt: new Date(Date.now() + 30 * DAY).toISOString(),
-  });
+    expiresAt: new Date(Date.now() + 30 * DAY).toISOString() });
   logDelivery({ campId: r.campId, requestId: r.id, recipient: { id: personId, email, kind: "member" }, type, subject, linkToken: token });
 }
 
@@ -479,16 +452,14 @@ function verificationEmail(campId: string, target: { id: string; email: string }
     audience: "external",
     ...(kind === "inbox" ? { inboxId: target.id } : { recipientId: target.id }),
     email: target.email,
-    expiresAt: new Date(Date.now() + 72 * 3_600_000).toISOString(),
-  });
+    expiresAt: new Date(Date.now() + 72 * 3_600_000).toISOString() });
   const campName = store().camps.find((c) => c.id === campId)?.name ?? "your camp";
   logDelivery({
     campId,
     recipient: { id: target.id, email: target.email, kind },
     type: "verification",
     subject: `Confirm your address for ${campName} maintenance emails`,
-    linkToken: token,
-  });
+    linkToken: token });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -509,8 +480,7 @@ const toRule = (r: StoredRule, i: number): RoutingRule => ({
   inboxIds: r.inboxIds,
   escalationRecipientIds: r.escalationRecipientIds,
   emailTypes: r.emailTypes,
-  version: r.version,
-});
+  version: r.version });
 
 const lastDelivery = (targetId: string) =>
   db()
@@ -527,8 +497,7 @@ const toRecipient = (x: StoredRecipient): Recipient => ({
   ruleCount: db().rules.filter((r) => r.campId === x.campId && (r.recipientIds.includes(x.id) || r.escalationRecipientIds.includes(x.id)))
     .length,
   lastDeliveryAt: lastDelivery(x.id),
-  version: x.version,
-});
+  version: x.version });
 
 const toInbox = (x: StoredInbox): Inbox => ({
   id: x.id,
@@ -538,8 +507,7 @@ const toInbox = (x: StoredInbox): Inbox => ({
   useAsReplyTo: x.useAsReplyTo,
   ruleCount: db().rules.filter((r) => r.campId === x.campId && r.inboxIds.includes(x.id)).length,
   lastDeliveryAt: lastDelivery(x.id),
-  version: x.version,
-});
+  version: x.version });
 
 function manager(session: Session, campId: string) {
   const v = viewerIn(session, campId);
@@ -555,8 +523,7 @@ function validateRule(campId: string, input: Partial<RoutingRuleInput>, isDefaul
       errors.push({ field: "name", code: "length", message: "Name the rule, for example Pool and gym." });
     else if (db().rules.some((r) => r.campId === campId && r.id !== selfId && r.name.toLowerCase() === name.toLowerCase()))
       throw problem(409, "duplicate", "Conflict", "Another rule already uses this name.", {
-        errors: [{ field: "name", code: "duplicate", message: "Another rule already uses this name." }],
-      });
+        errors: [{ field: "name", code: "duplicate", message: "Another rule already uses this name." }] });
   }
   if (!isDefault && input.conditions) {
     const c = input.conditions;
@@ -564,8 +531,7 @@ function validateRule(campId: string, input: Partial<RoutingRuleInput>, isDefaul
       errors.push({
         field: "conditions",
         code: "conditions_required",
-        message: "Add at least one condition. Only the default rule matches everything.",
-      });
+        message: "Add at least one condition. Only the default rule matches everything." });
   }
   if (input.recipientIds || input.inboxIds) {
     const recips = (input.recipientIds ?? []).map((rid) => db().recipients.find((x) => x.id === rid && x.campId === campId));
@@ -575,8 +541,7 @@ function validateRule(campId: string, input: Partial<RoutingRuleInput>, isDefaul
       errors.push({
         field: "recipientIds",
         code: "recipient_unverified",
-        message: "Only verified recipients and inboxes can be added. Verify this address first.",
-      });
+        message: "Only verified recipients and inboxes can be added. Verify this address first." });
     else if (!all.length)
       errors.push({ field: "recipientIds", code: "required", message: "Add at least one verified recipient or shared inbox." });
   }
@@ -584,8 +549,7 @@ function validateRule(campId: string, input: Partial<RoutingRuleInput>, isDefaul
     errors.push({
       field: "escalationRecipientIds",
       code: "recipient_unverified",
-      message: "Only verified recipients can get escalations.",
-    });
+      message: "Only verified recipients can get escalations." });
   if (input.emailTypes && !input.emailTypes.length)
     errors.push({ field: "emailTypes", code: "required", message: "Choose at least one kind of email to send." });
   if (errors.length) throw validation(errors);
@@ -756,11 +720,8 @@ export const maintenanceMock: MaintenanceApi = {
               unassigned: all.filter((r) => inQueue(r, "unassigned", "all", campId)).length,
               overdue: all.filter((r) => isOverdue(r)).length,
               escalated: all.filter((r) => inQueue(r, "escalated", "all", campId)).length,
-              awaiting: all.filter((r) => r.status === "awaiting_parts_or_access").length,
-            },
-          }
-        : {}),
-    };
+              awaiting: all.filter((r) => r.status === "awaiting_parts_or_access").length } }
+        : {}) };
   },
 
   async createMaintenanceRequest(session, campId, input, idempotencyKey) {
@@ -803,26 +764,21 @@ export const maintenanceMock: MaintenanceApi = {
           {
             field: "accessNotes",
             code: "possible_access_code",
-            message: "This looks like an access code. Remove it and share access details in the thread instead.",
-          },
-        ],
-      });
+            message: "This looks like an access code. Remove it and share access details in the thread instead." },
+        ] });
     if (ACCESS_CODE.test(desc))
       throw problem(422, "possible_access_code", "Check the highlighted fields", undefined, {
         errors: [
           {
             field: "description",
             code: "possible_access_code",
-            message: "This looks like an access code. Remove it and share access details in the thread instead.",
-          },
-        ],
-      });
+            message: "This looks like an access code. Remove it and share access details in the thread instead." },
+        ] });
     const now = Date.now();
     const recent = (db().submissions.get(v.person.id) ?? []).filter((t) => now - t < RATE_LIMIT.windowMs);
     if (recent.length >= RATE_LIMIT.count)
       throw problem(429, "rate_limited", "Too many requests", "You've sent several requests in a few minutes. Try again in 2 minutes.", {
-        current: { retryAfter: 120 },
-      });
+        current: { retryAfter: 120 } });
     const uploads = readyUploads(campId, input.photoUploadIds);
     db().submissions.set(v.person.id, [...recent, now]);
 
@@ -840,8 +796,7 @@ export const maintenanceMock: MaintenanceApi = {
       location: {
         type: input.location.type,
         ...(input.location.type === "common" ? { areaId: input.location.areaId } : {}),
-        ...(input.location.details ? { details: input.location.details.trim() } : {}),
-      },
+        ...(input.location.details ? { details: input.location.details.trim() } : {}) },
       urgency: input.urgency,
       priority: defaultPriority(input.urgency),
       description: desc,
@@ -858,8 +813,7 @@ export const maintenanceMock: MaintenanceApi = {
       version: 1,
       createdAt: nowIso(),
       updatedAt: nowIso(),
-      readBy: {},
-    };
+      readBy: {} };
     db().nextRef += 1;
     db().requests.push(r);
     const actor = { id: v.person.id, name: v.person.name, role: isStaff ? "Household staff" : "Resident" };
@@ -867,8 +821,7 @@ export const maintenanceMock: MaintenanceApi = {
       type: "status",
       to: "submitted",
       actor,
-      ...(isStaff ? { note: `Sent by ${v.person.name} for House ${r.houseNumber}.` } : {}),
-    });
+      ...(isStaff ? { note: `Sent by ${v.person.name} for House ${r.houseNumber}.` } : {}) });
     notify(r, "maintenance.created", v.person.name);
     routeEmails(r, "new_request");
     emailMember(r, r.requesterId, "confirmation", `We received your request ${r.reference}`);
@@ -911,10 +864,8 @@ export const maintenanceMock: MaintenanceApi = {
           {
             field: "accessNotes",
             code: "possible_access_code",
-            message: "This looks like an access code. Remove it and share access details in the thread instead.",
-          },
-        ],
-      });
+            message: "This looks like an access code. Remove it and share access details in the thread instead." },
+        ] });
     if (input.description !== undefined) r.description = input.description.trim();
     if (input.locationDetails !== undefined) r.location = { ...r.location, details: input.locationDetails.trim() || undefined };
     if (input.accessTimes) r.accessTimes = input.accessTimes.anyTime ? { anyTime: true, slots: [] } : input.accessTimes;
@@ -963,8 +914,7 @@ export const maintenanceMock: MaintenanceApi = {
     const note = input.note?.trim();
     if ((input.to === "awaiting_parts_or_access" || input.to === "completed") && !note)
       throw problem(422, "note_required", "Check the highlighted fields", undefined, {
-        errors: [{ field: "note", code: "note_required", message: "Add a note so the resident knows what's happening." }],
-      });
+        errors: [{ field: "note", code: "note_required", message: "Add a note so the resident knows what's happening." }] });
     if ((note ?? "").length > 1000)
       throw validation([{ field: "note", code: "too_long", message: "Keep the note under 1000 characters." }]);
     const uploads = readyUploads(campId, input.photoUploadIds ?? []);
@@ -1047,8 +997,7 @@ export const maintenanceMock: MaintenanceApi = {
           to: input.scheduledVisit
             ? `${input.scheduledVisit.date} ${input.scheduledVisit.start}–${input.scheduledVisit.end}`
             : "Not scheduled",
-          actor,
-        }),
+          actor }),
       );
       if (input.scheduledVisit) {
         emailMember(r, r.requesterId, "status_change", `Visit scheduled for ${r.reference}`);
@@ -1099,8 +1048,7 @@ export const maintenanceMock: MaintenanceApi = {
         {
           field: "reason",
           code: "length",
-          message: role === "household" ? "Tell the team what still isn't working." : "Say why the request is being reopened.",
-        },
+          message: role === "household" ? "Tell the team what still isn't working." : "Say why the request is being reopened." },
       ]);
     const from = r.status;
     r.status = "reopened";
@@ -1128,8 +1076,7 @@ export const maintenanceMock: MaintenanceApi = {
       from: "completed",
       to: "closed",
       note: "Confirmed fixed by the household.",
-      actor: actorOf(v, role),
-    });
+      actor: actorOf(v, role) });
     notify(r, "maintenance.status", v.person.name, { statusLabel: "Closed" });
     return { request: project(r, role, v.person.id), entry };
   },
@@ -1175,8 +1122,7 @@ export const maintenanceMock: MaintenanceApi = {
           {
             field: "body",
             code: "required",
-            message: body.length > 4000 ? "Keep the message under 4000 characters." : "Write a message or attach a file.",
-          },
+            message: body.length > 4000 ? "Keep the message under 4000 characters." : "Write a message or attach a file." },
         ]);
       const uploads = readyUploads(campId, input.attachmentUploadIds);
       const message: MaintenanceMessage = {
@@ -1192,12 +1138,10 @@ export const maintenanceMock: MaintenanceApi = {
               : "#",
           name: up.fileName,
           contentType: up.contentType,
-          size: up.size,
-        })),
+          size: up.size })),
         author: { id: v.person.id, name: v.person.name, role: actorOf(v, role).role },
         via: "app",
-        createdAt: nowIso(),
-      };
+        createdAt: nowIso() };
       db().messages.push({ ...message, requestId: r.id });
       r.readBy[v.person.id] = [...(r.readBy[v.person.id] ?? []), message.id];
       r.updatedAt = message.createdAt;
@@ -1230,8 +1174,7 @@ export const maintenanceMock: MaintenanceApi = {
     const entry = addEntry(r, {
       type: "photo",
       note: `${uploads.length} photo${uploads.length === 1 ? "" : "s"} added.`,
-      actor: actorOf(v, role),
-    });
+      actor: actorOf(v, role) });
     notify(r, "maintenance.photos", v.person.name);
     return { photos: r.photos, entry };
   },
@@ -1261,8 +1204,7 @@ export const maintenanceMock: MaintenanceApi = {
           active: c.active,
           open: mine.filter((r) => OPEN.includes(r.status)).length,
           inProgress: mine.filter((r) => r.status === "in_progress").length,
-          overdue: mine.filter((r) => isOverdue(r)).length,
-        };
+          overdue: mine.filter((r) => isOverdue(r)).length };
       });
   },
 
@@ -1296,8 +1238,7 @@ export const maintenanceMock: MaintenanceApi = {
           recipientIds: input.recipientIds,
           inboxIds: input.inboxIds,
           escalationRecipientIds: input.escalationRecipientIds,
-          emailTypes: input.emailTypes,
-        }
+          emailTypes: input.emailTypes }
       : input;
     validateRule(
       campId,
@@ -1350,8 +1291,7 @@ export const maintenanceMock: MaintenanceApi = {
       inboxes: rule.inboxIds
         .map((iid) => db().inboxes.find((x) => x.id === iid))
         .filter((x): x is StoredInbox => Boolean(x))
-        .map((x) => ({ id: x.id, name: x.name, email: x.email, status: x.status, willSend: x.status === "verified" })),
-    };
+        .map((x) => ({ id: x.id, name: x.name, email: x.email, status: x.status, willSend: x.status === "verified" })) };
   },
   async sendRoutingTestEmail(session, campId, ruleId) {
     await delay();
@@ -1377,8 +1317,7 @@ export const maintenanceMock: MaintenanceApi = {
           recipient: { id: x.t.id, email: x.t.email, kind: x.kind },
           ruleId: rule.id,
           type: "test",
-          subject: `Test email from rule ${rule.isDefault ? "Default" : rule.name}`,
-        }).id,
+          subject: `Test email from rule ${rule.isDefault ? "Default" : rule.name}` }).id,
     );
     const skipped = targets
       .filter((x) => x.t.status !== "verified")
@@ -1405,8 +1344,7 @@ export const maintenanceMock: MaintenanceApi = {
     if (errors.length) throw validation(errors);
     if (db().recipients.some((x) => x.campId === campId && x.email === email))
       throw problem(409, "duplicate", "Conflict", "This address is already a recipient.", {
-        errors: [{ field: "email", code: "duplicate", message: "This address is already a recipient." }],
-      });
+        errors: [{ field: "email", code: "duplicate", message: "This address is already a recipient." }] });
     const rec: StoredRecipient = { id: id("rcp"), campId, name, email, status: "pending_verification", version: 1 };
     db().recipients.push(rec);
     verificationEmail(campId, rec, "recipient");
@@ -1479,8 +1417,7 @@ export const maintenanceMock: MaintenanceApi = {
     if (errors.length) throw validation(errors);
     if (db().inboxes.some((x) => x.campId === campId && x.email === email))
       throw problem(409, "duplicate", "Conflict", "This address is already a shared inbox.", {
-        errors: [{ field: "email", code: "duplicate", message: "This address is already a shared inbox." }],
-      });
+        errors: [{ field: "email", code: "duplicate", message: "This address is already a shared inbox." }] });
     const box: StoredInbox = {
       id: id("inb"),
       campId,
@@ -1488,8 +1425,7 @@ export const maintenanceMock: MaintenanceApi = {
       email,
       status: "pending_verification",
       useAsReplyTo: input.useAsReplyTo,
-      version: 1,
-    };
+      version: 1 };
     db().inboxes.push(box);
     verificationEmail(campId, box, "inbox");
     return toInbox(box);
@@ -1553,8 +1489,7 @@ export const maintenanceMock: MaintenanceApi = {
           subject: d.subject,
           status: deliveryStatus(d, now),
           ...(d.error && deliveryStatus(d, now) === d.outcome ? { error: d.error } : {}),
-          ...(d.linkToken ? { previewLink: `/m/${d.linkToken}` } : {}),
-        };
+          ...(d.linkToken ? { previewLink: `/m/${d.linkToken}` } : {}) };
       });
     if (query.status) rows = rows.filter((d) => d.status === query.status);
     if (query.type) rows = rows.filter((d) => d.type === query.type);
@@ -1566,8 +1501,7 @@ export const maintenanceMock: MaintenanceApi = {
     return {
       items: rows.slice(offset, offset + limit),
       nextCursor: offset + limit < rows.length ? String(offset + limit) : null,
-      total: rows.length,
-    };
+      total: rows.length };
   },
   async retryRoutingDelivery(session, campId, deliveryId) {
     await delay();
@@ -1592,8 +1526,7 @@ export const maintenanceMock: MaintenanceApi = {
       type: d.type,
       subject: d.subject,
       linkToken: d.linkToken,
-      outcome: "delivered",
-    });
+      outcome: "delivered" });
     return { deliveryId: row.id };
   },
   async routingInbound(session, campId) {
@@ -1639,8 +1572,7 @@ export const maintenanceMock: MaintenanceApi = {
     if (link.acknowledgedAt)
       throw conflict("already_acknowledged", "This request was already acknowledged.", {
         acknowledgedAt: link.acknowledgedAt,
-        by: link.acknowledgedBy,
-      });
+        by: link.acknowledgedBy });
     link.acknowledgedAt = nowIso();
     link.acknowledgedBy = link.email;
     return { acknowledgedAt: link.acknowledgedAt };
@@ -1660,8 +1592,7 @@ export const maintenanceMock: MaintenanceApi = {
     }
     link.usedAt = nowIso();
     return { email: maskEmail(link.email), camp: { name: store().camps.find((c) => c.id === link.campId)?.name ?? "your camp" } };
-  },
-};
+  } };
 
 function assignOne(v: Viewer, r: StoredRequest, input: { assigneeId: string | null; note?: string }, version: number) {
   if (DONE.includes(r.status)) throw conflict("request_closed", "This request is closed, so it can't be assigned.");
@@ -1728,6 +1659,5 @@ function externalSummary(r: StoredRequest, link: StoredLink) {
     description: r.description,
     createdAt: r.createdAt,
     ...(link.acknowledgedAt ? { acknowledgedAt: link.acknowledgedAt } : {}),
-    acknowledgedByYou: Boolean(link.acknowledgedAt),
-  };
+    acknowledgedByYou: Boolean(link.acknowledgedAt) };
 }

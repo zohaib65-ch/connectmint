@@ -3,10 +3,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDaysIcon, ChevronRightIcon, MapIcon, MegaphoneIcon } from "lucide-react";
+import { ArrowRightIcon, CalendarDaysIcon, ChevronRightIcon, MapIcon, MegaphoneIcon } from "lucide-react";
 import { navIcons } from "@/components/layout/nav";
 import { ButtonLink } from "@/components/shared/ButtonLink";
-import { SectionCard } from "@/components/shared/data/SectionCard";
 import { DateText } from "@/components/shared/display/DateText";
 import { StatusBadge } from "@/components/shared/display/StatusBadge";
 import { DateBlock } from "@/components/shared/feeds/DateBlock";
@@ -70,14 +69,8 @@ export async function TodaySection({ campId, base, timeZone }: Ctx) {
 export async function NoticesSection({ campId, base, timeZone }: Ctx) {
   const result = await getHomeNotices(campId);
   return (
-    <SectionCard
-      title="Notices"
-      action={
-        <Link href={`${base}/messages`} className="text-sm font-medium underline-offset-4 hover:underline">
-          All announcements
-        </Link>
-      }
-    >
+    <section aria-labelledby="notices-title" className="space-y-3">
+      <SectionHeader id="notices-title" title="Notices" href={`${base}/messages`} linkLabel="All announcements" />
       {!result.ok ? (
         <RetryError title="We couldn't load notices. Try again." requestId={result.problem.requestId} />
       ) : (
@@ -94,20 +87,24 @@ export async function NoticesSection({ campId, base, timeZone }: Ctx) {
           );
         })()
       )}
-    </SectionCard>
+    </section>
   );
 }
 
 /** Section header (client design): purple semibold heading with an optional "View … →" link. */
 function SectionHeader({ id, title, href, linkLabel }: { id: string; title: string; href?: string; linkLabel?: string }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex min-h-11 items-center justify-between gap-3">
       <h2 id={id} className="text-lg font-semibold text-primary">
         {title}
       </h2>
       {href && linkLabel ? (
-        <Link href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">
-          {linkLabel} <span aria-hidden>&nbsp;→</span>
+        <Link
+          href={href}
+          className="group inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline [&>svg]:transition-transform hover:[&>svg]:translate-x-0.5"
+        >
+          {linkLabel}
+          <ArrowRightIcon aria-hidden className="ms-1 size-4" />
         </Link>
       ) : null}
     </div>
@@ -142,7 +139,7 @@ export async function ComingUpSection({ campId, base, timeZone }: Ctx) {
           }
         />
       ) : (
-        <ul className="grid gap-2 xl:grid-cols-2" aria-label="Coming up">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3" aria-label="Coming up">
           {obligations.map((o) => (
             <li key={o.id}>
               <Link
@@ -161,7 +158,10 @@ export async function ComingUpSection({ campId, base, timeZone }: Ctx) {
                     </span>
                   ) : null}
                 </span>
-                <ChevronRightIcon aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                <ChevronRightIcon
+                  aria-hidden
+                  className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                />
               </Link>
             </li>
           ))}
@@ -219,7 +219,10 @@ export async function QuickLinksSection({ campId, base }: Ctx) {
               >
                 <span
                   aria-hidden
-                  className={cn("flex size-11 items-center justify-center rounded-tile", l.key === "bus" ? "bg-highlight-soft" : "bg-secondary")}
+                  className={cn(
+                    "flex size-11 items-center justify-center rounded-tile",
+                    l.key === "bus" ? "bg-highlight-soft" : "bg-secondary",
+                  )}
                 >
                   <Icon className="size-5 text-primary" />
                 </span>
@@ -245,32 +248,29 @@ export async function MapSection({ campId, base, timeZone, campName }: Ctx) {
   if (!result.ok) return <RetryError title="We couldn't load the camp map. Try again." requestId={result.problem.requestId} />;
   const map = result.data.map;
   return (
-    <SectionCard
-      title="Camp map"
-      action={
-        map ? (
-          <ButtonLink href={`${base}/map`} variant="outline" size="sm" className="h-11">
-            Open map
-          </ButtonLink>
-        ) : undefined
-      }
-    >
+    <section aria-labelledby="camp-map-title" className="space-y-3">
+      <SectionHeader id="camp-map-title" title="Camp map" href={map ? `${base}/map` : undefined} linkLabel="Open map" />
       {map ? (
-        <>
+        <Link
+          href={`${base}/map`}
+          className="block overflow-hidden rounded-card border bg-card shadow-card transition-colors hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
           <Image
             src={map.previewImageUrl}
             alt={`Map of ${campName}`}
             width={640}
             height={400}
             unoptimized
-            className="h-auto w-full rounded-control border bg-muted"
+            className="h-auto w-full bg-muted"
           />
-          <p className="mt-2 text-[13px] text-muted-foreground">Version of {formatInZone(map.versionDate, "dayMonth", timeZone)}</p>
-        </>
+          <p className="border-t px-4 py-3 text-[13px] text-muted-foreground">
+            Version of {formatInZone(map.versionDate, "dayMonth", timeZone)}
+          </p>
+        </Link>
       ) : (
         <EmptyState icon={MapIcon} title="No map yet" description="Your camp map shows here once your camp admin publishes one." />
       )}
-    </SectionCard>
+    </section>
   );
 }
 

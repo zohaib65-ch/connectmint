@@ -12,6 +12,7 @@ export const roleLabels: Record<RoleKey, string> = {
   camp_admin: "Camp admin",
   coordinator: "Coordinator",
   bus_volunteer: "Bus volunteer",
+  bus_personnel: "Bus personnel",
   household_staff: "Household staff",
   maintenance_crew: "Maintenance crew",
   platform_admin: "Platform admin",
@@ -55,9 +56,14 @@ export const roleGrants: Record<RoleKey, string[]> = {
     "notices.send",
     "finance.view",
     "reports.view",
+    "documents.manage",
+    "rewards.manage",
+    "feedback.manage",
   ],
   coordinator: ["coordinator.access"],
   bus_volunteer: ["bus.shift.claim"],
+  // Scoped `bus.operate` grants (manifest and live status for their buses) are added per bus by the adapter.
+  bus_personnel: [],
   household_staff: ["staff.workspace"],
   maintenance_crew: ["crew.workspace"],
   platform_admin: ["platform.access"],
@@ -68,10 +74,14 @@ export const committeeChairGrants = ["committee.manage", "event.create", "financ
 export const committeeMemberGrants = ["committee.view", "event.create"];
 
 /** Coordinator delegation areas and their full-control keys. */
-export const coordinatorAreaGrants: Record<"social" | "children" | "bus" | "maintenance" | "moderation", string[]> = {
+export const coordinatorAreaGrants: Record<"social" | "children" | "bus" | "maintenance" | "moderation" | "facilities", string[]> = {
   maintenance: ["maintenance.manage"],
+  facilities: ["facility.manage"],
   moderation: ["moderation.manage"],
   social: ["event.create", "event.publish", "members.manage", "calendar.manage", "notices.send", "documents.manage", "reports.view"],
   children: ["committee.manage", "event.create", "notices.send", "documents.manage"],
   bus: ["bus.coordinate", "bus.term.manage", "bus.shift.assign", "bus.approve", "notices.send", "reports.view"],
 };
+
+/** The assistant bus coordinator: runs the day, the roster, approvals and notices; terms, rules and routes stay read-only. */
+export const busAssistantGrants = ["bus.coordinate", "bus.shift.assign", "bus.approve", "notices.send"];

@@ -46,11 +46,16 @@ export const urgencyBadge: Record<Urgency, { status: StatusKey; label: string }>
   low: { status: "draft", label: "Low urgency" },
 };
 
-export const urgencyOptions: { value: Urgency; title: string; description: string }[] = [
-  { value: "low", title: "Low", description: "Can wait a week" },
-  { value: "normal", title: "Normal", description: "Within a few days" },
-  { value: "high", title: "High", description: "Affects daily life" },
-  { value: "emergency", title: "Emergency", description: "Safety risk or major leak" },
+export const urgencyOptions: {
+  value: Urgency;
+  title: string;
+  description: string;
+  tone: "success" | "info" | "attention" | "destructive";
+}[] = [
+  { value: "low", title: "Low", description: "Can wait a week", tone: "success" },
+  { value: "normal", title: "Normal", description: "Within a few days", tone: "info" },
+  { value: "high", title: "High", description: "Affects daily life", tone: "attention" },
+  { value: "emergency", title: "Emergency", description: "Safety risk or major leak", tone: "destructive" },
 ];
 
 export const weekdays: { value: Weekday; label: string; long: string }[] = [

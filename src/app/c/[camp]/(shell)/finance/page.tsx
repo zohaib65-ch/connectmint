@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SpendingLimitNote } from "@/features/finance/components/shared/SpendingLimitNote";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { AskAssistantLink } from "@/features/ai";
 import { OfflineBanner } from "@/components/shared/states/OfflineBanner";
 import { getDashboard, getFinanceContext } from "@/features/finance/api";
 import { OnlineGuard, type ExportScopeOption } from "@/features/finance/components/dashboard/common";
@@ -58,6 +59,11 @@ export default function FinanceDashboardPage({ params, searchParams }: { params:
             <OfflineBanner />
             <OnlineGuard message="Budgets need a connection so the figures are current. Reconnect to view them.">
               {limits.spendingLimit ? <SpendingLimitNote limit={limits.spendingLimit} className="mb-4" /> : null}
+              {ctx.camp.features.includes("ai") ? (
+                <div className="mb-4">
+                  <AskAssistantLink href={`${ctx.base}/assistant/finance-assistant`} label="Ask the Finance Assistant" />
+                </div>
+              ) : null}
               <Dashboard
                 campId={ctx.campId}
                 base={ctx.base}

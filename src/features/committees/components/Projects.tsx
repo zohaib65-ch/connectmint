@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonPlaceholder } from "@/components/shared/media/InitialsAvatar";
 import { EllipsisVerticalIcon, FolderKanbanIcon, PlusIcon, SearchIcon, WifiOffIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -16,7 +17,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { Label } from "@/components/ui/label";
@@ -34,20 +41,15 @@ import { priorityLabels, projectStatusLabels } from "../copy";
 import { ProjectDialog } from "./ProjectDialog";
 import { MetaLine } from "@/components/shared/display/MetaLine";
 
-const initials = (n: string) =>
-  n
-    .split(/\s+/)
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
 export function Owners({ owners }: { owners: PersonRef[] }) {
   return (
     <AvatarGroup aria-label={owners.map((o) => o.name).join(", ")}>
       {owners.slice(0, 3).map((o) => (
         <Avatar key={o.id} className="size-7">
-          <AvatarFallback title={o.name}>{initials(o.name)}</AvatarFallback>
+          <AvatarFallback title={o.name} className="bg-muted">
+            <PersonPlaceholder />
+          </AvatarFallback>
         </Avatar>
       ))}
       {owners.length > 3 ? <AvatarGroupCount className="size-7 text-xs">+{owners.length - 3}</AvatarGroupCount> : null}
@@ -61,7 +63,11 @@ export function ProjectStatusBadge({ status }: { status: ProjectStatus }) {
 }
 
 export function PriorityBadge({ priority }: { priority: Project["priority"] }) {
-  return <Badge variant={priority === "high" ? "destructive" : priority === "medium" ? "secondary" : "outline"}>{priorityLabels[priority]}</Badge>;
+  return (
+    <Badge variant={priority === "high" ? "destructive" : priority === "medium" ? "secondary" : "outline"}>
+      {priorityLabels[priority]}
+    </Badge>
+  );
 }
 
 function Deadline({ p, today, timeZone }: { p: Project; today: string; timeZone: string }) {
@@ -134,7 +140,9 @@ export function Projects({
     );
 
   const problemText = (code: string, detail?: string) =>
-    code === "version_mismatch" ? "This project changed. The board shows the latest version." : (detail ?? "We couldn't do that. Try again.");
+    code === "version_mismatch"
+      ? "This project changed. The board shows the latest version."
+      : (detail ?? "We couldn't do that. Try again.");
 
   const move = async (p: Project, status: "not_started" | "in_progress") => {
     const r = await updateProjectAction(campId, committee.id, p.id, { status }, p.version);
@@ -152,7 +160,11 @@ export function Projects({
       toast.add({ title: confirm.action === "complete" ? "Project completed" : "Project archived", type: "success" });
       setConfirm(null);
     } else {
-      toast.add({ title: confirm.action === "complete" ? "Couldn't complete the project" : "Couldn't archive the project", description: problemText(r.problem.code, r.problem.detail), type: "error" });
+      toast.add({
+        title: confirm.action === "complete" ? "Couldn't complete the project" : "Couldn't archive the project",
+        description: problemText(r.problem.code, r.problem.detail),
+        type: "error",
+      });
       setConfirm(null);
     }
     router.refresh();
@@ -218,8 +230,18 @@ export function Projects({
   );
 
   const columns: { key: string; label: string; match: (p: Project) => boolean; empty: string }[] = [
-    { key: "not_started", label: "Not started", match: (p) => p.status === "not_started" || p.stage === "not_started", empty: "No projects waiting to start." },
-    { key: "in_progress", label: "In progress", match: (p) => p.status === "in_progress" || p.stage === "in_progress", empty: "No projects in progress." },
+    {
+      key: "not_started",
+      label: "Not started",
+      match: (p) => p.status === "not_started" || p.stage === "not_started",
+      empty: "No projects waiting to start.",
+    },
+    {
+      key: "in_progress",
+      label: "In progress",
+      match: (p) => p.status === "in_progress" || p.stage === "in_progress",
+      empty: "No projects in progress.",
+    },
     { key: "completed", label: "Completed", match: (p) => p.status === "completed", empty: "No completed projects." },
   ];
   const archived = projects.filter((p) => p.status === "archived");
@@ -254,7 +276,9 @@ export function Projects({
               <PlusIcon aria-hidden />
               New project
             </Button>
-            {!active ? <span className="text-[13px] text-muted-foreground">This committee is paused. Reactivate it to start projects.</span> : null}
+            {!active ? (
+              <span className="text-[13px] text-muted-foreground">This committee is paused. Reactivate it to start projects.</span>
+            ) : null}
           </span>
         ) : null}
       </div>
@@ -292,7 +316,13 @@ export function Projects({
                     { value: "low", label: "Low" },
                   ]}
                 />
-                <FilterSelect id="f-owner" label="Owner" value={draft.ownerId ?? ""} onChange={(v) => set("ownerId", v)} options={members.map((m) => ({ value: m.person.id, label: m.person.name }))} />
+                <FilterSelect
+                  id="f-owner"
+                  label="Owner"
+                  value={draft.ownerId ?? ""}
+                  onChange={(v) => set("ownerId", v)}
+                  options={members.map((m) => ({ value: m.person.id, label: m.person.name }))}
+                />
                 <FilterSelect
                   id="f-deadline"
                   label="Deadline"
@@ -305,7 +335,12 @@ export function Projects({
                   ]}
                 />
                 <div className="flex min-h-11 items-center gap-3">
-                  <Checkbox id="f-archived" checked={draft.archived === "true"} onCheckedChange={(on) => set("archived", on ? "true" : "")} aria-labelledby="f-archived-l" />
+                  <Checkbox
+                    id="f-archived"
+                    checked={draft.archived === "true"}
+                    onCheckedChange={(on) => set("archived", on ? "true" : "")}
+                    aria-labelledby="f-archived-l"
+                  />
                   <Label id="f-archived-l" htmlFor="f-archived">
                     Show archived
                   </Label>
@@ -335,7 +370,12 @@ export function Projects({
             { id: "priority", header: "Priority", cell: (p) => <PriorityBadge priority={p.priority} /> },
             { id: "owners", header: "Owners", cell: (p) => <Owners owners={p.owners} /> },
             { id: "deadline", header: "Deadline", cell: (p) => <Deadline p={p} today={today} timeZone={timeZone} /> },
-            { id: "tasks", header: "Tasks", align: "end", cell: (p) => <span className="tabular">{`${p.taskCounts.done} of ${p.taskCounts.total}`}</span> },
+            {
+              id: "tasks",
+              header: "Tasks",
+              align: "end",
+              cell: (p) => <span className="tabular">{`${p.taskCounts.done} of ${p.taskCounts.total}`}</span>,
+            },
             { id: "updated", header: "Updated", cell: (p) => <DateText value={p.updatedAt} format="relative" timeZone={timeZone} /> },
             { id: "menu", header: "Actions", align: "end", cell: menu },
           ]}
@@ -374,7 +414,9 @@ export function Projects({
                     <span className="tabular text-muted-foreground">{items.length}</span>
                   </h3>
                   <ScrollArea className="max-h-[70vh]">
-                    <div className="space-y-3 pr-1">{items.length ? items.map(card) : <p className="text-sm text-muted-foreground">{col.empty}</p>}</div>
+                    <div className="space-y-3 pr-1">
+                      {items.length ? items.map(card) : <p className="text-sm text-muted-foreground">{col.empty}</p>}
+                    </div>
                   </ScrollArea>
                 </section>
               );
@@ -424,7 +466,9 @@ export function Projects({
         onOpenChange={(o) => !o && setConfirm(null)}
         title={confirm?.action === "archive" ? `Archive '${confirm.project.title}'?` : `Mark '${confirm?.project.title ?? ""}' complete?`}
         description={
-          confirm?.action === "archive" ? "It moves out of the board. You can restore it from archived projects." : "Everyone on the committee sees it as completed."
+          confirm?.action === "archive"
+            ? "It moves out of the board. You can restore it from archived projects."
+            : "Everyone on the committee sees it as completed."
         }
         footer={
           <>
@@ -444,7 +488,19 @@ export function Projects({
   );
 }
 
-function FilterSelect({ id, label, value, onChange, options }: { id: string; label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
+function FilterSelect({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: { value: string; label: string }[];
+}) {
   const all = [{ value: "", label: "Any" }, ...options];
   return (
     <div className="space-y-1.5">

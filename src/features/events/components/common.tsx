@@ -111,7 +111,7 @@ export function ControlledConfirm({
         {reason ? (
           <Field data-invalid={Boolean(error)}>
             <FieldLabel htmlFor="confirm-reason">{reason.label}</FieldLabel>
-            <Textarea id="confirm-reason" value={text} aria-invalid={Boolean(error)} onChange={(e) => setText(e.target.value)} rows={3} />
+            <Textarea placeholder="Add a reason" id="confirm-reason" value={text} aria-invalid={Boolean(error)} onChange={(e) => setText(e.target.value)} rows={3} />
             {error ? <FieldError>{error}</FieldError> : null}
           </Field>
         ) : null}

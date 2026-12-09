@@ -139,7 +139,7 @@ export function Reports({ ctx, report }: { ctx: Ctx; report: CommitteeReport }) 
             onValueChange={(v) => v && router.push(`${pathname}?fiscalYear=${v}`)}
           >
             <SelectTrigger aria-label="Fiscal year" className="h-11 w-48">
-              <SelectValue />
+              <SelectValue placeholder="Choose one" />
             </SelectTrigger>
             <SelectContent>
               {report.fiscalYears.map((y) => (

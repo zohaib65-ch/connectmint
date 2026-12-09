@@ -126,7 +126,7 @@ export function ReportDialog({ open, onOpenChange, onSubmit, subject = "post", e
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor={`${formId}-details`}>Details {category === "other" ? "" : "(optional)"}</FieldLabel>
-              <Textarea {...field} id={`${formId}-details`} rows={4} aria-invalid={fieldState.invalid} />
+              <Textarea placeholder="Tell us what’s wrong" {...field} id={`${formId}-details`} rows={4} aria-invalid={fieldState.invalid} />
               {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
             </Field>
           )}

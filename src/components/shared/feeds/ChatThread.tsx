@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Marker, MarkerContent } from "@/components/ui/marker";
 import {
   MessageScroller,
@@ -24,6 +24,14 @@ export type ChatThreadProps = ChatMessageActions & {
   lastReadId?: string;
   pinnedIds?: string[];
   className?: string;
+  /** "Seen" / "Seen by {n}" under the latest own message. */
+  seen?: { messageId: string; label: ReactNode } | null;
+  /** A message to highlight (search results, `?around=`). */
+  highlightId?: string;
+  /** Shown instead of the list when there are no messages. */
+  empty?: ReactNode;
+  /** Above the first message: "Load earlier messages". */
+  before?: ReactNode;
 };
 
 export function ChatThread(props: ChatThreadProps) {
@@ -34,7 +42,7 @@ export function ChatThread(props: ChatThreadProps) {
   );
 }
 
-function ThreadBody({ messages, currentUserId, timeZone, lastReadId, pinnedIds = [], className, ...actions }: ChatThreadProps) {
+function ThreadBody({ messages, currentUserId, timeZone, lastReadId, pinnedIds = [], className, seen, highlightId, empty, before, ...actions }: ChatThreadProps) {
   const { scrollToEnd } = useMessageScroller();
   const scrollable = useMessageScrollerScrollable();
   const [unseen, setUnseen] = useState(0);
@@ -53,6 +61,10 @@ function ThreadBody({ messages, currentUserId, timeZone, lastReadId, pinnedIds =
     if (scrollable.end) setUnseen((n) => n + added.length);
   }, [lastId, messages, currentUserId, scrollable.end]);
 
+  useEffect(() => {
+    if (highlightId) document.getElementById(`msg-${highlightId}`)?.scrollIntoView({ block: "center" });
+  }, [highlightId]);
+
   const atEnd = !scrollable.end;
   const visibleUnseen = atEnd ? 0 : unseen;
   if (atEnd && unseen !== 0) setUnseen(0);
@@ -64,6 +76,8 @@ function ThreadBody({ messages, currentUserId, timeZone, lastReadId, pinnedIds =
     <MessageScroller className={className}>
       <MessageScrollerViewport aria-label="Messages">
         <MessageScrollerContent className="gap-4 p-4">
+          {before}
+          {messages.length === 0 && empty ? empty : null}
           {messages.map((message, i) => {
             const day = localDateInZone(message.sentAt, timeZone);
             const newDay = i === 0 || localDateInZone(messages[i - 1]!.sentAt, timeZone) !== day;
@@ -85,6 +99,8 @@ function ThreadBody({ messages, currentUserId, timeZone, lastReadId, pinnedIds =
                     own={message.author.id === currentUserId}
                     pinned={pinnedIds.includes(message.id)}
                     timeZone={timeZone}
+                    highlight={message.id === highlightId}
+                    footer={seen && seen.messageId === message.id ? seen.label : undefined}
                     {...actions}
                   />
                 </MessageScrollerItem>

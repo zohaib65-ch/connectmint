@@ -1,26 +1,25 @@
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { OfflineBanner } from "@/components/shared/states/OfflineBanner";
+import { AuthBrandPanel } from "@/components/layout/AuthBrandPanel";
 
-/** Public auth chrome: lockup header, offline banner and a top-aligned (mobile) or centred (desktop) column. */
+/** Public auth chrome: split screen with the shared brand panel on the left and the page content on the right. */
 export function AuthFrame({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col bg-background">
       <OfflineBanner />
-      <header className="px-4 py-5 md:px-8">
-        <span className="inline-flex items-center gap-2 font-heading text-lg font-semibold">
-          <span aria-hidden className="flex size-8 items-center justify-center rounded-control bg-primary text-sm text-primary-foreground">
-            CM
-          </span>
-          ConnectMint
-        </span>
-      </header>
-      <main
-        id="main"
-        className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-stretch gap-8 px-4 pb-12 md:px-8 lg:flex-row lg:items-start lg:justify-center lg:gap-12 lg:pt-8"
-      >
-        {children}
-        {aside}
-      </main>
+      <div className="grid flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <AuthBrandPanel />
+        <main id="main" className="flex min-w-0 flex-col items-center px-4 py-6 md:px-8 lg:py-12">
+          <header className="mb-6 self-start lg:hidden">
+            <BrandLogo />
+          </header>
+          <div className="flex w-full max-w-[440px] flex-col gap-6 lg:my-auto [&>section]:lg:max-w-none">
+            {children}
+            {aside}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

@@ -104,13 +104,13 @@ export function VerifyForm({ next }: { next: string | null }) {
       ) : null}
       <form noValidate onSubmit={submit} className="space-y-6">
         <OtpField name="code" control={form.control} label="Verification code" />
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between [&>span]:w-full sm:[&>span]:w-auto [&>span>button]:w-full">
+        <div className="[&>span]:w-full [&>span>button]:w-full">
           <SubmitButton pending={pending} size="lg" disabled={blocked} disabledReason={online ? undefined : OFFLINE}>
             Verify email
           </SubmitButton>
         </div>
       </form>
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col items-center gap-1 border-t pt-4 sm:flex-row sm:justify-between">
         <ResendCodeButton
           label="Send a new code"
           waitingLabel="Send a new code in"

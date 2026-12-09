@@ -36,7 +36,7 @@ export function RecurrenceField<T extends FieldValues>({ name, control, label, d
               <FieldLabel htmlFor={`${field.name}-freq`}>Repeats</FieldLabel>
               <Select items={freqOptions} value={value.freq} onValueChange={(freq) => freq && set({ freq: freq as Recurrence["freq"] })}>
                 <SelectTrigger id={`${field.name}-freq`} className="w-full" aria-invalid={fieldState.invalid}>
-                  <SelectValue />
+                  <SelectValue placeholder="Choose one" />
                 </SelectTrigger>
                 <SelectContent>
                   {freqOptions.map((o) => (
@@ -71,7 +71,7 @@ export function RecurrenceField<T extends FieldValues>({ name, control, label, d
             {value.freq === "custom" ? (
               <Field>
                 <FieldLabel htmlFor={`${field.name}-interval`}>Every how many days</FieldLabel>
-                <Input
+                <Input placeholder="2"
                   id={`${field.name}-interval`}
                   inputMode="numeric"
                   value={value.interval ?? ""}
@@ -96,7 +96,7 @@ export function RecurrenceField<T extends FieldValues>({ name, control, label, d
                     }
                   >
                     <SelectTrigger id={`${field.name}-end`} className="w-full">
-                      <SelectValue />
+                      <SelectValue placeholder="Choose one" />
                     </SelectTrigger>
                     <SelectContent>
                       {endOptions.map((o) => (
@@ -111,7 +111,7 @@ export function RecurrenceField<T extends FieldValues>({ name, control, label, d
                 {end === "count" ? (
                   <Field>
                     <FieldLabel htmlFor={`${field.name}-count`}>Number of times</FieldLabel>
-                    <Input
+                    <Input placeholder="10"
                       id={`${field.name}-count`}
                       inputMode="numeric"
                       value={value.count ?? ""}

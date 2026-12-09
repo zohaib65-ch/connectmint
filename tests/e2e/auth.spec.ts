@@ -32,7 +32,7 @@ const unique = (p: string) => `e2e.${p}.${Date.now()}.${Math.random().toString(3
 test("AUTH-01 sign in: validation, wrong password, lockout, rate limit, success @acceptance", async ({ page }, info) => {
   const errors = trackConsole(page);
   await page.goto("/login");
-  await expect(page.getByRole("heading", { level: 1, name: "Sign in to ConnectMint" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in to CollabMint" })).toBeVisible();
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Enter your email address.")).toBeVisible();
   await expect(page.getByText("Enter your password.")).toBeVisible();
@@ -55,7 +55,7 @@ test("AUTH-01 sign in: validation, wrong password, lockout, rate limit, success 
 
   await page.reload();
   await page.getByLabel("Email").fill("noor.haddad@alder.example");
-  await page.getByLabel("Password", { exact: true }).fill("connectmint-demo");
+  await page.getByLabel("Password", { exact: true }).fill("collabmint-demo");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/c\/alder\/home$/, { timeout: 30_000 });
   expect(errors, errors.join("\n")).toEqual([]);
@@ -108,7 +108,7 @@ test("AUTH-04 invitation states and existing account @acceptance", async ({ page
   await page.getByLabel("Password", { exact: true }).fill("long enough password");
   await page.getByRole("checkbox").click();
   await page.getByRole("button", { name: "Create account and join" }).click();
-  await expect(page.getByText("You already have a ConnectMint account with this email.")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("You already have a CollabMint account with this email.")).toBeVisible({ timeout: 15_000 });
 
   await page.goto("/invite/inv-expired-9c1x");
   await expect(page.getByText("This invitation has expired")).toBeVisible({ timeout: 15_000 });
@@ -123,7 +123,7 @@ test("AUTH-04 invitation states and existing account @acceptance", async ({ page
 test("AUTH-06, AUTH-07, AUTH-05, AUTH-08: register, verify, join with a code @acceptance", async ({ page }, info) => {
   const errors = trackConsole(page);
   await page.goto("/register");
-  await expect(page.getByRole("heading", { level: 1, name: "Set up ConnectMint for your camp" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Set up CollabMint for your camp" })).toBeVisible();
   await expectAccessible(page);
   await shot(page, "AUTH-06", info.project.name);
 
@@ -170,7 +170,7 @@ test("AUTH-06, AUTH-07, AUTH-05, AUTH-08: register, verify, join with a code @ac
 test("AUTH-08 empty state for a verified user with no community", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Email").fill("lena.fischer@example.com");
-  await page.getByLabel("Password", { exact: true }).fill("connectmint-demo");
+  await page.getByLabel("Password", { exact: true }).fill("collabmint-demo");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/communities$/, { timeout: 30_000 });
   await expect(page.getByText("Your communities show here")).toBeVisible({ timeout: 15_000 });

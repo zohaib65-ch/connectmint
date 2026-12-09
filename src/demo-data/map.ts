@@ -24,8 +24,8 @@ export type SeedMapVersion = MapVersion & {
 const aiko = { id: "u_aiko", name: "Aiko Tanaka" };
 const eleanor = { id: "u_eleanor", name: "Eleanor Whitfield" };
 
-export const seedMapVersions = (): SeedMapVersion[] => [
-  // Alder Grove: published image map, an older superseded image, a draft PDF and one still processing.
+export const seedMapVersions: SeedMapVersion[] = [
+  // Stephanie: published image map, an older superseded image, a draft PDF and one still processing.
   {
     id: "mapv_alder_2025",
     campId: "camp_alder",

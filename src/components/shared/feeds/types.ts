@@ -10,8 +10,10 @@ export type FeedAttachment = {
   id: string;
   name: string;
   url: string;
-  kind: "image" | "video" | "file";
+  kind: "image" | "video" | "audio" | "file";
   sizeLabel?: string;
+  durationSeconds?: number;
+  alt?: string;
 };
 
 export type ChatMessage = {
@@ -26,7 +28,19 @@ export type ChatMessage = {
   reactions: FeedReaction[];
   attachments: FeedAttachment[];
   pending?: PendingState;
+  /** Removed by a group moderator: shown as "Removed by a moderator". */
+  removedByModerator?: boolean;
+  /** Official announcement (channels, group announcements). */
+  announcement?: "normal" | "urgent";
+  /** From someone the viewer blocked: collapsed behind "Show". */
+  fromBlocked?: boolean;
+  sticker?: { url: string; label: string };
+  /** Failure reason for a pending message that couldn't send. */
+  error?: string;
 };
+
+/** Extra entries for a message's action menu (pin, report, copy, block…). */
+export type ChatMenuAction = { label: string; onSelect: () => void; destructive?: boolean; disabled?: boolean };
 
 export type MediaItem = {
   id: string;
@@ -50,6 +64,8 @@ export type Poll = {
   closed: boolean;
   myVotes: string[];
   totalVoters: number;
+  /** Multiple choice only: the most options a voter may pick. */
+  maxChoices?: number;
 };
 
 export type FeedEvent = {

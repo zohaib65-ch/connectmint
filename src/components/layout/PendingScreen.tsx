@@ -13,7 +13,7 @@ export function PendingScreen({ section: id, base }: { section: SectionId; base:
       <EmptyState
         icon={ConstructionIcon}
         title={`${section.title} isn't available yet`}
-        description={`This part of ConnectMint is still being built, so there's nothing to show here yet. Screens: ${section.screens.join(", ")}.`}
+        description={`This part of CollabMint is still being built, so there's nothing to show here yet. Screens: ${section.screens.join(", ")}.`}
         action={
           <ButtonLink href={`${base}/home`} variant="outline">
             Go to Home

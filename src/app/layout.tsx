@@ -11,9 +11,11 @@ const display = Red_Hat_Display({ subsets: ["latin"], variable: "--font-display"
 const text = Red_Hat_Text({ subsets: ["latin"], variable: "--font-text", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "ConnectMint", template: "%s | ConnectMint" },
+  title: { default: "CollabMint", template: "%s – CollabMint" },
   description: "Your camp's notices, calendar, bus duty, committees and neighbours in one place.",
-  applicationName: "ConnectMint",
+  applicationName: "CollabMint",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  openGraph: { siteName: "CollabMint", images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "CollabMint by Ellamintal" }] },
 };
 
 export const viewport: Viewport = {

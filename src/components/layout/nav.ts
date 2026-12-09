@@ -25,6 +25,17 @@ import {
   UsersRoundIcon,
   WalletIcon,
   WrenchIcon,
+  SparklesIcon,
+  LayoutDashboardIcon,
+  UserCogIcon,
+  MailPlusIcon,
+  PaletteIcon,
+  FlagIcon,
+  ReceiptIcon,
+  DownloadIcon,
+  LockIcon,
+  KeyRoundIcon,
+  NetworkIcon,
   type LucideIcon,
 } from "lucide-react";
 
@@ -52,6 +63,19 @@ export const navIcons = {
   wall: NewspaperIcon,
   groups: HandshakeIcon,
   household: HousePlusIcon,
+  // Reserved for the Connect AI entry point (design-system.md § Iconography).
+  assistant: SparklesIcon,
+  // Camp admin sidebar.
+  overview: LayoutDashboardIcon,
+  users: UserCogIcon,
+  invitations: MailPlusIcon,
+  branding: PaletteIcon,
+  moderation: FlagIcon,
+  billing: ReceiptIcon,
+  exports: DownloadIcon,
+  security: LockIcon,
+  permissions: KeyRoundIcon,
+  delegations: NetworkIcon,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIconName = keyof typeof navIcons;

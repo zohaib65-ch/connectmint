@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonPlaceholder } from "@/components/shared/media/InitialsAvatar";
 import { mainSideGrid } from "@/components/shared/layout-classes";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronDownIcon, EllipsisVerticalIcon, ListChecksIcon } from "lucide-react";
@@ -35,7 +36,14 @@ import { useOnline } from "@/hooks/use-online";
 import type { AuditEntry, Member, Project, ProjectDetail as ProjectDetailData, Task } from "@/lib/api/domains/committees/types";
 import { enqueue, listOutbox, onOutboxChange, replay, updateItem, type OutboxItem } from "@/lib/offline/outbox";
 import { cn } from "@/lib/utils";
-import { createTaskAction, deleteTaskAction, tickTaskAction, transitionProjectAction, updateProjectAction, updateTaskAction } from "../actions";
+import {
+  createTaskAction,
+  deleteTaskAction,
+  tickTaskAction,
+  transitionProjectAction,
+  updateProjectAction,
+  updateTaskAction,
+} from "../actions";
 import { auditActionLabels } from "../copy";
 import { taskSchema, type TaskValues } from "../schemas";
 import { PriorityBadge, ProjectStatusBadge } from "./Projects";
@@ -44,13 +52,6 @@ import { ProjectDialog } from "./ProjectDialog";
 type TickPayload = { committeeId: string; projectId: string; taskId: string; done: boolean; clientTimestamp: string };
 type Queued = { state: "queued" | "syncing" | "failed"; error?: string; outboxId: string };
 
-const initials = (n: string) =>
-  n
-    .split(/\s+/)
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
 const OFFLINE = "You're offline. Connect to change the project. You can still tick tasks.";
 
@@ -105,7 +106,9 @@ export function ProjectDetail({
 
   const flush = useCallback(async () => {
     await replay(async (item) => {
-      if (item.kind !== "task_tick" || item.campId !== campId) return { ok: false, error: "Skipped", retryable: true };
+      // Group to-do ticks share the "task_tick" kind; they carry a groupId instead of a committeeId.
+      if (item.kind !== "task_tick" || item.campId !== campId || !(item.payload as Partial<TickPayload>).committeeId)
+        return { ok: false, error: "Skipped", retryable: true };
       const p = item.payload as TickPayload;
       const r = await tickTaskAction(campId, p.committeeId, p.projectId, p.taskId, p.done, p.clientTimestamp);
       if (r.ok) return { ok: true };
@@ -164,7 +167,11 @@ export function ProjectDetail({
       router.refresh();
     });
 
-  const completeReason = openDep ? `Waiting on '${openDep.title}'` : openTasks.length ? `Finish the ${openTasks.length} open ${openTasks.length === 1 ? "task" : "tasks"} first` : null;
+  const completeReason = openDep
+    ? `Waiting on '${openDep.title}'`
+    : openTasks.length
+      ? `Finish the ${openTasks.length} open ${openTasks.length === 1 ? "task" : "tasks"} first`
+      : null;
 
   const taskRow = (t: Task) => {
     const q = queued[t.id];
@@ -198,7 +205,9 @@ export function ProjectDetail({
             {t.assignee ? (
               <span className="inline-flex items-center gap-1">
                 <Avatar className="size-5">
-                  <AvatarFallback className="text-[10px]">{initials(t.assignee.name)}</AvatarFallback>
+                  <AvatarFallback className="text-[10px] bg-muted">
+                    <PersonPlaceholder />
+                  </AvatarFallback>
                 </Avatar>
                 {t.assignee.name}
               </span>
@@ -228,7 +237,9 @@ export function ProjectDetail({
         {t.canEdit && !closed ? (
           <ItemActions>
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-11" aria-label={`Actions for ${t.title}`} disabled={!online} />}>
+              <DropdownMenuTrigger
+                render={<Button variant="ghost" size="icon" className="size-11" aria-label={`Actions for ${t.title}`} disabled={!online} />}
+              >
                 <EllipsisVerticalIcon aria-hidden />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -254,9 +265,15 @@ export function ProjectDetail({
         ) : null}
         {openTasks.length ? <ItemGroup className="rounded-card border">{openTasks.map(taskRow)}</ItemGroup> : null}
         {!tasks.length ? (
-          <EmptyState icon={ListChecksIcon} title="Tasks show here" description="Break this project into steps so people know what to do." />
+          <EmptyState
+            icon={ListChecksIcon}
+            title="Tasks show here"
+            description="Break this project into steps so people know what to do."
+          />
         ) : null}
-        {!closed ? <AddTask campId={campId} committeeId={committeeId} projectId={project.id} online={online} first={!tasks.length} /> : null}
+        {!closed ? (
+          <AddTask campId={campId} committeeId={committeeId} projectId={project.id} online={online} first={!tasks.length} />
+        ) : null}
         {doneTasks.length ? (
           <Collapsible>
             <CollapsibleTrigger render={<Button variant="ghost" className="min-h-11" />}>
@@ -288,7 +305,11 @@ export function ProjectDetail({
           <AlertDescription>This project is waiting on &apos;{openDep.title}&apos;.</AlertDescription>
         </Alert>
       ) : null}
-      {project.dependsOn.length ? <ul className="space-y-2">{project.dependsOn.map(depLink)}</ul> : <p className="text-muted-foreground">Doesn&apos;t depend on other projects.</p>}
+      {project.dependsOn.length ? (
+        <ul className="space-y-2">{project.dependsOn.map(depLink)}</ul>
+      ) : (
+        <p className="text-muted-foreground">Doesn&apos;t depend on other projects.</p>
+      )}
       {project.neededBy.length ? (
         <>
           <h3 className="mt-4 mb-2 text-sm font-semibold">Needed by</h3>
@@ -303,7 +324,10 @@ export function ProjectDetail({
       <MetaList
         items={[
           { label: "Owners", value: project.owners.map((o) => o.name).join(", ") },
-          { label: "Deadline", value: project.deadline ? <DateText value={project.deadline} format="date" timeZone={timeZone} /> : "No deadline" },
+          {
+            label: "Deadline",
+            value: project.deadline ? <DateText value={project.deadline} format="date" timeZone={timeZone} /> : "No deadline",
+          },
           { label: "Created by", value: project.createdBy.name },
           { label: "Created on", value: <DateText value={project.createdAt} format="date" timeZone={timeZone} /> },
           { label: "Last updated", value: <DateText value={project.updatedAt} format="relative" timeZone={timeZone} /> },
@@ -354,7 +378,9 @@ export function ProjectDetail({
           ) : null}
           {project.canEdit ? (
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="outline" size="icon" className="size-11" aria-label="Project actions" disabled={!online} />}>
+              <DropdownMenuTrigger
+                render={<Button variant="outline" size="icon" className="size-11" aria-label="Project actions" disabled={!online} />}
+              >
                 <EllipsisVerticalIcon aria-hidden />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -363,7 +389,9 @@ export function ProjectDetail({
                 {project.status === "completed" || project.status === "not_started" ? (
                   <DropdownMenuItem onClick={() => transition("archive")}>Archive project</DropdownMenuItem>
                 ) : null}
-                {project.status === "archived" ? <DropdownMenuItem onClick={() => transition("restore")}>Restore project</DropdownMenuItem> : null}
+                {project.status === "archived" ? (
+                  <DropdownMenuItem onClick={() => transition("restore")}>Restore project</DropdownMenuItem>
+                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
@@ -420,7 +448,19 @@ export function ProjectDetail({
   );
 }
 
-function AddTask({ campId, committeeId, projectId, online, first }: { campId: string; committeeId: string; projectId: string; online: boolean; first: boolean }) {
+function AddTask({
+  campId,
+  committeeId,
+  projectId,
+  online,
+  first,
+}: {
+  campId: string;
+  committeeId: string;
+  projectId: string;
+  online: boolean;
+  first: boolean;
+}) {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -497,7 +537,9 @@ function EditTaskDialog({
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const deadlineLabel = project.deadline
-    ? new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${project.deadline}T00:00:00Z`))
+    ? new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(
+        new Date(`${project.deadline}T00:00:00Z`),
+      )
     : undefined;
   const form = useForm<TaskValues>({
     resolver: zodResolver(taskSchema(project.deadline, deadlineLabel)),
@@ -506,12 +548,22 @@ function EditTaskDialog({
   void timeZone;
   const save = form.handleSubmit((v) =>
     start(async () => {
-      const r = await updateTaskAction(campId, committeeId, project.id, task.id, { title: v.title.trim(), assigneeId: v.assigneeId || null, dueDate: v.dueDate || null }, task.version);
+      const r = await updateTaskAction(
+        campId,
+        committeeId,
+        project.id,
+        task.id,
+        { title: v.title.trim(), assigneeId: v.assigneeId || null, dueDate: v.dueDate || null },
+        task.version,
+      );
       if (!r.ok) {
         if (r.problem.status === 422) {
           const rest = applyServerErrors(form, r.problem);
           if (rest.length) setError(rest.join(" "));
-        } else setError(r.problem.status === 412 ? "This task changed. Close and try again." : (r.problem.detail ?? "We couldn't save the task."));
+        } else
+          setError(
+            r.problem.status === 412 ? "This task changed. Close and try again." : (r.problem.detail ?? "We couldn't save the task."),
+          );
         return;
       }
       toast.add({ title: "Task updated", type: "success" });

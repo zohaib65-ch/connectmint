@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { placeholderFor } from "./placeholder";
 
 const FieldIdPrefix = createContext("");
 
@@ -60,7 +61,7 @@ export function TextField<T extends FieldValues>({
             type={type}
             autoComplete={autoComplete}
             inputMode={inputMode}
-            placeholder={placeholder}
+            placeholder={placeholder ?? placeholderFor(label, { type, inputMode })}
             aria-invalid={fieldState.invalid}
           />
           {description ? <FieldDescription>{description}</FieldDescription> : null}
@@ -77,7 +78,8 @@ export function TextareaField<T extends FieldValues>({
   label,
   description,
   rows = 4,
-}: BaseFieldProps<T> & { rows?: number }) {
+  placeholder,
+}: BaseFieldProps<T> & { rows?: number; placeholder?: string }) {
   const idp = useFieldIdPrefix();
   return (
     <Controller
@@ -86,7 +88,7 @@ export function TextareaField<T extends FieldValues>({
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={idp + field.name}>{label}</FieldLabel>
-          <Textarea {...field} value={field.value ?? ""} id={idp + field.name} rows={rows} aria-invalid={fieldState.invalid} />
+          <Textarea {...field} value={field.value ?? ""} id={idp + field.name} rows={rows} placeholder={placeholder ?? placeholderFor(label, { textarea: true })} aria-invalid={fieldState.invalid} />
           {description ? <FieldDescription>{description}</FieldDescription> : null}
           {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
         </Field>

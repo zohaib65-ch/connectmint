@@ -1,3 +1,4 @@
+import { svgPhoto } from "@/lib/api/mock/demo-utils";
 import { BRAND } from "@/lib/brand-colors";
 import "server-only";
 import { publishedEvent } from "../events/mock";
@@ -10,7 +11,7 @@ import { addBlock, blockedBy, blocksOf, removeBlock, whoBlocked } from "../../mo
 import { extraHouseholds, extraPeople } from "@/demo-data/directory";
 import { privacyOf } from "../privacy/mock";
 import type { WallApi } from "./contract";
-import { seedAnswers, seedComments, seedPosts, seedReports, svgPhoto, timerPosts } from "@/demo-data/wall";
+import { seedAnswers, seedComments, seedPosts, seedReports, timerPosts } from "@/demo-data/wall";
 import {
   WALL_REACTIONS,
   type AuditEntry,
@@ -26,8 +27,7 @@ import {
   type WallPoll,
   type WallPost,
   type WallPostKind,
-  type WallReaction,
-} from "./types";
+  type WallReaction } from "./types";
 
 type Session = Parameters<typeof accessIn>[0];
 type Reactions = Map<WallReaction, Set<string>>;
@@ -116,7 +116,9 @@ const db = defineDomainStore("wall", () => {
       kind: p.kind,
       body: p.body,
       mentions: p.mentions ?? [],
-      attachments: p.attachments ?? [],
+      attachments: (p.attachments ?? []).map(({ illustration, ...a }) =>
+        illustration ? { ...a, url: svgPhoto(illustration.label, BRAND[illustration.sky], BRAND[illustration.ground]) } : a,
+      ),
       poll: p.poll && {
         question: p.poll.question,
         options: p.poll.options.map((label, i) => ({ id: `${p.id}_o${i + 1}`, label })),
@@ -124,8 +126,7 @@ const db = defineDomainStore("wall", () => {
         anonymous: p.poll.anonymous,
         closesAt: p.poll.closesInHours ? now + p.poll.closesInHours * HOUR : undefined,
         closed: Boolean(p.poll.closed),
-        votes: new Map(Object.entries(p.poll.votes).map(([who, idx]) => [who, idx.map((i) => `${p.id}_o${i + 1}`)])),
-      },
+        votes: new Map(Object.entries(p.poll.votes).map(([who, idx]) => [who, idx.map((i) => `${p.id}_o${i + 1}`)])) },
       eventId: p.eventId,
       pinned: Boolean(p.pinned),
       pinnedAt: createdAt,
@@ -136,8 +137,7 @@ const db = defineDomainStore("wall", () => {
       createdAt,
       updatedAt: createdAt,
       version: 1,
-      removed: false,
-    });
+      removed: false });
   }
   const comments = new Map<string, CommentRec>();
   for (const c of seedComments) {
@@ -153,8 +153,7 @@ const db = defineDomainStore("wall", () => {
       edited: Boolean(c.edited),
       deleted: Boolean(c.deleted),
       createdAt: now - c.minutesAgo * MIN,
-      version: 1,
-    });
+      version: 1 });
   }
 
   const moderation = new Map<string, ModRec>();
@@ -166,8 +165,7 @@ const db = defineDomainStore("wall", () => {
         actor: { id: r.decidedBy, name: nameOf(r.decidedBy) },
         action: r.status,
         reason: r.reason,
-        at: new Date(now - (r.decidedHoursAgo ?? 1) * HOUR).toISOString(),
-      });
+        at: new Date(now - (r.decidedHoursAgo ?? 1) * HOUR).toISOString() });
     }
     moderation.set(r.id, {
       id: r.id,
@@ -181,13 +179,11 @@ const db = defineDomainStore("wall", () => {
         reporterId: x.reporterId,
         category: x.category,
         details: x.details,
-        createdAt: now - x.hoursAgo * HOUR,
-      })),
+        createdAt: now - x.hoursAgo * HOUR })),
       status: r.status ?? "open",
       history,
       version: 1,
-      race: Boolean(r.race),
-    });
+      race: Boolean(r.race) });
   }
   return {
     posts,
@@ -197,8 +193,7 @@ const db = defineDomainStore("wall", () => {
     postTimes: new Map<string, number[]>(),
     lastRead: new Map<string, number>(),
     timerIndex: new Map<string, number>(),
-    seq: 0,
-  };
+    seq: 0 };
 });
 
 // ---- People ----
@@ -222,8 +217,7 @@ function memberOf(campId: string, id: string): Member | null {
       houseNumber: privacy.fields.houseNumber ? house : undefined,
       minor: false,
       acceptsMessages: privacy.messageAudience === "everyone",
-      wallAccess: m.roles.some((r) => r === "resident" || r === "camp_admin" || r === "coordinator"),
-    };
+      wallAccess: m.roles.some((r) => r === "resident" || r === "camp_admin" || r === "coordinator") };
   }
   const extra = extraPeople.find((p) => p.id === id);
   if (!extra || campId !== "camp_alder") return null;
@@ -233,8 +227,7 @@ function memberOf(campId: string, id: string): Member | null {
     houseNumber: extra.fields.includes("houseNumber") ? extraHouseholds.find((h) => h.id === extra.householdId)?.houseNumber : undefined,
     minor: Boolean(extra.minor),
     acceptsMessages: extra.messageAudience === "everyone",
-    wallAccess: !extra.minor,
-  };
+    wallAccess: !extra.minor };
 }
 
 function ref(campId: string, id: string): PersonRef {
@@ -278,8 +271,7 @@ function rateLimit(personId: string) {
   if (times.length >= RATE_MAX) {
     const retryAfter = Math.ceil((RATE_WINDOW - (now - (times[0] ?? now))) / 1000);
     throw problem(429, "rate_limited", "Slow down", `You're posting a lot right now. Try again in ${retryAfter} seconds.`, {
-      current: { retryAfter },
-    });
+      current: { retryAfter } });
   }
   times.push(now);
   db().postTimes.set(personId, times);
@@ -306,8 +298,7 @@ function reactionsOut(r: Reactions, me: string): ReactionCount[] {
   return WALL_REACTIONS.filter((k) => (r.get(k)?.size ?? 0) > 0).map((k) => ({
     reaction: k,
     count: r.get(k)!.size,
-    mine: r.get(k)!.has(me),
-  }));
+    mine: r.get(k)!.has(me) }));
 }
 
 function pollOut(p: PostRec, me: string): WallPoll | undefined {
@@ -321,15 +312,13 @@ function pollOut(p: PostRec, me: string): WallPoll | undefined {
     options: poll.options.map((o) => ({
       id: o.id,
       label: o.label,
-      ...(reveal ? { votes: [...poll.votes.values()].filter((v) => v.includes(o.id)).length } : {}),
-    })),
+      ...(reveal ? { votes: [...poll.votes.values()].filter((v) => v.includes(o.id)).length } : {}) })),
     multiple: poll.multiple,
     anonymous: poll.anonymous,
     closesAt: poll.closesAt ? new Date(poll.closesAt).toISOString() : undefined,
     closed: poll.closed,
     myVote,
-    ...(reveal ? { totalVotes: poll.votes.size } : {}),
-  };
+    ...(reveal ? { totalVotes: poll.votes.size } : {}) };
 }
 
 function visibleComments(postId: string, viewer: string, campId: string): CommentRec[] {
@@ -365,9 +354,7 @@ function postOut(p: PostRec, viewer: string, moderator: boolean): WallPost {
       canEdit: mine,
       canDelete: mine || moderator,
       canModerate: moderator,
-      canMessageAuthor: !mine && Boolean(author?.acceptsMessages),
-    },
-  };
+      canMessageAuthor: !mine && Boolean(author?.acceptsMessages) } };
 }
 
 function commentOut(c: CommentRec, viewer: string, moderator: boolean, withReplies: boolean): WallComment {
@@ -392,9 +379,7 @@ function commentOut(c: CommentRec, viewer: string, moderator: boolean, withRepli
       canEdit: mine && !c.deleted,
       canDelete: !c.deleted && (mine || moderator),
       canModerate: moderator,
-      canMessageAuthor: !mine && Boolean(author?.acceptsMessages),
-    },
-  };
+      canMessageAuthor: !mine && Boolean(author?.acceptsMessages) } };
 }
 
 function repliesOf(c: CommentRec, viewer: string): CommentRec[] {
@@ -451,8 +436,7 @@ function attachmentsFrom(campId: string, uploadIds: string[] = []): WallAttachme
       name: upload.fileName,
       size: upload.size,
       width: type === "image" ? 800 : undefined,
-      height: type === "image" ? 600 : undefined,
-    };
+      height: type === "image" ? 600 : undefined };
   });
 }
 
@@ -476,10 +460,10 @@ const fire = (campId: string, type: string, data: unknown, actor?: string) =>
 
 // ---- Timer: a new post every 30 seconds while someone has read the wall in the last 5 minutes ----
 
-const timerFlag = globalThis as unknown as { __connectmintWallTimer?: ReturnType<typeof setInterval> };
+const timerFlag = globalThis as unknown as { __collabmintWallTimer?: ReturnType<typeof setInterval> };
 
 function ensureTimer() {
-  if (process.env.NODE_ENV === "test" || timerFlag.__connectmintWallTimer) return;
+  if (process.env.NODE_ENV === "test" || timerFlag.__collabmintWallTimer) return;
   const handle = setInterval(() => {
     try {
       const state = db();
@@ -509,8 +493,7 @@ function ensureTimer() {
           createdAt: now,
           updatedAt: now,
           version: 1,
-          removed: false,
-        });
+          removed: false });
         fire(campId, "post.created", { postId: id, authorId: seed.authorId, version: 1 }, nameOf(seed.authorId));
       }
     } catch {
@@ -518,7 +501,7 @@ function ensureTimer() {
     }
   }, TIMER_MS);
   (handle as { unref?: () => void }).unref?.();
-  timerFlag.__connectmintWallTimer = handle;
+  timerFlag.__collabmintWallTimer = handle;
 }
 
 // ---- Moderation helpers ----
@@ -562,8 +545,7 @@ function itemOut(m: ModRec): ModerationItem {
     firstReportedAt: new Date(Math.min(...m.reports.map((r) => r.createdAt))).toISOString(),
     status: m.status,
     contentState: content.state,
-    postId: content.postId,
-  };
+    postId: content.postId };
 }
 
 /**
@@ -582,8 +564,7 @@ function revokeAfterFirstDecision(campId: string, personId: string) {
     topic: `user:${personId}`,
     type: "user.access",
     occurredAt: new Date().toISOString(),
-    data: { reason: "delegation_revoked" },
-  });
+    data: { reason: "delegation_revoked" } });
 }
 
 const isOpen = (s: ModerationStatus) => s === "open" || s === "escalated";
@@ -653,8 +634,7 @@ export const wallMock: WallApi = {
     return {
       pinned: pinned.map((p) => postOut(p, person.id, moderator)),
       items: page.map((p) => postOut(p, person.id, moderator)),
-      nextCursor: offset + limit < list.length ? String(offset + limit) : null,
-    };
+      nextCursor: offset + limit < list.length ? String(offset + limit) : null };
   },
 
   async createWallPost(session, campId, input, idempotencyKey) {
@@ -689,8 +669,7 @@ export const wallMock: WallApi = {
             anonymous: p.anonymous,
             closesAt,
             closed: false,
-            votes: new Map(),
-          };
+            votes: new Map() };
         }
       } else if (!body && attachments.length === 0) {
         errors.push({ field: "body", code: "required", message: "Write something or add a photo before posting." });
@@ -720,8 +699,7 @@ export const wallMock: WallApi = {
         createdAt: now,
         updatedAt: now,
         version: 1,
-        removed: false,
-      };
+        removed: false };
       state.posts.set(rec.id, rec);
       fire(campId, "post.created", { postId: rec.id, authorId: person.id, version: 1 }, person.name);
       return postOut(rec, person.id, moderator);
@@ -891,8 +869,7 @@ export const wallMock: WallApi = {
     return {
       items: top.slice(offset, offset + limit).map((c) => commentOut(c, person.id, moderator, true)),
       nextCursor: offset + limit < top.length ? String(offset + limit) : null,
-      total: top.length,
-    };
+      total: top.length };
   },
 
   async wallCommentReplies(session, campId, commentId, query) {
@@ -904,8 +881,7 @@ export const wallMock: WallApi = {
     const offset = Number(query.cursor ?? 0) || 0;
     return {
       items: all.slice(offset, offset + limit).map((r) => commentOut(r, person.id, moderator, false)),
-      nextCursor: offset + limit < all.length ? String(offset + limit) : null,
-    };
+      nextCursor: offset + limit < all.length ? String(offset + limit) : null };
   },
 
   async createWallComment(session, campId, postId, input, idempotencyKey) {
@@ -943,8 +919,7 @@ export const wallMock: WallApi = {
         edited: false,
         deleted: false,
         createdAt: Date.now(),
-        version: 1,
-      };
+        version: 1 };
       state.comments.set(rec.id, rec);
       fire(campId, "comment.created", { postId, commentId: rec.id, parentId }, person.name);
       fire(campId, "comment.count", { postId, count: commentCount(p, person.id) });
@@ -1037,15 +1012,14 @@ export const wallMock: WallApi = {
       capacity: e.capacity || undefined,
       going: e.going,
       status: "published",
-      official: e.official,
-    };
+      official: e.official };
   },
 
   async reportContent(session, campId, input) {
     await delay();
     const { person } = accessIn(session, campId);
     const categories: ReportCategory[] = ["spam", "harassment", "inappropriate", "misinformation", "safety", "other"];
-    const targets: ReportTargetType[] = ["wall_post", "wall_comment", "group_message", "feedback_idea", "feedback_comment", "profile"];
+    const targets: ReportTargetType[] = ["wall_post", "wall_comment", "message", "group_message", "feedback_idea", "feedback_comment", "profile", "marketplace_listing"];
     if (!targets.includes(input.targetType) || !input.targetId)
       throw validation([{ field: "targetType", code: "invalid", message: "Choose what you're reporting." }]);
     if (!categories.includes(input.category)) throw validation([{ field: "category", code: "required", message: "Choose a reason" }]);
@@ -1097,8 +1071,7 @@ export const wallMock: WallApi = {
         status: "open",
         history: [],
         version: 1,
-        race: false,
-      };
+        race: false };
       state.moderation.set(item.id, item);
     } else if (!isOpen(item.status)) {
       item.status = "open";
@@ -1114,8 +1087,7 @@ export const wallMock: WallApi = {
     const { person } = accessIn(session, campId);
     const entries = [...blocksOf(campId, person.id).entries()];
     return {
-      items: entries.sort((a, b) => b[1] - a[1]).map(([id, at]) => ({ person: ref(campId, id), blockedAt: new Date(at).toISOString() })),
-    };
+      items: entries.sort((a, b) => b[1] - a[1]).map(([id, at]) => ({ person: ref(campId, id), blockedAt: new Date(at).toISOString() })) };
   },
 
   async blockPerson(session, campId, personId) {
@@ -1172,12 +1144,10 @@ export const wallMock: WallApi = {
           reporter: ref(campId, r.reporterId),
           category: r.category,
           details: r.details,
-          createdAt: new Date(r.createdAt).toISOString(),
-        })),
+          createdAt: new Date(r.createdAt).toISOString() })),
       history: m.history,
       version: m.version,
-      viewer: { canEscalate: !admin && hasRole(access, "coordinator"), canReopen: admin },
-    };
+      viewer: { canEscalate: !admin && hasRole(access, "coordinator"), canReopen: admin } };
     return detail;
   },
 
@@ -1200,15 +1170,13 @@ export const wallMock: WallApi = {
         actor: ref(campId, "u_samir"),
         action: "kept",
         reason: "Free items are fine on the wall.",
-        at: new Date(Date.now() - 2 * MIN).toISOString(),
-      });
+        at: new Date(Date.now() - 2 * MIN).toISOString() });
     }
     if (!isOpen(m.status) || (m.status === "escalated" && !admin)) {
       const last = m.history.at(-1);
       throw conflict("already_decided", `${last?.actor.name ?? "Another moderator"} already decided this report.`, {
         by: last?.actor.name,
-        at: last?.at,
-      });
+        at: last?.at });
     }
     checkVersion(ifMatch, m.version);
     const action = input.action === "keep" ? "kept" : input.action === "remove" ? "removed" : "escalated";
@@ -1234,8 +1202,6 @@ export const wallMock: WallApi = {
       actor: ref(campId, person.id),
       action: "reopened",
       reason,
-      at: new Date().toISOString(),
-    });
+      at: new Date().toISOString() });
     return { item: itemOut(m), history: m.history };
-  },
-};
+  } };

@@ -66,7 +66,7 @@ export function RegisterForm({ mode }: { mode: RegisterMode }) {
       {problem?.code === "account_exists" ? (
         <FormAlert
           title="You already have an account"
-          message="You already have a ConnectMint account with this email. Sign in to accept the invitation."
+          message="You already have a CollabMint account with this email. Sign in to accept the invitation."
         >
           <ButtonLink href={`/login?next=${encodeURIComponent(`/invite/${invite ? mode.token : ""}`)}`} variant="outline" size="sm">
             Sign in

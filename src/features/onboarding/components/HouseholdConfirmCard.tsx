@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonPlaceholder } from "@/components/shared/media/InitialsAvatar";
 import { HomeIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -19,13 +20,6 @@ import type { HouseholdCorrection, MyHousehold } from "@/lib/api/domains/setup/t
 import { confirmHouseholdAction, requestCorrectionAction } from "../actions";
 
 const OFFLINE = "You're offline. Connect to confirm your household.";
-const initials = (n: string) =>
-  n
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
 /** ONB-01: house, adults and (guardians only) children to confirm. */
 export function HouseholdConfirmCard({
@@ -110,7 +104,9 @@ export function HouseholdConfirmCard({
                 <Item key={m.personId} variant="outline" size="sm">
                   <ItemMedia>
                     <Avatar>
-                      <AvatarFallback>{initials(m.name)}</AvatarFallback>
+                      <AvatarFallback className="bg-muted">
+                        <PersonPlaceholder />
+                      </AvatarFallback>
                     </Avatar>
                   </ItemMedia>
                   <ItemContent>

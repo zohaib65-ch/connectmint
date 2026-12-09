@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Centred single-column card with the ConnectMint lockup, title and body slot (docs/screens.md § Auth). */
+/** Centred single-column card with the CollabMint lockup, title and body slot (docs/screens.md § Auth). */
 export function AuthCard({
   title,
   description,
@@ -19,7 +19,11 @@ export function AuthCard({
   return (
     <section
       aria-labelledby="auth-title"
-      className={cn("w-full space-y-6 rounded-card border bg-card p-4 md:p-6 shadow-card", wide ? "lg:max-w-[440px]" : "lg:max-w-[400px]", className)}
+      className={cn(
+        "w-full space-y-6 rounded-card border bg-card p-4 md:p-6 shadow-card",
+        wide ? "lg:max-w-[440px]" : "lg:max-w-[400px]",
+        className,
+      )}
     >
       <div className="space-y-1">
         <h1 id="auth-title" className="text-2xl lg:text-[28px]">

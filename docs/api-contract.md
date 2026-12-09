@@ -1,6 +1,6 @@
 # API contract
 
-What the ConnectMint UI needs from the API. **This repo is frontend only:** the backend is built by a separate
+What the CollabMint UI needs from the API. **This repo is frontend only:** the backend is built by a separate
 team in another repository, and this file is our list for them to compare with their API. Every endpoint the UI
 calls is listed with method, path, request, response, errors and the screens that use it.
 
@@ -53,7 +53,7 @@ in-process mock adapter that implements this list.
   `detail` written for end users.
 - **Errors:** RFC 9457 `application/problem+json`:
   ```json
-  { "type": "https://api.connectmint.app/problems/shift-full", "title": "Shift is full",
+  { "type": "https://api.collabmint.app/problems/shift-full", "title": "Shift is full",
     "status": 409, "code": "shift_full", "detail": "This shift reached its 2 volunteers.",
     "requestId": "req_01H…", "errors": [{ "field": "date", "code": "too_early", "message": "…" }],
     "current": { } }
@@ -192,7 +192,7 @@ One section per module. The Screens column lists the screen IDs from [screens.md
 
 ## Service-layer method index (Phase 3 batch 1)
 
-How the endpoints below map to `ConnectMintApi` methods (`src/lib/api/contract.ts` and `src/lib/api/domains/*`).
+How the endpoints below map to `CollabMintApi` methods (`src/lib/api/contract.ts` and `src/lib/api/domains/*`).
 Where a built shape differs from the sections below, the built shape is listed here; the backend team's spec
 still wins when it arrives.
 
@@ -831,6 +831,23 @@ Shared shapes:
 | DELETE | `/camps/{campId}/channels/{channelId}/membership` | — | `204` | 409 `conflict` (required channel) | MSG-04 |
 
 
+### Messaging mock notes (batch 5)
+
+- Service-layer methods (`src/lib/api/domains/messaging`): inbox, markConversationRead, setConversationPreferences,
+  conversation, renameConversation, conversationMessages, sendMessage, editMessage, deleteMessage, toggleReaction,
+  searchConversation, conversationFiles, addConversationMembers, removeConversationMember, leaveConversation,
+  recipients, createConversation, channels, announcements, createChannel, updateChannel, setChannelMembership.
+- The inbox merges resident-group rows from the groups mock, so the Groups tab and the groups home agree.
+- Recipients: blocked people (either direction), minors outside the caller's household and crew never come back;
+  people whose privacy setting excludes the caller come back with `available: false` and "Not accepting new
+  messages"; an existing direct conversation comes back as `existingConversationId`.
+- Spam throttle: 8 messages per 20 seconds per person, then 429 `rate_limited` with `current.retryAfter`.
+- Channel managers are camp admins, or coordinators with `notices.send` (there is no `channels.manage` permission
+  key yet); only camp admins post urgent announcements. A coordinator choosing a camp-wide audience gets 403
+  `out_of_scope`.
+- Text messages typed offline are queued in the outbox (`message` kind) and replayed with their idempotency key.
+  Attachments, voice notes, edits, deletes and reactions need a connection.
+
 ### Requests for the backend team (events, approved 2026-12-05)
 
 - **New endpoint:** `GET /camps/{campId}/events/host-options`. It returns the hosts the caller may plan for, publish
@@ -940,6 +957,24 @@ Shared shapes:
 | PUT | `/camps/{campId}/groups/{groupId}/ai/consent` | `{ consented: boolean }` | same | 409 `conflict` (AI off); 423 | GRP-03 |
 | POST | `/camps/{campId}/groups/{groupId}/ai/summary` | `{ sinceMessageId? }` | `{ summary, basedOnCount, excludedCount, citations: [{ messageId }] }` (visible only to caller) | 403 `consent_required`; 409 `conflict` (AI off); 423; 429 | GRP-03 |
 | POST | `/camps/{campId}/groups/{groupId}/ai/suggestions` | `{ kind: "poll"\|"event_plan"\|"action_items" }` | `{ kind, draft }` (poll fields, event fields or to-do list; never saved) | 403 `consent_required`; 409; 423; 429 | GRP-03 |
+
+### Resident groups mock notes (batch 5)
+
+- **Backend request (approved 2026-12-08, not yet in the backend spec):** `GET /camps/{campId}/groups` also returns `invitations: [{ code, group: GroupSummary, invitedBy:
+  PersonRef, invitedAt }]` (direct invitations to the caller, for the groups home), and
+  `DELETE /camps/{campId}/groups/invites/{inviteCode}` declines one (`204`; 404 when it isn't the caller's). The
+  inviter isn't told.
+- Create rate limit: 3 groups per person per hour, then 429 `rate_limited` "You've created several groups recently.
+  Try again in {minutes} minutes."
+- Slow mode answers 429 `slow_mode` with `current.retryAfter`; admins and moderators are exempt. Pins cap at 10.
+- Child-safety reports skip the group queue and go to camp safeguarding as a `group_message` report on the wall
+  moderation queue. Group moderators only ever see reported messages and the context the reporter chose to include.
+- Scheduled messages are released when the group is next read. AI needs the Premium `ai` feature (all demo camps are
+  on Plus, so the screens show the plan gate) plus each member's consent; summaries count only consenting authors.
+- Demo races: the second "Garden" join request was already decided by another moderator; the "Finish line timer"
+  slot fills just before you claim it; invite code `EXPIRED1` answers 410.
+- To-do and list ticks typed offline are queued in the outbox (`task_tick` and `checklist_tick` kinds, with a
+  `scope` of `group_todo` or `group_list`) and replayed with their idempotency key.
 
 ## Facilities
 
@@ -1243,6 +1278,33 @@ Real-time topics used: `bus:{busId}:manifest:{date}:{dir}`, `bus:{busId}:status`
 `user:notifications` and `user:access`. Proposed additions: `bus:term:{termId}:duty` and `bus:coordinator` (see
 BUSD-24).
 
+### Bus duty mock notes (batch 6)
+
+- **Backend requests (approved by the product owner on 2026-12-09 as requests for the backend team; not yet in the
+  backend spec):**
+  - `GET …/bus/me`: the caller's bus context (`busStatus`, guardian, coordinator, `termManager`, personnel buses,
+    followed buses, current term, `aiAvailable`). Every BUS screen needs it to decide what to show.
+  - `GET …/bus/notices/options`: buses, routes, stops, schools and grades for the BUS-16 audience builder.
+  - `GET / PUT …/bus/supervision-rules`: `[{ underAge, adults }]`, the age-based adults-on-board rules on BUS-12.
+  - `GET …/bus/terms/{termId}/assistant/suggestions` and `POST …/suggestions/{id}/decision` `{ decision:
+    "accept"|"dismiss" }`: Bus Duty Assistant (Premium `ai`; 423 without it).
+  - `PUT /me/consents/bus_eta` `{ granted }`: volunteer consent for ETA sharing on BUS-07.
+- Real-time `bus:*` events reach only the bus's families, its authorised personnel, duty-eligible volunteers and
+  coordinators. Everyone else gets none (the mock filters per bus).
+- Releasing a shift inside the replacement deadline creates a `release` approval instead of releasing at once.
+- A swap needs the replacement to accept (`awaiting_replacement`), then the coordinator to approve. Approving any
+  change bumps the roster version of each bus involved and posts it to that bus channel; roster posts can't be deleted.
+- Live status: the same type on the same run within 15 minutes answers 409 `duplicate_status` with `current`.
+  Volunteers can post six types, personnel add `emergency`, coordinators can post all. ETA shows only when the route
+  allows it, the volunteer consented and sharing is on.
+- Manifest status changes made offline are queued (`manifest_status` outbox kind) only for volunteers checked in on
+  that run. Each carries the roster version and fails with 409 `roster_changed` if the roster moved on.
+- The assistant coordinator can approve, edit the roster and send notices; term, rules, routes and release settings
+  are read-only for them (403 `forbidden`).
+- Demo races: Bus 2 PM today has one place left; a blackout on a date with claimed shifts answers 409
+  `shifts_claimed` until confirmed; assigning a volunteer over the claim limit answers 409 `quota_cap` until
+  overridden with a reason.
+
 ## HomeConnect Lite and staff workspace
 
 Household-side paths (`/home-connect/…`) derive the household from the session and never take a household ID; any
@@ -1350,6 +1412,35 @@ household's adults and active staff; staff receive only events about records ass
 `checklist.run.updated`, `grocery.item.updated`, `grocery.list.updated`, `checkin.updated`, `leave.updated`;
 `data` carries IDs and status only, never free text.
 
+### HomeConnect mock notes (batch 7)
+
+**Status (2026-12-09):** every proposed HomeConnect field and endpoint below is approved by the client as a backend request.
+
+- **Proposed fields and endpoints (requests for the backend team):**
+  - `Recurrence.skipDates: string[]`: dates a series doesn't happen on (holidays, days away).
+  - `Employment.permissions: ("request_groceries" | "shop" | "view_meal_plan")[]`: what the staff member may do,
+    edited with "Edit role". Without `request_groceries` the staff request endpoint answers 403; without `shop` they
+    can't be a list's shopper (422 on `shopperId`).
+  - `MealEntry.ingredients: Ingredient[]`: kept with the dish so "Add ingredients to groceries" can prefill lines.
+  - `Occurrence.status` gains `completed` (done, no check needed). `Occurrence.assigneeOnLeave` (`approved` |
+    `pending`) and `leaveNote` flag a task whose assignee is on leave and whose series has no leave rule, so the
+    household sees "Reassign".
+  - `GET / POST …/home-connect/house-requests`, `PATCH …/house-requests/{id}` `{ status?, assigneeId?, note? }`
+    (If-Match): basic household maintenance, private to the household and separate from camp maintenance.
+  - `HouseholdSummary.assistant { plan: "premium" | "locked", suggestions[] }` and
+    `POST …/home-connect/assistant/suggestions/{id}/decision` `{ decision: "accept" | "dismiss" }`: Household
+    Assistant (Premium `ai`; 423 without it).
+  - Receipts: `allowDuplicate?: boolean` on the receipt body. A receipt whose file hash matches one already attached
+    answers 409 `duplicate_receipt` unless `allowDuplicate` is true.
+  - Staff check-in on a day of approved full-day leave answers 409 `on_leave`; on an unscheduled day without a note,
+    422 `note_required`.
+- Household endpoints derive the household from the session: another household's ids answer 404, and admins without a
+  household role get 403 with the private-household copy.
+- Offline: checklist ticks (`checklist_tick`), task-step ticks (`task_tick`), purchase ticks (`purchase_tick`) and
+  check-ins (`staff_check_in`) are queued with the tap time (`clientAt`) and an Idempotency-Key. Every HomeConnect outbox
+  item carries `domain: "home_connect"` and `staff`, so committee and group ticks (same `task_tick` kind) are never
+  replayed by HomeConnect screens, or the other way round.
+
 ## Maintenance
 
 Camp-scoped paths are relative to `/camps/{campId}`. Deep-link paths (`/maintenance-links/…`) are public and sit
@@ -1431,6 +1522,43 @@ Shared shapes:
 > **Request for the backend team (maintenance, approved 2026-12-05):** delivery log types add `confirmation`,
 > `assignment` and `message_reply`. `Delivery` adds `subject` and `previewLink`. `/m/*` deep-link pages are sent with
 > `Referrer-Policy: no-referrer` and `Cache-Control: no-store`.
+### Batch 8 mock notes (proposed additions, requests for the backend team)
+
+Approved by the client on 2026-12-09 as requests for the backend team (D-077).
+
+- **Facilities:** `BookingInput.equipmentIds` and `eventId` (linked camp event); `FacilitySummary.equipment`
+  (names and statuses for directory cards); `Facility.booking` (rules the form mirrors) and `Facility.linkableEvents`;
+  upload purpose `facility_photo`.
+- **Documents:** `DocumentRoot.shared` (documents shared with the caller from folders they can't open);
+  `NewDocumentInput.allowDuplicate` with `409 duplicate_file` (instead of `uploads.duplicateOf`); `DocumentDetail.previewUrl`
+  and `folderArchived`; `GET …/documents/principals?forId=root` for root-level folders. Upload purpose `document` accepts
+  PDF, images, SVG, text, CSV and Office files up to 50 MB.
+- **Rewards:** `Redemption.status` gains `approved` (approved, not yet handed over; points stay held). `heldPoints`
+  counts pending and approved redemptions. `409 price_changed` carries `current.pointsCost`; `409 insufficient_points`
+  carries `current.balance`.
+- **Marketplace:** `GET /camps/{campId}/marketplace/facets` → `{ services, languages, roles }` from verified data, for
+  the filter options. `429 rate_limited` carries `current.retryAfterSeconds`. Report target `marketplace_listing` is
+  added to `POST /camps/{campId}/reports`.
+- **Feedback:** `IdeaSummary.voteBlockedReason` (per-row reason so the list's vote control can be disabled with the
+  same copy as the detail page); `EffectiveSettings.moderation`; `409 duplicate` carries `current.candidates`.
+  Surveys: `Survey.estimatedMinutes`; `myStatus` on the list and detail; scale questions use `scaleLabels` for the
+  end labels; survey answers are `{ questionId, value: string | string[] }`.
+- **Maintenance reports (MNT-07):** `GET /camps/{campId}/maintenance/reports?from&to` → `{ from, to, totals: { received,
+  completed, openNow, overdueNow, medianHours, reopened }, weeks: { weekStart, received, completed }[], byCategory,
+  byLocation, byCrew }`; `GET …/reports/export?from&to` → `{ fileName, csv }` (house numbers only, no names). The spec
+  says "no charting library"; the client asked for Chart.js, so the weekly chart uses `AppChart` with a data table
+  under it.
+- **Feedback management (FBK-04, with FBK-05 folded in):** settings add `duplicateDetection: "off" | "fewer" |
+  "more"`; `GET …/feedback/settings` returns `{ voting, moderation, duplicateDetection, categories, version }`. Managed
+  surveys carry `audience` as one key (`"all"` or `"committee:{id}"`), `responseCount`, `audienceCount` and
+  `questionsLocked`; `409 already_published` and `409 not_published` (close or results on a draft). Managed polls
+  carry `audience: string[]` and `totalVotes`. Residents never see scheduled polls or draft and scheduled surveys.
+  The mock reports 180 for "All residents".
+- **Rewards (RWD-02 folded into RWD-01):** `POST …/redemptions/{id}/decision` also accepts `decision: "approve"`
+  (pending → approved; points stay held); `fulfil` works from pending or approved; `decline` needs a reason of 5 to
+  300 characters and adds a linked reversal. A manager can't decide their own redemption (`403
+  self_adjustment_prohibited`).
+
 ## Connect AI
 
 All endpoints need the `ai` feature (423 `plan_locked` otherwise) and return only data from this camp that the
@@ -1693,3 +1821,45 @@ Shapes:
 | GET | `/platform/support/tickets/{ticketId}` | — | `Ticket` with `messages` | 403 | PLT-06 |
 | PATCH | `/platform/support/tickets/{ticketId}` | `{ assigneeId?, status? }`; If-Match | `Ticket` | 403, 412, 422 | PLT-06 |
 | POST | `/platform/support/tickets/{ticketId}/messages` | `{ body, internal }` | `201 { id, author, body, internal, createdAt }` (non-internal replies are emailed to camp admins) | 403, 422 | PLT-06 |
+
+### Connect AI mock notes (batch 9)
+
+- Streaming: the UI reads the answer's events with `aiStream(conversationId, messageId, cursor)` (a server-side relay of
+  the POST's `text/event-stream`, see D-079). One extra event, `chart { AiChart }`, carries Community Insights charts
+  before `message.completed`; `AiChart` is `{ type: "bar" | "line", title, labels, series: { label, data }[], format }`.
+- `AiAction` adds `doneLabel` (the toast verb), `audience` (emergency alerts) and `shares: { what: string[], with }`
+  (private information). `Agent` adds `cannotDo: string[]` and `audienceLabel`, used on first use and in the role
+  denial.
+- `POST /camps/{campId}/ai/transcriptions` also takes `conversationId`, so the transcript lands in the conversation
+  that started it.
+- Proposed for ADM-17: `GET` / `PUT /camps/{campId}/ai/retention` `{ conversationDays: 30|90|180|365, meetingAudioDays:
+  0|7|30, transcriptDays: 30|90|365, allowTranscription, version }` (If-Match; open question AI-6).
+- Group AI summaries, Household Assistant and Bus Duty suggestions count against the same monthly allowance and
+  return 429 `ai_quota_reached` with `current.resetsOn` when it is used up.
+
+
+### Admin, delegations, billing and platform mock notes (batch 10)
+
+- Delegations: `appoint`, `activate`, `update`, `transfer` and `revoke` keep the overrides module in sync (delegated
+  keys and role grants), so a revoke removes the coordinator's access on the next request. Revoking a finance
+  delegation also releases its unused spending limit. `myDelegations` / `myDelegation` return tiles with `href` and
+  `locked` for COO-01 and COO-02.
+- Billing: the payment portal URL is the mock hosted page `/provider/checkout?session&camp&return`. 423
+  `tenant_suspended` is returned only by the batch 10 mocks for now.
+- Platform: every `/platform/*` call returns 404 to anyone who isn't platform staff (demo account `u_plt_ops`).
+  Plan contents are read-only in PLT-04 until the client confirms how plan changes reach existing tenants.
+
+### Consolidated report and bus ETA notes (audit follow-up, 2026-12-09)
+
+- `GET /camps/{campId}/admin/reports/consolidated?camps=` → `ConsolidatedReport` (ADM-24). Enterprise only
+  (`reports.consolidated`, else 423 `plan_locked`). Covers every camp where the caller is camp admin and the plan
+  includes the feature; `camps` is a comma-separated filter. Money in minor units per camp currency;
+  `totalsCurrency` is null when the selected camps use different currencies.
+- `GET /camps/{campId}/admin/reports/consolidated/export?camps=` → `{ csv, fileName }`; audited.
+- `GET|PUT /camps/{campId}/bus/settings` → `{ locationEta, version }` (BUS-10, term managers; `PUT` takes the
+  version). Off means manual statuses only: no ETA on live statuses and `eta-sharing` answers 409 `eta_disabled`.
+- `LiveStatus.eta` gains `minutesAway` (whole minutes to the caller's stop), shown as "About N minutes away".
+  Present only when the camp setting is on, the route allows ETA and an on-duty volunteer or personnel consented
+  (`PUT /me/consents/bus_eta`) and is sharing. The mock counts down from the post and refreshes the board once a
+  minute while sharing.
+

@@ -22,19 +22,18 @@ export function PlanPicker<T extends FieldValues>({
   cycle: BillingCycle;
 }) {
   const selfServe = plans.filter((p) => p.selfServe);
-  const contact = plans.filter((p) => !p.selfServe);
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
-        <FieldSet data-invalid={fieldState.invalid}>
+        <FieldSet data-invalid={fieldState.invalid} className="@container">
           <FieldLegend variant="label">Plan</FieldLegend>
           <RadioGroup
             value={field.value ?? ""}
             onValueChange={(v) => field.onChange(v)}
             aria-invalid={fieldState.invalid}
-            className="grid gap-3 md:grid-cols-3"
+            className="grid gap-3 @2xl:grid-cols-3 @md:grid-cols-2"
           >
             {selfServe.map((plan) => {
               const price = plan.prices.find((p) => p.cycle === cycle);
@@ -44,8 +43,8 @@ export function PlanPicker<T extends FieldValues>({
                   key={plan.key}
                   htmlFor={`${field.name}-${plan.key}`}
                   className={cn(
-                    "flex cursor-pointer flex-col gap-3 rounded-card border bg-card p-4 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring",
-                    selected && "border-primary ring-1 ring-primary",
+                    "flex min-w-0 cursor-pointer flex-col gap-3 rounded-card border bg-card p-4 shadow-card transition-colors hover:border-primary/40 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                    selected && "border-primary bg-accent/40 ring-2 ring-primary",
                   )}
                 >
                   <span className="flex items-start justify-between gap-2">
@@ -58,10 +57,11 @@ export function PlanPicker<T extends FieldValues>({
                       <span className="text-sm text-muted-foreground"> per {cycle === "monthly" ? "month" : "year"}</span>
                     </span>
                   ) : null}
-                  <Badge variant="secondary" className="w-fit">
-                    Free for {plan.trialDays} days, no card needed
+                  <Badge variant="secondary" className="h-auto w-fit max-w-full py-1 text-left whitespace-normal">
+                    {plan.trialDays} days free · no card
                   </Badge>
                   <span className="text-sm text-muted-foreground">{plan.description}</span>
+                  <span aria-hidden className="h-px bg-border" />
                   <ul className="space-y-1 text-sm">
                     {plan.highlights.slice(0, 5).map((h) => (
                       <li key={h} className="flex gap-2">
@@ -73,29 +73,6 @@ export function PlanPicker<T extends FieldValues>({
                 </label>
               );
             })}
-            {contact.map((plan) => (
-              <div key={plan.key} className="flex flex-col gap-2 rounded-card border border-dashed p-4 md:col-span-3">
-                <span className="flex items-start justify-between gap-2">
-                  <span className="font-heading text-base font-semibold" id={`${field.name}-${plan.key}-label`}>
-                    {plan.name}
-                  </span>
-                  <RadioGroupItem value={plan.key} disabled aria-labelledby={`${field.name}-${plan.key}-label`} />
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  {plan.description} Enterprise is set up with ConnectMint.{" "}
-                  {plan.contactUrl ? (
-                    <a
-                      href={plan.contactUrl}
-                      className="text-primary underline underline-offset-4"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Contact us
-                    </a>
-                  ) : null}
-                </span>
-              </div>
-            ))}
           </RadioGroup>
           <FieldDescription>Payment details and plan changes live in Billing after setup.</FieldDescription>
           {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}

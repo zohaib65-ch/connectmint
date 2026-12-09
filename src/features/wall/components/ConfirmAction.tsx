@@ -71,7 +71,7 @@ export function ConfirmAction({ open, onOpenChange, title, description, confirmL
         {askReason ? (
           <Field data-invalid={Boolean(error)}>
             <FieldLabel htmlFor={id}>Reason</FieldLabel>
-            <Textarea id={id} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} aria-invalid={Boolean(error)} />
+            <Textarea placeholder="Add a reason" id={id} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} aria-invalid={Boolean(error)} />
             {error ? <FieldError>{error}</FieldError> : null}
           </Field>
         ) : null}

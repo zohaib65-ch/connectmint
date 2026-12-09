@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { TenantDenied } from "@/components/layout/TenantDenied";
 import type { ReactNode } from "react";
 import { WizardShell } from "@/components/layout/WizardShell";
@@ -9,9 +8,8 @@ import { ErrorState } from "@/components/shared/states/ErrorState";
 import type { SetupState } from "@/lib/api/domains/setup/types";
 import { hasRole } from "@/lib/permissions/access";
 import { resolveCamp, type CampContext } from "@/lib/tenant/resolve";
-import { cn } from "@/lib/utils";
 import { getSetupState } from "../api";
-import { SETUP_STEPS, setupHref, setupStepIndex, type CampSetupStep } from "../steps";
+import { SETUP_STEPS, setupStepIndex, type CampSetupStep } from "../steps";
 
 const titles: Record<CampSetupStep, string> = {
   brand: "Brand and profile",
@@ -57,24 +55,6 @@ export async function SetupWizard({
     <PageState result={result}>
       {(state) => (
         <>
-          <nav aria-label="Setup steps" className="-mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            {(["brand", "structure", "invite", "publish"] as const).map((s) => (
-              <Link
-                key={s}
-                href={setupHref(slug, s)}
-                aria-current={s === step ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-11 items-center underline-offset-4 hover:underline",
-                  s === step ? "font-medium text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {titles[s]}
-                {s !== "publish" && state.steps[s] !== "not_started" ? (
-                  <span className="ml-1 text-[13px] text-muted-foreground">({state.steps[s] === "complete" ? "done" : "skipped"})</span>
-                ) : null}
-              </Link>
-            ))}
-          </nav>
           {children(ctx, state)}
         </>
       )}

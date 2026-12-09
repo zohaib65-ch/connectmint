@@ -185,7 +185,7 @@ export function MembershipAction({
       >
         <Field data-invalid={!!error}>
           <FieldLabel htmlFor={`req-msg-${committee.id}`}>Message to the committee (optional)</FieldLabel>
-          <Textarea
+          <Textarea placeholder="Tell the committee why you’d like to join"
             id={`req-msg-${committee.id}`}
             rows={4}
             value={message}

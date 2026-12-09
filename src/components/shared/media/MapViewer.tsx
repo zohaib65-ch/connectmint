@@ -355,13 +355,13 @@ export function MapViewer({ map, timeZone, fill = false }: { map: CampMap; timeZ
       <h2 id="map-title" className="sr-only">
         {map.title}
       </h2>
-      <div ref={container} className={isFull ? "h-dvh bg-card" : `bg-card ${size}`}>
+      <div ref={container} className={isFull ? "h-dvh bg-card" : `overflow-hidden bg-card ${size}`}>
         <Viewport
           map={map}
           dateText={dateText}
           isFull={isFull}
           onToggleFull={toggleFull}
-          className={isFull ? "h-dvh w-full pb-[env(safe-area-inset-bottom)]" : "size-full sm:rounded-2xl"}
+          className={isFull ? "h-dvh w-full pb-[env(safe-area-inset-bottom)]" : "size-full"}
         />
       </div>
       <Dialog

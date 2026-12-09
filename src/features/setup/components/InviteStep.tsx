@@ -2,7 +2,7 @@
 
 import { DataTable } from "@/components/shared/data/DataTable";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { KeyRoundIcon, MailIcon, UploadIcon } from "lucide-react";
+import { KeyRoundIcon, MailIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -29,6 +29,7 @@ import type { AssignableRole, EnrollmentCode, InvitationPage, InvitationStatus, 
 import { createCodeAction, inviteAction, revokeCodeAction, revokeInvitationAction } from "../actions";
 import { codeSchema, inviteSchema, type CodeValues, type InviteValues } from "../schemas";
 import { SetupFooter } from "./SetupFooter";
+import { SetupImportCard } from "./SetupImportCard";
 import { useSetupStep } from "./use-setup-step";
 import { MetaLine } from "@/components/shared/display/MetaLine";
 
@@ -248,11 +249,7 @@ export function InviteStep({
     }
   };
 
-  const trigger = (t: string, text: string) => (
-    <TabsTrigger value={t}>
-      {text}
-    </TabsTrigger>
-  );
+  const trigger = (t: string, text: string) => <TabsTrigger value={t}>{text}</TabsTrigger>;
 
   return (
     <div className="space-y-6">
@@ -271,12 +268,7 @@ export function InviteStep({
         </TabsList>
 
         <TabsContent value="import" className="space-y-4 pt-4">
-          <EmptyState
-            icon={UploadIcon}
-            title="Import a list (recommended)"
-            description="Upload a CSV of households and adults. We'll create the houses and prepare an invitation for each adult."
-            action={<ButtonLink href={`/c/${slug}/admin/import`}>Import residents</ButtonLink>}
-          />
+          <SetupImportCard campId={campId} />
         </TabsContent>
 
         <TabsContent value="links" className="space-y-4 pt-4">
@@ -307,22 +299,34 @@ export function InviteStep({
             />
           ) : (
             <>
-<DataTable
+              <DataTable
                 columns={[
                   { id: "email", header: "Email", className: "break-all", cell: (inv: InvitationPage["items"][number]) => inv.email },
                   { id: "role", header: "Role", cell: (inv: InvitationPage["items"][number]) => inv.roleLabel },
-                  { id: "house", header: "House", cell: (inv: InvitationPage["items"][number]) => (inv.houseNumber ? <HouseChip number={inv.houseNumber} /> : "—") },
+                  {
+                    id: "house",
+                    header: "House",
+                    cell: (inv: InvitationPage["items"][number]) => (inv.houseNumber ? <HouseChip number={inv.houseNumber} /> : "—"),
+                  },
                   {
                     id: "status",
                     header: "Status",
-                    cell: (inv: InvitationPage["items"][number]) => <StatusBadge status={invitationStatus[inv.status].status} label={invitationStatus[inv.status].label} />,
+                    cell: (inv: InvitationPage["items"][number]) => (
+                      <StatusBadge status={invitationStatus[inv.status].status} label={invitationStatus[inv.status].label} />
+                    ),
                   },
                   {
                     id: "actions",
                     header: <span className="sr-only">Actions</span>,
                     align: "end",
                     cell: (inv: InvitationPage["items"][number]) => (
-                      <RevokeInvitation campId={campId} slug={slug} id={inv.id} email={inv.email} show={inv.status === "held" || inv.status === "sent"} />
+                      <RevokeInvitation
+                        campId={campId}
+                        slug={slug}
+                        id={inv.id}
+                        email={inv.email}
+                        show={inv.status === "held" || inv.status === "sent"}
+                      />
                     ),
                   },
                 ]}
@@ -342,7 +346,13 @@ export function InviteStep({
                       <StatusBadge status={invitationStatus[inv.status].status} label={invitationStatus[inv.status].label} />
                     </ItemContent>
                     <ItemActions>
-                      <RevokeInvitation campId={campId} slug={slug} id={inv.id} email={inv.email} show={inv.status === "held" || inv.status === "sent"} />
+                      <RevokeInvitation
+                        campId={campId}
+                        slug={slug}
+                        id={inv.id}
+                        email={inv.email}
+                        show={inv.status === "held" || inv.status === "sent"}
+                      />
                     </ItemActions>
                   </>
                 )}

@@ -16,9 +16,31 @@ export type SeedSchedule = {
 };
 
 export const schedules: Record<string, SeedSchedule> = {
-  cmt_social: { summary: "Usually every 2nd Tuesday at 19:30, Community hall", weekday: 2, startTime: "19:30", endTime: "21:00", place: "Community hall", title: "Monthly meeting" },
-  cmt_children: { summary: "Usually the first Thursday of the month at 18:00, Library room", weekday: 4, firstWeekOnly: true, startTime: "18:00", endTime: "18:45", place: "Library room", title: "Children's committee meeting" },
-  cmt_environment: { summary: "Usually the 5th of each month at 19:00, Garden shed", dayOfMonth: 5, startTime: "19:00", endTime: "20:00", place: "Garden shed", title: "Environment committee meeting" },
+  cmt_social: {
+    summary: "Usually every 2nd Tuesday at 19:30, Community hall",
+    weekday: 2,
+    startTime: "19:30",
+    endTime: "21:00",
+    place: "Community hall",
+    title: "Monthly meeting",
+  },
+  cmt_children: {
+    summary: "Usually the first Thursday of the month at 18:00, Library room",
+    weekday: 4,
+    firstWeekOnly: true,
+    startTime: "18:00",
+    endTime: "18:45",
+    place: "Library room",
+    title: "Children's committee meeting",
+  },
+  cmt_environment: {
+    summary: "Usually the 5th of each month at 19:00, Garden shed",
+    dayOfMonth: 5,
+    startTime: "19:00",
+    endTime: "20:00",
+    place: "Garden shed",
+    title: "Environment committee meeting",
+  },
 };
 
 export type SeedMeeting = {
@@ -46,15 +68,6 @@ export type SeedMeeting = {
   actionItems: { id: string; title: string; assigneeId: string; dueDay?: number; done: boolean }[];
 };
 
-const fullHouse = (ids: string[], apologies: string[] = [], absent: string[] = []) =>
-  Object.fromEntries(ids.map((id) => [id, apologies.includes(id) ? "apologies" : absent.includes(id) ? "absent" : "present"])) as Record<
-    string,
-    "present" | "apologies" | "absent"
-  >;
-
-const social = ["u_daniel", "u_grace", "u_fatima", "u_noor", "u_priya", "u_karim", "u_olu"];
-const children = ["u_marta", "u_grace", "u_lucas", "u_karim"];
-
 export const meetings: SeedMeeting[] = [
   {
     id: "mtg_soc_sep",
@@ -65,20 +78,57 @@ export const meetings: SeedMeeting[] = [
     end: "21:00",
     place: "Community hall",
     agenda: [
-      { id: "ag_1", title: "Summer recap", presenterId: "u_daniel", minutes: 15 },
-      { id: "ag_2", title: "Autumn calendar", presenterId: "u_priya", minutes: 20 },
+      {
+        id: "ag_1",
+        title: "Summer recap",
+        presenterId: "u_daniel",
+        minutes: 15,
+      },
+      {
+        id: "ag_2",
+        title: "Autumn calendar",
+        presenterId: "u_priya",
+        minutes: 20,
+      },
     ],
-    attendance: fullHouse(social, ["u_fatima"]),
+    attendance: {
+      u_daniel: "present",
+      u_grace: "present",
+      u_fatima: "apologies",
+      u_noor: "present",
+      u_priya: "present",
+      u_karim: "present",
+      u_olu: "present",
+    },
     minutes: {
       status: "approved",
       body: "Present: Daniel, Priya, Grace, Karim. Apologies: Fatima.\n\n1. Summer recap. The pool party had about 120 guests. Feedback was positive; shade was the main request.\n\n2. Autumn calendar. Agreed dates for the lantern walk and the movie nights. Priya will share the draft calendar.",
       approvedById: "u_daniel",
       approvedDay: -66,
-      addenda: [{ id: "add_1", body: "Correction: the pool party had about 140 guests, not 120.", authorId: "u_daniel", day: -60 }],
+      addenda: [
+        {
+          id: "add_1",
+          body: "Correction: the pool party had about 140 guests, not 120.",
+          authorId: "u_daniel",
+          day: -60,
+        },
+      ],
     },
     actionItems: [
-      { id: "ai_1", title: "Share the draft autumn calendar", assigneeId: "u_priya", dueDay: -63, done: true },
-      { id: "ai_2", title: "Price shade sails for the pool area", assigneeId: "u_karim", dueDay: -50, done: true },
+      {
+        id: "ai_1",
+        title: "Share the draft autumn calendar",
+        assigneeId: "u_priya",
+        dueDay: -63,
+        done: true,
+      },
+      {
+        id: "ai_2",
+        title: "Price shade sails for the pool area",
+        assigneeId: "u_karim",
+        dueDay: -50,
+        done: true,
+      },
     ],
   },
   {
@@ -90,17 +140,43 @@ export const meetings: SeedMeeting[] = [
     end: "21:00",
     place: "Community hall",
     agenda: [
-      { id: "ag_3", title: "Movie night budget", presenterId: "u_daniel", minutes: 15 },
-      { id: "ag_4", title: "Volunteer rota", presenterId: "u_grace", minutes: 10 },
+      {
+        id: "ag_3",
+        title: "Movie night budget",
+        presenterId: "u_daniel",
+        minutes: 15,
+      },
+      {
+        id: "ag_4",
+        title: "Volunteer rota",
+        presenterId: "u_grace",
+        minutes: 10,
+      },
     ],
-    attendance: fullHouse(social, [], ["u_karim"]),
+    attendance: {
+      u_daniel: "present",
+      u_grace: "present",
+      u_fatima: "present",
+      u_noor: "present",
+      u_priya: "present",
+      u_karim: "absent",
+      u_olu: "present",
+    },
     minutes: {
       status: "approved",
       body: "Present: Daniel, Priya, Grace, Fatima. Absent: Karim.\n\n1. Movie night budget approved at AED 1,200.\n\n2. Volunteer rota: Grace will post the opportunities on the committee page.",
       approvedById: "u_daniel",
       approvedDay: -39,
     },
-    actionItems: [{ id: "ai_3", title: "Book the projector for movie nights", assigneeId: "u_fatima", dueDay: 9, done: false }],
+    actionItems: [
+      {
+        id: "ai_3",
+        title: "Book the projector for movie nights",
+        assigneeId: "u_fatima",
+        dueDay: 9,
+        done: false,
+      },
+    ],
   },
   {
     id: "mtg_soc_nov_extra",
@@ -110,8 +186,18 @@ export const meetings: SeedMeeting[] = [
     start: "18:00",
     end: "18:30",
     onlineUrl: "https://meet.example.com/social-checkin",
-    agenda: [{ id: "ag_5", title: "Lantern walk route", minutes: 15 }],
-    attendance: fullHouse(["u_daniel", "u_priya", "u_grace"]),
+    agenda: [
+      {
+        id: "ag_5",
+        title: "Lantern walk route",
+        minutes: 15,
+      },
+    ],
+    attendance: {
+      u_daniel: "present",
+      u_priya: "present",
+      u_grace: "present",
+    },
     actionItems: [],
   },
   {
@@ -123,19 +209,60 @@ export const meetings: SeedMeeting[] = [
     end: "21:00",
     place: "Community hall",
     agenda: [
-      { id: "ag_6", title: "Spring fair stalls", presenterId: "u_priya", minutes: 20, notes: "Bring the list from last year." },
-      { id: "ag_7", title: "Lantern walk", presenterId: "u_grace", minutes: 15 },
-      { id: "ag_8", title: "Any other business", minutes: 10 },
+      {
+        id: "ag_6",
+        title: "Spring fair stalls",
+        presenterId: "u_priya",
+        minutes: 20,
+        notes: "Bring the list from last year.",
+      },
+      {
+        id: "ag_7",
+        title: "Lantern walk",
+        presenterId: "u_grace",
+        minutes: 15,
+      },
+      {
+        id: "ag_8",
+        title: "Any other business",
+        minutes: 10,
+      },
     ],
-    attendance: fullHouse(social, ["u_karim"]),
+    attendance: {
+      u_daniel: "present",
+      u_grace: "present",
+      u_fatima: "present",
+      u_noor: "present",
+      u_priya: "present",
+      u_karim: "apologies",
+      u_olu: "present",
+    },
     minutes: {
       status: "draft",
       body: "Present: Daniel, Priya, Grace, Fatima. Apologies: Karim.\n\n1. Spring fair stalls. Twelve stalls confirmed. Priya will contact food vendors.\n\n2. Lantern walk. Route agreed along the park path. Grace will ask security about lighting.",
     },
     actionItems: [
-      { id: "ai_4", title: "Contact food vendors for the spring fair", assigneeId: "u_priya", dueDay: 3, done: false },
-      { id: "ai_5", title: "Ask security about lighting on the park path", assigneeId: "u_grace", dueDay: -2, done: false },
-      { id: "ai_6", title: "Send the stall map to residents", assigneeId: "u_daniel", dueDay: 5, done: false },
+      {
+        id: "ai_4",
+        title: "Contact food vendors for the spring fair",
+        assigneeId: "u_priya",
+        dueDay: 3,
+        done: false,
+      },
+      {
+        id: "ai_5",
+        title: "Ask security about lighting on the park path",
+        assigneeId: "u_grace",
+        dueDay: -2,
+        done: false,
+      },
+      {
+        id: "ai_6",
+        title: "Send the stall map to residents",
+        assigneeId: "u_daniel",
+        dueDay: 5,
+        done: false,
+      },
     ],
   },
   {
@@ -146,9 +273,23 @@ export const meetings: SeedMeeting[] = [
     start: "20:00",
     end: "21:00",
     place: "Community hall",
-    agenda: [{ id: "ag_9", title: "Stall layout", presenterId: "u_daniel", minutes: 30 }],
-    attendance: fullHouse(["u_daniel", "u_priya", "u_fatima"]),
-    minutes: { status: "draft", body: "Present: Daniel, Priya, Fatima.\n\n1. Stall layout. Food at the north end, crafts near the playground." },
+    agenda: [
+      {
+        id: "ag_9",
+        title: "Stall layout",
+        presenterId: "u_daniel",
+        minutes: 30,
+      },
+    ],
+    attendance: {
+      u_daniel: "present",
+      u_priya: "present",
+      u_fatima: "present",
+    },
+    minutes: {
+      status: "draft",
+      body: "Present: Daniel, Priya, Fatima.\n\n1. Stall layout. Food at the north end, crafts near the playground.",
+    },
     concurrentApprovalBy: "u_daniel",
     actionItems: [],
   },
@@ -161,8 +302,18 @@ export const meetings: SeedMeeting[] = [
     end: "20:30",
     place: "Community hall",
     agenda: [
-      { id: "ag_10", title: "Route and marshals", presenterId: "u_grace", minutes: 20 },
-      { id: "ag_11", title: "Safety briefing", presenterId: "u_daniel", minutes: 15 },
+      {
+        id: "ag_10",
+        title: "Route and marshals",
+        presenterId: "u_grace",
+        minutes: 20,
+      },
+      {
+        id: "ag_11",
+        title: "Safety briefing",
+        presenterId: "u_daniel",
+        minutes: 15,
+      },
     ],
     attendance: {},
     actionItems: [],
@@ -176,9 +327,23 @@ export const meetings: SeedMeeting[] = [
     end: "21:00",
     place: "Community hall",
     agenda: [
-      { id: "ag_12", title: "Spring fair final checks", presenterId: "u_priya", minutes: 20 },
-      { id: "ag_13", title: "New year party ideas", minutes: 15 },
-      { id: "ag_14", title: "Budget update", presenterId: "u_daniel", minutes: 10 },
+      {
+        id: "ag_12",
+        title: "Spring fair final checks",
+        presenterId: "u_priya",
+        minutes: 20,
+      },
+      {
+        id: "ag_13",
+        title: "New year party ideas",
+        minutes: 15,
+      },
+      {
+        id: "ag_14",
+        title: "Budget update",
+        presenterId: "u_daniel",
+        minutes: 10,
+      },
     ],
     attendance: {},
     actionItems: [],
@@ -191,7 +356,10 @@ export const meetings: SeedMeeting[] = [
     start: "18:30",
     end: "20:00",
     place: "Pool terrace",
-    cancelled: { reason: "Venue unavailable.", day: -2 },
+    cancelled: {
+      reason: "Venue unavailable.",
+      day: -2,
+    },
     agenda: [],
     attendance: {},
     actionItems: [],
@@ -216,15 +384,35 @@ export const meetings: SeedMeeting[] = [
     start: "10:00",
     end: "11:00",
     place: "Library room",
-    agenda: [{ id: "ag_20", title: "Holiday club", presenterId: "u_marta", minutes: 20 }],
-    attendance: fullHouse(children, ["u_karim"]),
+    agenda: [
+      {
+        id: "ag_20",
+        title: "Holiday club",
+        presenterId: "u_marta",
+        minutes: 20,
+      },
+    ],
+    attendance: {
+      u_marta: "present",
+      u_grace: "present",
+      u_lucas: "present",
+      u_karim: "apologies",
+    },
     minutes: {
       status: "approved",
       body: "Present: Marta, Grace, Lucas. Apologies: Karim.\n\n1. Holiday club runs for two weeks in December. Grace will draft the activity plan.",
       approvedById: "u_marta",
       approvedDay: -28,
     },
-    actionItems: [{ id: "ai_20", title: "Draft the holiday club activity plan", assigneeId: "u_grace", dueDay: 2, done: false }],
+    actionItems: [
+      {
+        id: "ai_20",
+        title: "Draft the holiday club activity plan",
+        assigneeId: "u_grace",
+        dueDay: 2,
+        done: false,
+      },
+    ],
   },
   {
     id: "mtg_chi_dec",
@@ -234,10 +422,33 @@ export const meetings: SeedMeeting[] = [
     start: "10:00",
     end: "11:00",
     place: "Library room",
-    agenda: [{ id: "ag_21", title: "Story hour volunteers", presenterId: "u_lucas", minutes: 15 }],
-    attendance: fullHouse(children),
-    minutes: { status: "draft", body: "Present: everyone.\n\n1. Story hour needs two more readers each week." },
-    actionItems: [{ id: "ai_21", title: "Post the story hour opportunity", assigneeId: "u_lucas", dueDay: 1, done: false }],
+    agenda: [
+      {
+        id: "ag_21",
+        title: "Story hour volunteers",
+        presenterId: "u_lucas",
+        minutes: 15,
+      },
+    ],
+    attendance: {
+      u_marta: "present",
+      u_grace: "present",
+      u_lucas: "present",
+      u_karim: "present",
+    },
+    minutes: {
+      status: "draft",
+      body: "Present: everyone.\n\n1. Story hour needs two more readers each week.",
+    },
+    actionItems: [
+      {
+        id: "ai_21",
+        title: "Post the story hour opportunity",
+        assigneeId: "u_lucas",
+        dueDay: 1,
+        done: false,
+      },
+    ],
   },
   {
     id: "mtg_chi_jan",
@@ -247,7 +458,13 @@ export const meetings: SeedMeeting[] = [
     start: "10:00",
     end: "11:00",
     place: "Library room",
-    agenda: [{ id: "ag_22", title: "Holiday club review", minutes: 20 }],
+    agenda: [
+      {
+        id: "ag_22",
+        title: "Holiday club review",
+        minutes: 20,
+      },
+    ],
     attendance: {},
     actionItems: [],
   },
@@ -259,7 +476,14 @@ export const meetings: SeedMeeting[] = [
     start: "18:00",
     end: "19:00",
     onlineUrl: "https://meet.example.com/env-kickoff",
-    agenda: [{ id: "ag_30", title: "Bin locations", presenterId: "u_fatima", minutes: 20 }],
+    agenda: [
+      {
+        id: "ag_30",
+        title: "Bin locations",
+        presenterId: "u_fatima",
+        minutes: 20,
+      },
+    ],
     attendance: {},
     actionItems: [],
   },
@@ -271,10 +495,33 @@ export const meetings: SeedMeeting[] = [
     start: "09:00",
     end: "10:00",
     place: "Allotments shed",
-    agenda: [{ id: "ag_40", title: "Winter planting", presenterId: "u_eleanor", minutes: 20 }],
-    attendance: fullHouse(["u_eleanor", "u_tom"]),
-    minutes: { status: "approved", body: "Present: Eleanor, Tom.\n\n1. Garlic and broad beans go in this month.", approvedById: "u_eleanor", approvedDay: -19 },
-    actionItems: [{ id: "ai_40", title: "Order garlic bulbs", assigneeId: "u_tom", dueDay: -10, done: true }],
+    agenda: [
+      {
+        id: "ag_40",
+        title: "Winter planting",
+        presenterId: "u_eleanor",
+        minutes: 20,
+      },
+    ],
+    attendance: {
+      u_eleanor: "present",
+      u_tom: "present",
+    },
+    minutes: {
+      status: "approved",
+      body: "Present: Eleanor, Tom.\n\n1. Garlic and broad beans go in this month.",
+      approvedById: "u_eleanor",
+      approvedDay: -19,
+    },
+    actionItems: [
+      {
+        id: "ai_40",
+        title: "Order garlic bulbs",
+        assigneeId: "u_tom",
+        dueDay: -10,
+        done: true,
+      },
+    ],
   },
   {
     id: "mtg_birch_dec",
@@ -308,12 +555,77 @@ export type SeedOpportunity = {
 };
 
 export const opportunities: SeedOpportunity[] = [
-  { id: "opp_gate", committeeId: "cmt_social", title: "Gate welcome", description: "Greet guests and hand out maps.", day: 4, start: "16:00", end: "18:00", place: "Main gate", needed: 4, signUpIds: ["u_priya", "u_karim"] },
-  { id: "opp_setup", committeeId: "cmt_social", title: "Setup crew", description: "Put up stalls and tables.", day: 4, start: "13:00", end: "16:00", place: "Central park", needed: 3, signUpIds: ["u_grace", "u_karim", "u_fatima"] },
-  { id: "opp_stall", committeeId: "cmt_social", title: "Craft stall helper", day: 4, start: "16:30", end: "18:30", place: "Central park", needed: 5, signUpIds: [] },
-  { id: "opp_lanterns", committeeId: "cmt_social", title: "Lantern making", description: "Help children make paper lanterns.", day: 9, start: "17:00", end: "19:00", place: "Community hall", needed: 2, signUpIds: ["u_grace"], fillOnNextSignUp: "u_fatima" },
-  { id: "opp_party", committeeId: "cmt_social", title: "New year party bar", day: 12, start: "20:00", end: "23:00", place: "Pool terrace", needed: 4, signUpIds: ["u_karim"], cancelled: "The party moved to a catered venue." },
-  { id: "opp_beach", committeeId: "cmt_social", title: "Beach clean-up", day: -10, start: "07:00", end: "09:00", place: "North beach", needed: 6, signUpIds: ["u_priya", "u_grace", "u_karim"] },
+  {
+    id: "opp_gate",
+    committeeId: "cmt_social",
+    title: "Gate welcome",
+    description: "Greet guests and hand out maps.",
+    day: 4,
+    start: "16:00",
+    end: "18:00",
+    place: "Main gate",
+    needed: 4,
+    signUpIds: ["u_priya", "u_karim"],
+  },
+  {
+    id: "opp_setup",
+    committeeId: "cmt_social",
+    title: "Setup crew",
+    description: "Put up stalls and tables.",
+    day: 4,
+    start: "13:00",
+    end: "16:00",
+    place: "Central park",
+    needed: 3,
+    signUpIds: ["u_grace", "u_karim", "u_fatima"],
+  },
+  {
+    id: "opp_stall",
+    committeeId: "cmt_social",
+    title: "Craft stall helper",
+    day: 4,
+    start: "16:30",
+    end: "18:30",
+    place: "Central park",
+    needed: 5,
+    signUpIds: [],
+  },
+  {
+    id: "opp_lanterns",
+    committeeId: "cmt_social",
+    title: "Lantern making",
+    description: "Help children make paper lanterns.",
+    day: 9,
+    start: "17:00",
+    end: "19:00",
+    place: "Community hall",
+    needed: 2,
+    signUpIds: ["u_grace"],
+    fillOnNextSignUp: "u_fatima",
+  },
+  {
+    id: "opp_party",
+    committeeId: "cmt_social",
+    title: "New year party bar",
+    day: 12,
+    start: "20:00",
+    end: "23:00",
+    place: "Pool terrace",
+    needed: 4,
+    signUpIds: ["u_karim"],
+    cancelled: "The party moved to a catered venue.",
+  },
+  {
+    id: "opp_beach",
+    committeeId: "cmt_social",
+    title: "Beach clean-up",
+    day: -10,
+    start: "07:00",
+    end: "09:00",
+    place: "North beach",
+    needed: 6,
+    signUpIds: ["u_priya", "u_grace", "u_karim"],
+  },
   {
     id: "opp_lights",
     committeeId: "cmt_social",
@@ -330,7 +642,17 @@ export const opportunities: SeedOpportunity[] = [
       { personId: "u_fatima", attended: false, hoursQuarter: 0 },
     ],
   },
-  { id: "opp_story", committeeId: "cmt_children", title: "Story hour reader", day: 3, start: "16:00", end: "17:00", place: "Library room", needed: 2, signUpIds: ["u_karim"] },
+  {
+    id: "opp_story",
+    committeeId: "cmt_children",
+    title: "Story hour reader",
+    day: 3,
+    start: "16:00",
+    end: "17:00",
+    place: "Library room",
+    needed: 2,
+    signUpIds: ["u_karim"],
+  },
   {
     id: "opp_crafts",
     committeeId: "cmt_children",
@@ -346,11 +668,28 @@ export const opportunities: SeedOpportunity[] = [
       { personId: "u_lucas", attended: true, hoursQuarter: 8 },
     ],
   },
-  { id: "opp_birch_dig", committeeId: "cmt_birch_garden", title: "Winter dig", day: 6, start: "10:00", end: "12:00", place: "Allotments", needed: 4, signUpIds: ["u_tom"] },
+  {
+    id: "opp_birch_dig",
+    committeeId: "cmt_birch_garden",
+    title: "Winter dig",
+    day: 6,
+    start: "10:00",
+    end: "12:00",
+    place: "Allotments",
+    needed: 4,
+    signUpIds: ["u_tom"],
+  },
 ];
 
 /** Upcoming events per committee with their volunteer roles (owned by events; mirrored here for mock mode). */
-export const eventRoles: { committeeId: string; eventId: string; title: string; day: number; start: string; roles: { id: string; name: string; places: number; filled: number }[] }[] = [
+export const eventRoles: {
+  committeeId: string;
+  eventId: string;
+  title: string;
+  day: number;
+  start: string;
+  roles: { id: string; name: string; places: number; filled: number }[];
+}[] = [
   {
     committeeId: "cmt_social",
     eventId: "evt_spring_fair",
@@ -473,12 +812,84 @@ const docx = "application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 const xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 export const documents: SeedDocument[] = [
-  { id: "doc_terms", folderId: "fld_cmt_social", name: "Terms of reference.pdf", contentType: pdf, size: 184_320, versions: 3, day: -120, updatedById: "u_daniel" },
-  { id: "doc_contacts", folderId: "fld_cmt_social", name: "Supplier list.xlsx", contentType: xlsx, size: 22_528, versions: 5, day: -9, updatedById: "u_priya" },
-  { id: "doc_fair_plan", folderId: "fld_soc_fair", name: "Spring fair run sheet.docx", contentType: docx, size: 48_640, versions: 4, day: -5, updatedById: "u_priya" },
-  { id: "doc_fair_map", folderId: "fld_soc_fair", name: "Stall map.pdf", contentType: pdf, size: 612_352, versions: 2, day: -6, updatedById: "u_daniel" },
-  { id: "doc_movie", folderId: "fld_soc_events", name: "Movie night checklist.docx", contentType: docx, size: 18_432, versions: 1, day: -44, updatedById: "u_grace" },
-  { id: "doc_budget", folderId: "fld_soc_budget", name: "2026 budget.xlsx", contentType: xlsx, size: 30_720, versions: 6, day: -30, updatedById: "u_daniel" },
-  { id: "doc_holiday", folderId: "fld_cmt_children", name: "Holiday club plan.docx", contentType: docx, size: 40_960, versions: 2, day: -12, updatedById: "u_marta" },
-  { id: "doc_birch", folderId: "fld_birch_root", name: "Planting calendar.pdf", contentType: pdf, size: 96_256, versions: 1, day: -15, updatedById: "u_eleanor" },
+  {
+    id: "doc_terms",
+    folderId: "fld_cmt_social",
+    name: "Terms of reference.pdf",
+    contentType: pdf,
+    size: 184_320,
+    versions: 3,
+    day: -120,
+    updatedById: "u_daniel",
+  },
+  {
+    id: "doc_contacts",
+    folderId: "fld_cmt_social",
+    name: "Supplier list.xlsx",
+    contentType: xlsx,
+    size: 22_528,
+    versions: 5,
+    day: -9,
+    updatedById: "u_priya",
+  },
+  {
+    id: "doc_fair_plan",
+    folderId: "fld_soc_fair",
+    name: "Spring fair run sheet.docx",
+    contentType: docx,
+    size: 48_640,
+    versions: 4,
+    day: -5,
+    updatedById: "u_priya",
+  },
+  {
+    id: "doc_fair_map",
+    folderId: "fld_soc_fair",
+    name: "Stall map.pdf",
+    contentType: pdf,
+    size: 612_352,
+    versions: 2,
+    day: -6,
+    updatedById: "u_daniel",
+  },
+  {
+    id: "doc_movie",
+    folderId: "fld_soc_events",
+    name: "Movie night checklist.docx",
+    contentType: docx,
+    size: 18_432,
+    versions: 1,
+    day: -44,
+    updatedById: "u_grace",
+  },
+  {
+    id: "doc_budget",
+    folderId: "fld_soc_budget",
+    name: "2026 budget.xlsx",
+    contentType: xlsx,
+    size: 30_720,
+    versions: 6,
+    day: -30,
+    updatedById: "u_daniel",
+  },
+  {
+    id: "doc_holiday",
+    folderId: "fld_cmt_children",
+    name: "Holiday club plan.docx",
+    contentType: docx,
+    size: 40_960,
+    versions: 2,
+    day: -12,
+    updatedById: "u_marta",
+  },
+  {
+    id: "doc_birch",
+    folderId: "fld_birch_root",
+    name: "Planting calendar.pdf",
+    contentType: pdf,
+    size: 96_256,
+    versions: 1,
+    day: -15,
+    updatedById: "u_eleanor",
+  },
 ];

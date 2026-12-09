@@ -3,7 +3,7 @@
 // Runs on the server only and forwards the session cookie; no token is ever exposed to the browser.
 
 import "server-only";
-import type { ConnectMintApi, CoreApi } from "../contract";
+import type { CollabMintApi, CoreApi } from "../contract";
 import { domainHttp } from "../domains/http";
 import { ApiError } from "../errors";
 import { SESSION_COOKIE, get, post, put, request } from "./core";
@@ -57,4 +57,4 @@ const coreHttp: CoreApi = {
   muteNotifications: (s, campId, input) => post(s, `/camps/${campId}/me/mutes`, input),
 };
 
-export const httpApi: ConnectMintApi = { ...coreHttp, ...domainHttp };
+export const httpApi: CollabMintApi = { ...coreHttp, ...domainHttp };

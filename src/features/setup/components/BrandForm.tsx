@@ -2,7 +2,7 @@
 
 import { BRAND } from "@/lib/brand-colors";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ImageIcon } from "lucide-react";
+import { EyeIcon, ImageIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -36,7 +36,11 @@ function BrandPreview({ color, name, tagline }: { color: string; name: string; t
   const fixed = valid ? ensureContrast(color.startsWith("#") ? color : `#${color}`) : null;
   const bg = fixed?.color ?? BRAND.royal;
   return (
-    <section aria-label="Preview" className="overflow-hidden rounded-card border bg-card md:sticky md:top-4 shadow-card">
+    <section aria-label="Preview" className="overflow-hidden rounded-card border bg-card shadow-card">
+      <p className="flex items-center gap-2 border-b bg-muted/40 px-4 py-2 text-[13px] text-muted-foreground">
+        <EyeIcon aria-hidden className="size-4" />
+        Live preview: how residents will see your camp. Not clickable.
+      </p>
       <div className="flex items-center gap-3 p-4 text-primary-foreground" style={{ background: bg }}>
         <span className="flex size-10 items-center justify-center overflow-hidden rounded-control bg-foreground/20 font-semibold">
           {initials(name || "Camp")}
@@ -45,7 +49,11 @@ function BrandPreview({ color, name, tagline }: { color: string; name: string; t
       </div>
       <div className="space-y-3 p-4">
         <p className="text-sm text-muted-foreground">{tagline || "Your short description shows here."}</p>
-        <span className="inline-flex min-h-11 items-center rounded-control px-4 text-sm font-medium text-primary-foreground" style={{ background: bg }}>
+        <span
+          aria-hidden
+          className="pointer-events-none inline-flex min-h-11 select-none items-center rounded-control px-4 text-sm font-medium text-primary-foreground"
+          style={{ background: bg }}
+        >
           Join the event
         </span>
         {fixed?.adjusted ? (
@@ -131,7 +139,7 @@ export function BrandForm({
   });
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-8">
+    <form noValidate onSubmit={submit} className="space-y-6">
       {alert ? (
         <Alert variant="destructive">
           <AlertDescription className="text-foreground">
@@ -140,49 +148,54 @@ export function BrandForm({
           </AlertDescription>
         </Alert>
       ) : null}
-      <div className="grid gap-6 md:grid-cols-12">
-        <FieldSet className="md:col-span-5">
-          <FieldLegend>Brand</FieldLegend>
-          <FieldGroup>
-            {!hasLogo ? (
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <ImageIcon aria-hidden className="size-4" />
-                No logo yet. Upload your camp&apos;s logo so residents recognise it.
-              </p>
-            ) : null}
-            <FileField
-              name="logo"
-              control={form.control}
-              label="Logo"
-              description="PNG, JPG or WebP, up to 2 MB, at least 256 × 256 pixels."
-              accept={["image/png", "image/jpeg", "image/webp"]}
-              maxSizeBytes={2 * 1024 * 1024}
-              maxFiles={1}
-              uploader={uploader}
-              dropLabel="Choose a logo"
-            />
-            <BrandColorField
-              name="brandColor"
-              control={form.control}
-              label="Brand colour"
-              description="Used for buttons and your camp's header."
-            />
-          </FieldGroup>
-        </FieldSet>
-        <div className="md:col-span-7">
-          <BrandPreview color={color ?? ""} name={displayName ?? ""} tagline={tagline ?? ""} />
+      <div className="@container space-y-4 rounded-card border p-4 md:p-5">
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold">Brand</h2>
+          <p className="text-sm text-muted-foreground">How your camp looks to residents.</p>
         </div>
+        <BrandPreview color={color ?? ""} name={displayName ?? ""} tagline={tagline ?? ""} />
+        {!hasLogo ? (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <ImageIcon aria-hidden className="size-4 shrink-0" />
+            No logo yet. Upload your camp&apos;s logo so residents recognise it.
+          </p>
+        ) : null}
+        <FieldGroup className="grid gap-6 @lg:grid-cols-2">
+          <FileField
+            name="logo"
+            control={form.control}
+            label="Logo"
+            description="At least 256 × 256 pixels."
+            accept={["image/png", "image/jpeg", "image/webp"]}
+            maxSizeBytes={2 * 1024 * 1024}
+            maxFiles={1}
+            uploader={uploader}
+            dropLabel="Choose a logo"
+          />
+          <BrandColorField
+            name="brandColor"
+            control={form.control}
+            label="Brand colour"
+            description="Used for buttons and your camp's header."
+          />
+        </FieldGroup>
       </div>
-      <FieldSet>
-        <FieldLegend>Community profile</FieldLegend>
-        <FieldGroup>
+      <FieldSet className="@container rounded-card border p-4 md:p-5">
+        <FieldLegend className="text-lg font-semibold">Community profile</FieldLegend>
+        <FieldGroup className="grid gap-5 @lg:grid-cols-2">
           <TextField name="displayName" control={form.control} label="Display name" />
-          <TextareaField name="tagline" control={form.control} label="Short description" rows={2} />
-          <TextareaField name="about" control={form.control} label="About the community (optional)" rows={4} />
-          <TextareaField name="welcomeMessage" control={form.control} label="Welcome message for new residents (optional)" rows={3} />
           <TextField name="contactEmail" control={form.control} label="Contact email" type="email" autoComplete="email" />
+          <div className="@lg:col-span-2">
+            <TextareaField name="tagline" control={form.control} label="Short description" rows={2} />
+          </div>
+          <div className="@lg:col-span-2">
+            <TextareaField name="about" control={form.control} label="About the community (optional)" rows={3} />
+          </div>
+          <div className="@lg:col-span-2">
+            <TextareaField name="welcomeMessage" control={form.control} label="Welcome message for new residents (optional)" rows={3} />
+          </div>
           <TextField name="contactPhone" control={form.control} label="Contact phone (optional)" type="tel" autoComplete="tel" />
-          <TextareaField name="address" control={form.control} label="Address or location (optional)" rows={2} />
+          <TextField name="address" control={form.control} label="Address or location (optional)" />
         </FieldGroup>
       </FieldSet>
       <SetupFooter

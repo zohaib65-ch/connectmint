@@ -285,7 +285,7 @@ export function WallScreen({ ctx, feed, events: initialEvents, query, initialEve
         ) : null}
       </div>
 
-      <aside className="hidden flex-col gap-4 lg:flex" aria-label="Wall extras">
+      <aside className="flex flex-col gap-4" aria-label="Wall extras">
         <section className="rounded-card border border-border bg-card p-4 text-sm shadow-card">
           <h2 className="mb-2 font-heading text-base font-semibold">Search tips</h2>
           <p className="text-muted-foreground">
@@ -293,7 +293,7 @@ export function WallScreen({ ctx, feed, events: initialEvents, query, initialEve
           </p>
         </section>
         {live && pinned.length > 0 ? (
-          <section aria-label="Pinned posts" className="flex flex-col gap-3">
+          <section aria-label="Pinned posts" className="hidden flex-col gap-3 lg:flex">
             {pinned.map(card)}
           </section>
         ) : null}

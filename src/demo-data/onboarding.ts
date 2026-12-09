@@ -71,7 +71,7 @@ export const invitationSeed: SeedInvitation[] = [
     expiresInMs: 6 * DAY,
     status: "pending",
   },
-  // Camp admin without a house, Alder Grove, for a new account.
+  // Camp admin without a house, Stephanie, for a new account.
   {
     token: "inv-admin-4m7q",
     campId: "camp_alder",
@@ -80,7 +80,7 @@ export const invitationSeed: SeedInvitation[] = [
     expiresInMs: 6 * DAY,
     status: "pending",
   },
-  // Birch Hollow invitation for Noor, who belongs to Alder Grove only (account_exists signed out; accept signed in).
+  // Birch Hollow invitation for Noor, who belongs to Stephanie only (account_exists signed out; accept signed in).
   {
     token: "inv-existing-2h6d",
     campId: "camp_birch",

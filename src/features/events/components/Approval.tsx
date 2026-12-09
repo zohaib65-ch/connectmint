@@ -76,7 +76,7 @@ export function ReviewDecisionPanel({ campId, event: e }: { campId: string; even
         )}
         <Field data-invalid={Boolean(error)}>
           <FieldLabel htmlFor="review-comment">Comment</FieldLabel>
-          <Textarea id="review-comment" rows={4} value={comment} aria-invalid={Boolean(error)} onChange={(ev) => setComment(ev.target.value)} disabled={self} />
+          <Textarea placeholder="Add a comment for the organizer" id="review-comment" rows={4} value={comment} aria-invalid={Boolean(error)} onChange={(ev) => setComment(ev.target.value)} disabled={self} />
           <FieldDescription>Required when you return the event. The owner sees it.</FieldDescription>
           {error ? <FieldError>{error}</FieldError> : null}
         </Field>

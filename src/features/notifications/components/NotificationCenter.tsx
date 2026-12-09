@@ -69,7 +69,7 @@ const empty: Record<Filter, string> = {
 const OFFLINE = "You're offline. Connect to update your notifications.";
 
 /** Tell the bell in the top bar about the new unread count. */
-const broadcastUnread = (count: number) => window.dispatchEvent(new CustomEvent("connectmint:unread", { detail: count }));
+const broadcastUnread = (count: number) => window.dispatchEvent(new CustomEvent("collabmint:unread", { detail: count }));
 
 export function NotificationCenter({
   campId,
@@ -387,7 +387,7 @@ function MuteDialog({ campId, notification, onClose }: { campId: string; notific
   );
 }
 
-const PUSH_KEY = "connectmint:push-prompt-dismissed";
+const PUSH_KEY = "collabmint:push-prompt-dismissed";
 
 function PushPrompt({ base }: { base: string }) {
   const [show, setShow] = useState(false);
@@ -408,7 +408,7 @@ function PushPrompt({ base }: { base: string }) {
       <BellIcon aria-hidden />
       <AlertTitle>Push notifications</AlertTitle>
       <AlertDescription className="space-y-3">
-        <p>Get urgent notices on this device, even when ConnectMint is closed.</p>
+        <p>Get urgent notices on this device, even when CollabMint is closed.</p>
         <div className="flex flex-wrap gap-2">
           <ButtonLink href={`${base}/account?tab=notifications`} size="sm" className="h-11">
             Turn on push notifications

@@ -4,12 +4,26 @@
 import "server-only";
 import type { RealtimeEvent } from "../types";
 import { buses, busRoutes, busTerm, rides, shifts } from "@/demo-data/bus";
-import { committees, events, groups, maintenanceRequests, meetings, notices, notifications, staffTasks, wallPosts } from "@/demo-data/community";
+import {
+  committees,
+  events,
+  groups,
+  maintenanceRequests,
+  meetings,
+  notices,
+  notifications,
+  staffTasks,
+  wallPosts,
+} from "@/demo-data/community";
 import { camps, households, people } from "@/demo-data/people";
+
+/** Bump when the store's shape changes; an older in-memory store is rebuilt instead of crashing pages. */
+const STORE_VERSION = 4;
 
 function build() {
   const clone = <T>(v: T): T => structuredClone(v);
   return {
+    version: STORE_VERSION,
     createdAt: Date.now(),
     camps: clone(camps),
     households: clone(households),
@@ -36,7 +50,16 @@ function build() {
     emittedStatus: new Set<string>(),
     uploads: new Map<
       string,
-      { campId: string; fileName: string; contentType: string; size: number; received: number; status: "pending" | "ready" | "rejected"; dataUrl?: string; sha256?: string }
+      {
+        campId: string;
+        fileName: string;
+        contentType: string;
+        size: number;
+        received: number;
+        status: "pending" | "ready" | "rejected";
+        dataUrl?: string;
+        sha256?: string;
+      }
     >(),
     /** Idempotency-Key → serialized response (replays return the original result). */
     idempotency: new Map<string, unknown>(),
@@ -46,15 +69,15 @@ function build() {
 
 export type MockStore = ReturnType<typeof build>;
 
-const g = globalThis as unknown as { __connectmintMockStore?: MockStore };
+const g = globalThis as unknown as { __collabmintMockStore?: MockStore };
 
 export function store(): MockStore {
-  g.__connectmintMockStore ??= build();
-  return g.__connectmintMockStore;
+  if (g.__collabmintMockStore?.version !== STORE_VERSION) g.__collabmintMockStore = build();
+  return g.__collabmintMockStore;
 }
 
 export function resetStore(): void {
-  g.__connectmintMockStore = build();
+  g.__collabmintMockStore = build();
 }
 
 export function emit(campId: string, event: Omit<RealtimeEvent, "id" | "version">): RealtimeEvent {

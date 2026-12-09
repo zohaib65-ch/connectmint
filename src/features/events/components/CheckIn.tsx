@@ -167,7 +167,7 @@ function CheckInSearch({ campId, eventId, initial, onOpen }: { campId: string; e
           <InputGroupAddon>
             <SearchIcon aria-hidden />
           </InputGroupAddon>
-          <InputGroupInput id="checkin-search" type="search" value={q} aria-invalid={Boolean(error)} onChange={(e) => setQ(e.target.value)} className="min-h-11" />
+          <InputGroupInput placeholder="Name or house number" id="checkin-search" type="search" value={q} aria-invalid={Boolean(error)} onChange={(e) => setQ(e.target.value)} className="min-h-11" />
         </InputGroup>
         {error ? <FieldError>{error}</FieldError> : null}
       </Field>

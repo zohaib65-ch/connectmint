@@ -30,7 +30,7 @@ The client brand: royal purple, gold, lavender, white and ink. It applies to eve
 | `leaf` → `--success` | `#1E6B43` | Success text and dot |
 | `--attention` | `#E08A1E` | Attention borders and dots only, never text |
 | `amber` → `--attention-foreground` | `#8F4500` | Attention text |
-| `--brand-muted-foreground` | `#F2ECF9` | Secondary text on the purple band ("ConnectMint Community") |
+| `--brand-muted-foreground` | `#F2ECF9` | Secondary text on the purple band ("CollabMint Community") |
 
 Tinted surfaces for status badges, rows and alerts: `--success-soft #E2F3E9`, `--attention-soft #FCEBD5`,
 `--info-soft #E3EDF9`, `--destructive-soft #FBE7E5`, `--highlight-soft #F9EFCF`.
@@ -42,7 +42,7 @@ Gold appears only where the client design uses it. The complete list:
 | Where | Treatment | Code |
 | --- | --- | --- |
 | Notification bell | Gold icon on the purple top bar (4.87:1) | `TopBar` |
-| Current time | Gold label with Ink text on the Today strip | `TodayStrip` |
+| Current time | Gold "Now" pill with Ink text on the Today strip | `TodayStrip` |
 | Today | Gold fill, Ink number (calendar month); Gold-soft header (week); Gold-soft day (date picker) | `CalendarGrid`, `ui/calendar` |
 | Today's or a highlighted event's date block | Gold-soft tile, Ink text | `DateBlock` (Coming up, event cards) |
 | Bus duty tile | Gold-soft icon square, Royal icon | Quick access in `HomeSections` |
@@ -194,15 +194,20 @@ House numbers always render through `HouseChip`: a compact 8px-radius chip with 
 
 ## Today strip (signature element)
 
-The one bold element. A horizontal timeline of the signed-in user's day on Home:
+The one bold element: the signed-in user's day on Home, as time cards (redesigned 2026-12-09 at the client's request; same colours).
 
-- A 24-hour rail clipped to 06:00–22:00 by default, scrolled so "now" sits one-third from the left on load.
-- An Ink "now" line with a gold time label (gold fill, Ink text). Past items use a dashed border and muted fill (not opacity, which failed contrast) and drop their live status.
-- Items are 12px-radius blocks sized by duration (min 120px wide), coloured by kind with a left stripe:
-  bus ride (brand), duty shift (primary), event (Harbor), meeting (Ink), maintenance visit (Attention).
-- Bus rides show live status from the real-time feed in a `StatusBadge` ("5 minutes away").
-- Horizontal Scroll Area with snap points on mobile; arrow keys move between items; each item is a link.
-- Empty day: a single line "Nothing scheduled today" with links to Calendar and Events.
+- Header: "Today" with the date and a "View calendar →" link.
+- Desktop and tablet: one row of white cards (16px radius, soft shadow) that scrolls sideways with snap. Each card has a
+  time chip (start–end), a Lucide icon in a lavender circle (bus, duty, event, meeting, booking, maintenance, task),
+  the title, the place on its own line and a status badge.
+- A gold "Now 14:32" pill. The running item has a gold ring and a "Now" badge; the next upcoming item has a purple ring,
+  a "Next" badge and is scrolled into view. Past items fade slightly (80% opacity, full on hover) and drop their live status.
+- Phones: a vertical timeline. Times on the left, a thin lavender line with dots (gold for now, purple for next), cards on
+  the right.
+- Bus rides show live status from the real-time feed in a `StatusBadge` ("5 minutes away"); a change fades in
+  (`motion-safe` only, so reduced motion gets no animation).
+- One `TimelineItem` component renders every item from the data array; each item is a link.
+- Empty day: a sun icon, "Nothing scheduled today" and a link to Events.
 
 ## Iconography
 

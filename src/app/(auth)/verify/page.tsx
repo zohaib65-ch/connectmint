@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { MailCheckIcon } from "lucide-react";
 import { WizardShell } from "@/components/layout/WizardShell";
 import { OfflineBanner } from "@/components/shared/states/OfflineBanner";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -63,9 +64,20 @@ async function Verify({ searchParams }: Props) {
   if (me.verified) redirect(await routeAfterSignIn(session, next));
 
   const intro = (
-    <p>
-      We sent a 6-digit code to <span className="font-medium break-all">{me.email}</span>. Enter it below.
-    </p>
+    <div className="flex items-center gap-4 rounded-card bg-accent/60 p-4">
+      <span
+        aria-hidden
+        className="relative flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+      >
+        <MailCheckIcon className="size-6" />
+        <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-card bg-highlight" />
+      </span>
+      <div className="min-w-0 space-y-0.5">
+        <p className="text-sm text-muted-foreground">We sent a 6-digit code to</p>
+        <p className="font-semibold break-all">{me.email}</p>
+        <p className="text-xs text-muted-foreground">Can&apos;t find it? Check your spam or junk folder.</p>
+      </div>
+    </div>
   );
 
   if (next === SETUP_START)
@@ -73,7 +85,7 @@ async function Verify({ searchParams }: Props) {
       <>
         <OfflineBanner />
         <WizardShell steps={SETUP_STEPS} current={0} title="Check your email">
-          <div className="w-full max-w-[480px] space-y-6">
+          <div className="w-full space-y-6">
             {intro}
             <VerifyForm next={next} />
           </div>

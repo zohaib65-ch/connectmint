@@ -1,12 +1,11 @@
 "use client";
 
+import { PersonPlaceholder } from "@/components/shared/media/InitialsAvatar";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { MoreHorizontalIcon } from "lucide-react";
 import { MentionPicker } from "@/components/shared/feeds/MentionPicker";
 import type { FeedPerson } from "@/components/shared/feeds/types";
-import { initials } from "@/components/shared/feeds/ChatMessageItem";
-import { EmptyState } from "@/components/shared/states/EmptyState";
 import { PermissionDenied } from "@/components/shared/states/PermissionDenied";
 import { StatusBadge } from "@/components/shared/display/StatusBadge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -21,7 +20,7 @@ import { useOnline } from "@/hooks/use-online";
 import { formatInZone } from "@/lib/format/date";
 import type { CommentPage, SharedEvent, WallComment, WallPost } from "@/lib/api/domains/wall/types";
 import { useRealtime } from "@/lib/realtime/RealtimeProvider";
-import { MessageCircleIcon } from "lucide-react";
+import { MessageCircleIcon, SendHorizontalIcon } from "lucide-react";
 import {
   answerAction,
   blockPersonAction,
@@ -111,7 +110,7 @@ export function PostScreen({ ctx, post: initialPost, comments: initial, events }
   };
 
   return (
-    <div className="flex w-full max-w-[960px] flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <WallPostCard
         ctx={ctx}
         post={post}
@@ -122,13 +121,25 @@ export function PostScreen({ ctx, post: initialPost, comments: initial, events }
         onBlocked={() => router.push(wallHref(ctx))}
       />
       <section aria-labelledby="comments-heading" className="flex flex-col gap-4">
-        <h2 id="comments-heading" className="font-heading text-lg font-semibold">
-          Comments (<span className="tabular">{initial.total}</span>)
+        <h2 id="comments-heading" className="flex items-center gap-2 font-heading text-lg font-semibold text-primary">
+          Comments
+          <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-accent px-2 py-0.5 text-sm text-primary tabular">
+            {initial.total}
+          </span>
         </h2>
         {!online ? (
           <p className="text-sm text-muted-foreground">You&apos;re offline. Connect to comment.</p>
         ) : ctx.verified ? (
-          <CommentComposer ctx={ctx} postId={post.id} onAdded={added} textRef={composerRef} label="Write a comment" />
+          <div className="flex items-start gap-3 rounded-card border bg-card p-4 shadow-card">
+            <Avatar className="mt-1 size-10 shrink-0">
+              <AvatarFallback className="bg-muted">
+                <PersonPlaceholder />
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1">
+              <CommentComposer ctx={ctx} postId={post.id} onAdded={added} textRef={composerRef} label="Write a comment" />
+            </div>
+          </div>
         ) : (
           <Alert>
             <AlertDescription>Verify your household to comment on the wall.</AlertDescription>
@@ -140,11 +151,15 @@ export function PostScreen({ ctx, post: initialPost, comments: initial, events }
           </Button>
         ) : null}
         {comments.length === 0 ? (
-          <EmptyState
-            icon={MessageCircleIcon}
-            title="No comments yet"
-            description={`Be the first to reply to ${post.author.name.split(" ")[0]}.`}
-          />
+          <div className="flex items-center gap-3 rounded-card border border-dashed bg-card/60 px-4 py-3">
+            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-primary">
+              <MessageCircleIcon className="size-5" />
+            </span>
+            <span className="flex flex-col">
+              <span className="font-medium">No comments yet</span>
+              <span className="text-sm text-muted-foreground">Be the first to reply to {post.author.name.split(" ")[0]}.</span>
+            </span>
+          </div>
         ) : (
           <ol className="flex flex-col gap-4" aria-label="Comments">
             {comments.map((c) => (
@@ -232,7 +247,9 @@ function CommentItem({
         className={`flex gap-3 rounded-card p-2 transition-colors motion-reduce:transition-none ${fresh === comment.id ? "bg-highlight-soft" : ""}`}
       >
         <Avatar className="size-8">
-          <AvatarFallback>{initials(comment.author.name)}</AvatarFallback>
+          <AvatarFallback className="bg-muted">
+            <PersonPlaceholder />
+          </AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2 text-[13px]">
@@ -249,6 +266,7 @@ function CommentItem({
             <Field data-invalid={Boolean(editError)}>
               <FieldLabel htmlFor={`edit-${comment.id}`}>Edit comment</FieldLabel>
               <Textarea
+                placeholder="Edit your comment"
                 id={`edit-${comment.id}`}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
@@ -479,8 +497,18 @@ function CommentComposer({
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-2">
       <Field data-invalid={Boolean(error)}>
-        <FieldLabel htmlFor={id}>{label}</FieldLabel>
-        <Textarea id={id} ref={textRef} rows={2} value={body} onChange={(e) => setBody(e.target.value)} aria-invalid={Boolean(error)} />
+        <FieldLabel htmlFor={id} className={parent ? undefined : "sr-only"}>
+          {label}
+        </FieldLabel>
+        <Textarea
+          placeholder="Write a comment"
+          id={id}
+          ref={textRef}
+          rows={2}
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          aria-invalid={Boolean(error)}
+        />
         {error ? <FieldError>{error}</FieldError> : null}
       </Field>
       {alert ? (
@@ -498,7 +526,7 @@ function CommentComposer({
           }}
         />
         <Button type="submit" className="ms-auto h-11" disabled={pending} aria-busy={pending}>
-          {pending ? <Spinner aria-hidden /> : null}
+          {pending ? <Spinner aria-hidden /> : <SendHorizontalIcon aria-hidden />}
           {parent ? "Reply" : "Comment"}
         </Button>
       </div>

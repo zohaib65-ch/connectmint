@@ -1,7 +1,8 @@
 "use client";
 
 import { BRAND, BRAND_PRESETS } from "@/lib/brand-colors";
-import { CalendarDaysIcon, CheckIcon } from "lucide-react";
+import { CalendarDaysIcon, CheckIcon, PipetteIcon } from "lucide-react";
+import { HexColorPicker } from "react-colorful";
 import { useState } from "react";
 import { Controller, type FieldValues } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -52,7 +53,7 @@ export function DatePicker({
             variant="outline"
             aria-invalid={invalid || undefined}
             className={cn(
-              "h-11 w-full justify-start border-input font-normal text-foreground",
+              "h-11 w-full justify-start rounded-control border border-(--control-border) bg-card px-3 font-normal text-foreground hover:bg-card hover:text-foreground",
               !value && "text-muted-foreground",
               className,
             )}
@@ -268,6 +269,7 @@ function MoneyInput(props: {
           id={props.id}
           inputMode="decimal"
           className="tabular"
+          placeholder={(0).toFixed(props.digits)}
           value={text}
           aria-invalid={props.invalid}
           onChange={(e) => {
@@ -328,6 +330,33 @@ export function BrandColorField<T extends FieldValues>({
                   </span>
                 </Button>
               ))}
+              <Popover>
+                <PopoverTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      aria-label="Pick a custom colour"
+                      className="size-11 rounded-control p-0"
+                    />
+                  }
+                >
+                  <span
+                    className="flex size-7 items-center justify-center rounded-sm"
+                    style={{ background: "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)" }}
+                  >
+                    <PipetteIcon aria-hidden className="size-4 text-primary-foreground drop-shadow" />
+                  </span>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto space-y-3 p-3">
+                  <HexColorPicker
+                    color={valid ? (value.startsWith("#") ? value : `#${value}`) : BRAND.royal}
+                    onChange={(c) => field.onChange(c.toUpperCase())}
+                  />
+                  <p className="text-center text-sm tabular text-muted-foreground">{valid ? value.toUpperCase() : "Pick a colour"}</p>
+                </PopoverContent>
+              </Popover>
             </div>
             <InputGroup className="max-w-56">
               <InputGroupAddon>

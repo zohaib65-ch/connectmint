@@ -2,6 +2,7 @@
 
 // Drag-and-drop or pick files, upload each with progress, retry or remove. No native <input> in JSX.
 
+import Image from "next/image";
 import { FileIcon, RotateCcwIcon, UploadIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,12 @@ export function FileDropzone({
   const [dragging, setDragging] = useState(false);
   const latest = useRef(value);
   const sources = useRef(new Map<string, File>());
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const thumbsRef = useRef(thumbs);
+  useEffect(() => {
+    thumbsRef.current = thumbs;
+  }, [thumbs]);
+  useEffect(() => () => Object.values(thumbsRef.current).forEach((u) => URL.revokeObjectURL(u)), []);
 
   useEffect(() => {
     latest.current = value;
@@ -84,6 +91,10 @@ export function FileDropzone({
       return entry;
     });
     if (added.length === 0) return;
+    const previews = Object.fromEntries(
+      added.filter((e) => e.type.startsWith("image/")).map((e) => [e.id, URL.createObjectURL(sources.current.get(e.id) as File)]),
+    );
+    if (Object.keys(previews).length) setThumbs((t) => ({ ...t, ...previews }));
     commit([...latest.current, ...added]);
     added.forEach((entry) => void upload(entry.id, sources.current.get(entry.id) as File));
   };
@@ -106,6 +117,10 @@ export function FileDropzone({
 
   const remove = (file: UploadedFile) => {
     sources.current.delete(file.id);
+    if (thumbs[file.id]) {
+      URL.revokeObjectURL(thumbs[file.id]!);
+      setThumbs((t) => Object.fromEntries(Object.entries(t).filter(([k]) => k !== file.id)));
+    }
     commit(latest.current.filter((f) => f.id !== file.id));
   };
 
@@ -135,11 +150,13 @@ export function FileDropzone({
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={cn(
-          "h-auto min-h-28 w-full flex-col gap-1 rounded-card border-dashed bg-card px-4 py-6 whitespace-normal",
+          "h-auto min-h-32 w-full flex-col gap-1.5 rounded-card border-2 border-dashed border-primary/30 bg-accent/40 px-4 py-6 whitespace-normal hover:bg-accent",
           dragging && "border-ring bg-muted",
         )}
       >
-        <UploadIcon aria-hidden className="size-5 text-muted-foreground" />
+        <span className="flex size-11 items-center justify-center rounded-full bg-card text-primary shadow-card">
+          <UploadIcon aria-hidden className="size-5" />
+        </span>
         <span className="font-medium">{full ? "File limit reached" : label}</span>
         <span className="text-xs font-normal text-muted-foreground">{description ?? "Drag files here or choose from your device."}</span>
       </Button>
@@ -161,9 +178,15 @@ export function FileDropzone({
         <ItemGroup className="gap-2">
           {value.map((file) => (
             <Item key={file.id} variant="outline" size="sm" className="rounded-card bg-card">
-              <ItemMedia variant="icon">
-                <FileIcon aria-hidden />
-              </ItemMedia>
+              {thumbs[file.id] ? (
+                <ItemMedia>
+                  <Image src={thumbs[file.id]!} alt="" width={56} height={56} unoptimized className="size-14 rounded-lg object-cover" />
+                </ItemMedia>
+              ) : (
+                <ItemMedia variant="icon">
+                  <FileIcon aria-hidden />
+                </ItemMedia>
+              )}
               <ItemContent className="min-w-0">
                 <ItemTitle className="truncate">{file.name}</ItemTitle>
                 <ItemDescription className={cn("tabular", file.status === "failed" && "text-destructive")}>

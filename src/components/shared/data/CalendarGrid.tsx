@@ -17,6 +17,10 @@ export const calendarKindStyle: Record<CalendarItemKind, { stripe: string; label
   bus: { stripe: "before:bg-brand", label: "Bus ride" },
   booking: { stripe: "before:bg-control-border", label: "Booking" },
   task: { stripe: "before:bg-muted-foreground", label: "Task" },
+  work: { stripe: "before:bg-success", label: "Working hours" },
+  leave: { stripe: "before:bg-info", label: "Leave" },
+  leave_pending: { stripe: "before:bg-attention", label: "Leave requested" },
+  shopping: { stripe: "before:bg-highlight", label: "Shopping" },
 };
 
 const stripe = "relative overflow-hidden before:absolute before:inset-y-0 before:left-0 before:w-1";

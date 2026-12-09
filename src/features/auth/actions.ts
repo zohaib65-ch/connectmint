@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { ADMIN_LOGINS, type AdminPortal } from "./lib/admin-login";
 import { redirect } from "next/navigation";
 import { api, ApiError, mock } from "@/lib/api";
 import type { Problem } from "@/lib/api/problem";
@@ -90,6 +91,14 @@ export async function signOutAction(): Promise<void> {
   await api.signOut(session).catch(() => undefined);
   await clearSession();
   redirect("/login");
+}
+
+/** Platform console sign-out: back to /platform/login. */
+export async function platformSignOutAction(): Promise<void> {
+  const session = await getSession();
+  await api.signOut(session).catch(() => undefined);
+  await clearSession();
+  redirect("/platform/login");
 }
 
 /** Signs out without leaving the page (AUTH-04 email mismatch, AUTH-08). */
@@ -214,4 +223,21 @@ export async function resetDemoAction(): Promise<ActionResult> {
     };
   mock.reset();
   return { ok: true };
+}
+
+/** Admin sign-in (/platform/login): one fixed platform admin account; anyone else is refused. */
+export async function adminSignInAction(portal: AdminPortal, values: unknown): Promise<ActionResult> {
+  const login = ADMIN_LOGINS[portal];
+  const parsed = signInSchema.safeParse(values);
+  if (!parsed.success) return invalid(parsed.error);
+  if (parsed.data.email.trim().toLowerCase() !== login.email)
+    return {
+      ok: false,
+      problem: { status: 401, code: "not_admin", title: "Not an admin account", detail: "That email and password don't match the admin account." },
+    };
+  return run(async () => {
+    const { token } = await api.signIn({ email: parsed.data.email, password: parsed.data.password, remember: false });
+    await startSession(token, false);
+    return { ok: true, to: login.to };
+  });
 }

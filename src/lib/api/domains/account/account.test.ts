@@ -94,7 +94,7 @@ describe("security and communities", () => {
       "invalid_password",
     );
     expect((await mockApi.authSessions(s)).length).toBe(3);
-    await mockApi.changePassword(s, { currentPassword: "connectmint-demo", newPassword: "a-long-new-password" });
+    await mockApi.changePassword(s, { currentPassword: "collabmint-demo", newPassword: "a-long-new-password" });
     expect((await mockApi.authSessions(s)).length).toBe(1);
   });
   it("blocks the only camp admin from leaving", async () => {

@@ -1,7 +1,21 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertTriangleIcon, CheckCircle2Icon, WifiOffIcon } from "lucide-react";
+import {
+  AirVentIcon,
+  AlertTriangleIcon,
+  BugIcon,
+  CheckCircle2Icon,
+  DoorOpenIcon,
+  DropletsIcon,
+  LeafIcon,
+  PaintRollerIcon,
+  RefrigeratorIcon,
+  WifiOffIcon,
+  WrenchIcon,
+  ZapIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useForm, useWatch, type Control, type FieldValues } from "react-hook-form";
@@ -17,7 +31,6 @@ import { ConfirmDialog } from "@/components/shared/overlays/ConfirmDialog";
 import { EmergencyContactsNote } from "@/components/shared/safety/EmergencyContactsNote";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
 import { useOnline } from "@/hooks/use-online";
 import type { EmergencyContact } from "@/lib/api/domains/guide/types";
@@ -28,6 +41,18 @@ import { MAX_PHOTO_BYTES, MAX_PHOTOS, PHOTO_TYPES, urgencyOptions } from "../lab
 import { newRequestSchema, type NewRequestValues } from "../schemas";
 import { AccessTimesField, remapProblem, toAccessTimes } from "./AccessTimesField";
 import { HIGHLIGHT_KEY } from "./MyRequests";
+
+const categoryIcons: [RegExp, LucideIcon][] = [
+  [/plumb|water|leak/i, DropletsIcon],
+  [/electr|light|power/i, ZapIcon],
+  [/air|ac\b|cool|hvac/i, AirVentIcon],
+  [/applian|fridge|oven|wash/i, RefrigeratorIcon],
+  [/door|lock|window/i, DoorOpenIcon],
+  [/pest|insect/i, BugIcon],
+  [/landscap|garden|tree/i, LeafIcon],
+  [/paint|wall|decor/i, PaintRollerIcon],
+];
+const categoryIcon = (name: string) => categoryIcons.find(([re]) => re.test(name))?.[1] ?? WrenchIcon;
 
 type Props = {
   campId: string;
@@ -127,11 +152,11 @@ export function NewRequestForm({ campId, base, isStaff, houseNumber, categories,
 
   if (sent) {
     return (
-      <Alert className="max-w-[720px]">
+      <Alert>
         <CheckCircle2Icon aria-hidden />
         <AlertTitle>Request sent for House {sent.houseNumber}</AlertTitle>
         <AlertDescription className="space-y-3">
-          <p className="text-foreground">Reference {sent.reference}. The household can follow it in ConnectMint.</p>
+          <p className="text-foreground">Reference {sent.reference}. The household can follow it in CollabMint.</p>
           <div className="flex flex-wrap gap-2">
             <Button
               className="h-11"
@@ -171,7 +196,7 @@ export function NewRequestForm({ campId, base, isStaff, houseNumber, categories,
   );
 
   return (
-    <form noValidate onSubmit={submit} className="flex w-full max-w-[720px] flex-col gap-8 pb-24 lg:pb-0">
+    <form noValidate onSubmit={submit} className="flex w-full flex-col gap-6">
       {!online ? (
         <Alert>
           <WifiOffIcon aria-hidden />
@@ -180,9 +205,12 @@ export function NewRequestForm({ campId, base, isStaff, houseNumber, categories,
           </AlertDescription>
         </Alert>
       ) : null}
-      <fieldset disabled={!online} className="flex flex-col gap-8">
-        <section aria-labelledby="sec-what" className="flex flex-col gap-4">
-          <h2 id="sec-what" className="text-lg font-semibold">
+      <fieldset disabled={!online} className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+        <section
+          aria-labelledby="sec-what"
+          className="xl:col-span-2 flex flex-col gap-4 rounded-card border bg-card p-4 shadow-card sm:p-6"
+        >
+          <h2 id="sec-what" className="text-lg font-semibold text-primary">
             What&apos;s wrong
           </h2>
           {isStaff ? (
@@ -202,7 +230,14 @@ export function NewRequestForm({ campId, base, isStaff, houseNumber, categories,
               />
             )
           ) : null}
-          <SelectField name="categoryId" control={c} label="Category" options={categories.map((x) => ({ value: x.id, label: x.name }))} />
+          <RadioCardField
+            name="categoryId"
+            control={c}
+            label="Category"
+            layout="tiles"
+            columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6"
+            options={categories.map((x) => ({ value: x.id, title: x.name, icon: categoryIcon(x.name) }))}
+          />
           <TextareaField
             name="description"
             control={c}
@@ -211,9 +246,8 @@ export function NewRequestForm({ campId, base, isStaff, houseNumber, categories,
             description={<span className="tabular">{(description ?? "").trim().length} of 2000 characters</span>}
           />
         </section>
-        <Separator />
-        <section aria-labelledby="sec-where" className="flex flex-col gap-4">
-          <h2 id="sec-where" className="text-lg font-semibold">
+        <section aria-labelledby="sec-where" className="flex flex-col gap-4 rounded-card border bg-card p-4 shadow-card sm:p-6">
+          <h2 id="sec-where" className="text-lg font-semibold text-primary">
             Where
           </h2>
           <RadioCardField
@@ -245,14 +279,11 @@ export function NewRequestForm({ campId, base, isStaff, houseNumber, categories,
           ) : null}
           <TextField name="locationDetails" control={c} label="Location details (optional)" placeholder="Kitchen sink, near bench 3" />
         </section>
-        <Separator />
-        <section aria-labelledby="sec-urgency" className="flex flex-col gap-4">
-          <h2 id="sec-urgency" className="text-lg font-semibold">
+        <section aria-labelledby="sec-urgency" className="flex flex-col gap-4 rounded-card border bg-card p-4 shadow-card sm:p-6">
+          <h2 id="sec-urgency" className="text-lg font-semibold text-primary">
             How urgent
           </h2>
-          <div className="[&_[role=radiogroup]]:grid [&_[role=radiogroup]]:gap-3 lg:[&_[role=radiogroup]]:grid-cols-2">
-            <RadioCardField name="urgency" control={c} label="Urgency" options={urgencyOptions} />
-          </div>
+          <RadioCardField name="urgency" control={c} label="Urgency" columns="sm:grid-cols-2" options={urgencyOptions} />
           {urgency === "emergency" ? (
             <Alert variant="destructive" className="bg-destructive-soft">
               <AlertTriangleIcon aria-hidden />
@@ -264,9 +295,8 @@ export function NewRequestForm({ campId, base, isStaff, houseNumber, categories,
             </Alert>
           ) : null}
         </section>
-        <Separator />
-        <section aria-labelledby="sec-photos" className="flex flex-col gap-4">
-          <h2 id="sec-photos" className="text-lg font-semibold">
+        <section aria-labelledby="sec-photos" className="flex flex-col gap-4 rounded-card border bg-card p-4 shadow-card sm:p-6">
+          <h2 id="sec-photos" className="text-lg font-semibold text-primary">
             Photos
           </h2>
           <FileField
@@ -286,9 +316,8 @@ export function NewRequestForm({ campId, base, isStaff, houseNumber, categories,
             </p>
           ) : null}
         </section>
-        <Separator />
-        <section aria-labelledby="sec-access" className="flex flex-col gap-4">
-          <h2 id="sec-access" className="text-lg font-semibold">
+        <section aria-labelledby="sec-access" className="flex flex-col gap-4 rounded-card border bg-card p-4 shadow-card sm:p-6">
+          <h2 id="sec-access" className="text-lg font-semibold text-primary">
             Access
           </h2>
           <AccessTimesField control={form.control as never} />
@@ -307,10 +336,10 @@ export function NewRequestForm({ campId, base, isStaff, houseNumber, categories,
           <AlertDescription className="text-foreground">{alert}</AlertDescription>
         </Alert>
       ) : null}
-      <div className="fixed inset-x-0 bottom-16 z-20 flex gap-2 border-t bg-background p-4 lg:static lg:border-0 lg:bg-transparent lg:p-0 [&>span]:flex-1 lg:[&>span]:flex-none">
+      <div className="sticky bottom-20 z-20 flex gap-2 rounded-card border bg-card p-3 shadow-card lg:static lg:justify-end lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none [&>span]:flex-1 lg:[&>span]:flex-none">
         {cancel}
-        <SubmitButton pending={form.formState.isSubmitting} disabled={!online} className="h-11 w-full lg:w-auto">
-          Send request
+        <SubmitButton pending={form.formState.isSubmitting} disabled={!online} className="h-11 flex-1 lg:flex-none">
+          Submit request
         </SubmitButton>
       </div>
     </form>

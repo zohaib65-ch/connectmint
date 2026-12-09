@@ -2,28 +2,20 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthCard } from "@/features/auth/components/AuthCard";
 import { AuthFrame } from "@/features/auth/components/AuthFrame";
-import { DemoAccountPicker } from "@/features/auth/components/DemoAccountPicker";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { mock } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-/** AUTH-01. In mock mode the "Sign in as" picker lists the seeded test accounts beside the form. */
+/** AUTH-01: split screen. Brand panel on large screens; form (and, in mock mode, the test-account picker) on the right. */
 export default function LoginPage() {
-  const accounts = mock?.demoAccounts() ?? [];
+  // Mock mode: one "Use demo" button signs in as the demo resident; other test accounts sign in by email.
+  const demo = mock?.demoAccounts().some((a) => a.key === "resident");
   return (
-    <AuthFrame
-      aside={
-        accounts.length ? (
-          <Suspense>
-            <DemoAccountPicker accounts={accounts} />
-          </Suspense>
-        ) : null
-      }
-    >
-      <AuthCard title="Sign in to ConnectMint">
+    <AuthFrame>
+      <AuthCard title="Resident login" description="Welcome back. Sign in to see what's happening.">
         <Suspense>
-          <LoginForm />
+          <LoginForm demo={demo} />
         </Suspense>
       </AuthCard>
     </AuthFrame>

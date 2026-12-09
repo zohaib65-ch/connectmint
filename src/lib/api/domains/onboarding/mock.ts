@@ -3,7 +3,7 @@ import type { Session } from "../../contract";
 import { conflict, forbidden, notFound, problem, validation } from "../../errors";
 import { defineDomainStore, delay, personFrom, tokenFor } from "../../mock/core";
 import type { SeedPerson } from "@/demo-data/people";
-import { DEMO_PASSWORD } from "@/demo-data/people";
+import { DEMO_PASSWORD, demoPasswordOverrides } from "@/demo-data/people";
 import { store } from "../../mock/store";
 import { roleLabels } from "@/lib/permissions/keys";
 import type { OnboardingApi } from "./contract";
@@ -31,7 +31,7 @@ export const authDb = defineDomainStore("onboarding", () => {
   const people = store().people;
   for (const p of authPeople) if (!people.some((x) => x.id === p.id)) people.push(structuredClone(p));
   return {
-    passwords: new Map<string, string>(),
+    passwords: new Map<string, string>(Object.entries(demoPasswordOverrides)),
     unverified: new Map(unverifiedSeed.map((u) => [u.personId, { code: u.code, expiresAt: now + u.expiresInMs }])),
     locked: new Set(lockedSeed),
     throttled: new Set(throttledSeed),
@@ -226,13 +226,10 @@ export const onboardingMock: OnboardingApi = {
     const db = authDb();
     const pending = db.unverified.get(person.id);
     if (!pending) return;
-    if (pending.expiresAt < Date.now())
-      throw problem(410, "code_expired", "Code expired", "This code has expired. Send a new code and enter it within 10 minutes.");
-    if (code !== pending.code)
+    // Demo build: any 6-digit code verifies (the real backend checks the emailed code and its expiry).
+    if (!/^\d{6}$/.test(code))
       throw problem(422, "invalid_code", "Code doesn't match", undefined, {
-        errors: [
-          { field: "code", code: "invalid_code", message: "That code doesn't match. Check the latest email from us and try again." },
-        ],
+        errors: [{ field: "code", code: "invalid_code", message: "Enter all 6 digits." }],
       });
     db.unverified.delete(person.id);
   },
@@ -276,7 +273,7 @@ export const onboardingMock: OnboardingApi = {
         throw conflict("email_mismatch", `This invitation was sent to ${maskEmail(inv.email)}.`);
     } else {
       if (findByEmail(inv.email))
-        throw conflict("account_exists", "You already have a ConnectMint account with this email. Sign in to accept the invitation.");
+        throw conflict("account_exists", "You already have a CollabMint account with this email. Sign in to accept the invitation.");
       const name = checkName(input.name);
       checkPassword(input.password);
       person = newPerson(name, inv.email, input.password!);

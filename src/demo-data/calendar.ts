@@ -53,7 +53,7 @@ export const seedNotices: SeedNotice[] = [
     source: "camp",
     kind: "official",
     title: "New visitor parking rules from 1 April",
-    body: "From 1 April, visitors park in the north lot only. The spaces outside each block are for residents.\n\nRegister guests in the app before they arrive so the gate team has their plate number. The plans below show the new lot and the walking route to each block. Details are in the camp policies at https://connectmint.app/policies.",
+    body: "From 1 April, visitors park in the north lot only. The spaces outside each block are for residents.\n\nRegister guests in the app before they arrive so the gate team has their plate number. The plans below show the new lot and the walking route to each block. Details are in the camp policies at https://collabmint.app/policies.",
     author: { name: "Aiko Tanaka", roleLabel: "Camp admin" },
     audience: { type: "camp" },
     hoursAgo: 26,

@@ -1,18 +1,33 @@
 "use client";
 
-// Signature element (docs/design-system.md § Today strip): a horizontal timeline of the user's day.
+// Signature element (docs/design-system.md § Today strip): the user's day as time cards.
+// Desktop: one row of cards that scrolls sideways with snap, arrow buttons and edge fades. Phones: a vertical timeline.
 
 import Link from "next/link";
-import { BusFrontIcon, CalendarDaysIcon, ClipboardCheckIcon, UsersRoundIcon, WrenchIcon, type LucideIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
+import {
+  ArrowRightIcon,
+  BusFrontIcon,
+  CalendarCheckIcon,
+  CalendarDaysIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ClipboardCheckIcon,
+  ListTodoIcon,
+  SunIcon,
+  UsersRoundIcon,
+  WrenchIcon,
+  type LucideIcon,
+} from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/shared/ButtonLink";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { formatInZone, minutesInZone } from "@/lib/format/date";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { formatInZone } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { StatusBadge } from "../display/StatusBadge";
 import type { StatusKey } from "../display/status";
 
-export type TodayItemKind = "bus" | "duty" | "event" | "meeting" | "maintenance";
+export type TodayItemKind = "bus" | "duty" | "event" | "meeting" | "booking" | "maintenance" | "task";
 
 export type TodayItem = {
   id: string;
@@ -21,48 +36,181 @@ export type TodayItem = {
   start: string;
   end: string;
   href: string;
+  /** The place, shown on its own line. */
   subtitle?: string;
   liveStatus?: StatusKey;
 };
 
-const kindStyle: Record<TodayItemKind, { icon: LucideIcon; stripe: string; label: string }> = {
-  bus: { icon: BusFrontIcon, stripe: "before:bg-brand", label: "Bus ride" },
-  duty: { icon: ClipboardCheckIcon, stripe: "before:bg-primary", label: "Duty shift" },
-  event: { icon: CalendarDaysIcon, stripe: "before:bg-info", label: "Event" },
-  meeting: { icon: UsersRoundIcon, stripe: "before:bg-foreground", label: "Meeting" },
-  maintenance: { icon: WrenchIcon, stripe: "before:bg-control-border", label: "Maintenance visit" },
+const kindStyle: Record<TodayItemKind, { icon: LucideIcon; label: string }> = {
+  bus: { icon: BusFrontIcon, label: "Bus ride" },
+  duty: { icon: ClipboardCheckIcon, label: "Duty shift" },
+  event: { icon: CalendarDaysIcon, label: "Event" },
+  meeting: { icon: UsersRoundIcon, label: "Meeting" },
+  booking: { icon: CalendarCheckIcon, label: "Booking" },
+  maintenance: { icon: WrenchIcon, label: "Maintenance visit" },
+  task: { icon: ListTodoIcon, label: "Task" },
 };
 
-const DAY_START = 6 * 60;
-const DAY_END = 22 * 60;
-const PX_PER_MIN = 2.4;
-const MIN_WIDTH = 176;
+type Phase = "past" | "now" | "next" | "later";
+
+type Row = TodayItem & { phase: Phase };
 
 export type TodayStripProps = { items: TodayItem[]; timeZone: string; now: string; calendarHref: string; eventsHref: string };
 
+/** Past items fade, the running one is gold, the first upcoming one is purple. */
+function withPhases(items: TodayItem[], now: string): Row[] {
+  const t = Date.parse(now);
+  const sorted = [...items].sort((a, b) => a.start.localeCompare(b.start));
+  const nextId = sorted.find((i) => Date.parse(i.start) > t)?.id;
+  return sorted.map((i) => ({
+    ...i,
+    phase: Date.parse(i.end) <= t ? "past" : Date.parse(i.start) <= t ? "now" : i.id === nextId ? "next" : "later",
+  }));
+}
+
+function TimeChip({ item, timeZone }: { item: TodayItem; timeZone: string }) {
+  return (
+    <span className="inline-flex rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground tabular">
+      {formatInZone(item.start, "time", timeZone)}–{formatInZone(item.end, "time", timeZone)}
+    </span>
+  );
+}
+
+function KindIcon({ kind }: { kind: TodayItemKind }) {
+  const Icon = kindStyle[kind].icon;
+  return (
+    <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-primary">
+      <Icon className="size-5" />
+    </span>
+  );
+}
+
+function LiveBadge({ item }: { item: Row }) {
+  if (!item.liveStatus || item.phase === "past") return null;
+  // Keyed on the status so a change re-runs the fade; tw-animate respects reduced motion via motion-safe.
+  return (
+    <span key={item.liveStatus} className="motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-300">
+      <StatusBadge status={item.liveStatus} size="sm" />
+    </span>
+  );
+}
+
+/** One item of the day. `layout="card"` for the desktop row, `"row"` for the phone timeline. */
+function TimelineItem({ item, timeZone, layout }: { item: Row; timeZone: string; layout: "card" | "row" }) {
+  const label = kindStyle[item.kind].label;
+  return (
+    <Link
+      href={item.href}
+      data-phase={item.phase}
+      aria-current={item.phase === "now" ? "time" : undefined}
+      className={cn(
+        "group flex rounded-2xl border bg-card shadow-card outline-none transition-[box-shadow,opacity,border-color] duration-[var(--motion-base)] hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50",
+        layout === "card" ? "h-full w-full flex-col gap-3 p-4" : "items-start gap-3 p-3",
+        item.phase === "past" && "opacity-80 hover:opacity-100",
+        item.phase === "next" && "border-primary ring-1 ring-primary",
+        item.phase === "now" && "border-highlight ring-2 ring-highlight",
+      )}
+    >
+      {layout === "card" ? (
+        <span className="flex items-center justify-between gap-2">
+          <TimeChip item={item} timeZone={timeZone} />
+          <KindIcon kind={item.kind} />
+        </span>
+      ) : (
+        <KindIcon kind={item.kind} />
+      )}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="sr-only">{label}: </span>
+        <span className="line-clamp-2 font-medium leading-snug">{item.title}</span>
+        {item.subtitle ? <span className="truncate text-sm text-muted-foreground">{item.subtitle}</span> : null}
+        {layout === "row" ? (
+          <span className="sr-only">
+            {formatInZone(item.start, "time", timeZone)} to {formatInZone(item.end, "time", timeZone)}
+          </span>
+        ) : null}
+      </span>
+      <span className={cn("flex flex-wrap items-center gap-1.5", layout === "card" ? "mt-auto" : "shrink-0")}>
+        {item.phase === "now" ? <Badge className="bg-highlight text-foreground">Now</Badge> : null}
+        {item.phase === "next" ? <Badge>Next</Badge> : null}
+        <LiveBadge item={item} />
+      </span>
+    </Link>
+  );
+}
+
 export function TodayStrip({ items, timeZone, now, calendarHref, eventsHref }: TodayStripProps) {
-  const viewport = useRef<HTMLDivElement>(null);
-  const nowMin = Math.min(Math.max(minutesInZone(now, timeZone), DAY_START), DAY_END);
-  const nowX = (nowMin - DAY_START) * PX_PER_MIN;
-  const width = (DAY_END - DAY_START) * PX_PER_MIN;
+  const row = useRef<HTMLOListElement>(null);
+  const rows = withPhases(items, now);
+  const focusId = (rows.find((r) => r.phase === "now") ?? rows.find((r) => r.phase === "next"))?.id;
 
+  // Bring the running or next item into view in the sideways row without moving the page.
   useEffect(() => {
-    const el = viewport.current?.querySelector<HTMLElement>("[data-slot=scroll-area-viewport]");
-    if (el) el.scrollLeft = Math.max(0, nowX - el.clientWidth / 3);
-  }, [nowX]);
+    const ol = row.current;
+    const el = focusId ? ol?.querySelector<HTMLElement>(`[data-id="${CSS.escape(focusId)}"]`) : null;
+    if (ol && el) ol.scrollLeft = Math.max(0, el.offsetLeft - ol.offsetLeft - 16);
+  }, [focusId]);
 
-  if (items.length === 0) {
-    return (
-      <section aria-labelledby="today-heading" className="rounded-card border bg-card p-4 shadow-card">
-        <h2 id="today-heading" className="text-base">
+  // Which ends still have hidden cards (drives the arrows and fades).
+  const [edges, setEdges] = useState({ start: false, end: false });
+  const measure = useCallback(() => {
+    const ol = row.current;
+    if (!ol) return;
+    setEdges({ start: ol.scrollLeft > 4, end: ol.scrollLeft + ol.clientWidth < ol.scrollWidth - 4 });
+  }, []);
+  useEffect(() => {
+    const ol = row.current;
+    if (!ol) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(ol);
+    return () => ro.disconnect();
+  }, [measure]);
+  const scrollBy = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.8, behavior: "smooth" });
+  const arrow = (dir: 1 | -1, show: boolean) => (
+    <Button
+      type="button"
+      variant="outline"
+      size="icon"
+      aria-label={dir === 1 ? "Show later items" : "Show earlier items"}
+      onClick={() => scrollBy(dir)}
+      className={cn(
+        "absolute top-1/2 z-10 size-10 -translate-y-1/2 rounded-full bg-card text-primary shadow-card transition-opacity hover:bg-accent",
+        dir === 1 ? "end-1" : "start-1",
+        show ? "opacity-100" : "pointer-events-none opacity-0",
+      )}
+      tabIndex={show ? 0 : -1}
+    >
+      {dir === 1 ? <ChevronRightIcon aria-hidden className="size-5" /> : <ChevronLeftIcon aria-hidden className="size-5" />}
+    </Button>
+  );
+
+  const header = (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <div className="flex items-baseline gap-2">
+        <h2 id="today-heading" className="text-lg">
           Today
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">Nothing scheduled today.</p>
-        <div className="mt-3 flex gap-2">
-          <ButtonLink variant="outline" size="sm" href={calendarHref}>
-            Open calendar
-          </ButtonLink>
-          <ButtonLink variant="ghost" size="sm" href={eventsHref}>
+        <span className="text-sm text-muted-foreground tabular">{formatInZone(now, "date", timeZone)}</span>
+      </div>
+      <Link
+        href={calendarHref}
+        className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+      >
+        View calendar <ArrowRightIcon aria-hidden className="size-4" />
+      </Link>
+    </div>
+  );
+
+  if (rows.length === 0) {
+    return (
+      <section aria-labelledby="today-heading" className="flex flex-col gap-4 rounded-card border bg-card p-4 shadow-card">
+        {header}
+        <div className="flex flex-col items-center gap-2 py-6 text-center">
+          <span aria-hidden className="flex size-12 items-center justify-center rounded-full bg-accent text-highlight">
+            <SunIcon className="size-6" />
+          </span>
+          <p className="font-medium">Nothing scheduled today</p>
+          <p className="text-sm text-muted-foreground">Enjoy the free time, or see what&apos;s coming up.</p>
+          <ButtonLink variant="outline" size="sm" href={eventsHref} className="mt-1">
             Browse events
           </ButtonLink>
         </div>
@@ -70,88 +218,94 @@ export function TodayStrip({ items, timeZone, now, calendarHref, eventsHref }: T
     );
   }
 
-  const sorted = [...items].sort((a, b) => a.start.localeCompare(b.start));
-  const hours = Array.from({ length: (DAY_END - DAY_START) / 60 + 1 }, (_, i) => DAY_START / 60 + i);
+  const nowPill = (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-highlight px-2.5 py-0.5 text-xs font-semibold text-foreground tabular">
+      <span aria-hidden className="size-1.5 rounded-full bg-foreground" />
+      Now {formatInZone(now, "time", timeZone)}
+    </span>
+  );
 
   return (
-    <section aria-labelledby="today-heading" className="rounded-card border bg-card shadow-card">
-      <div className="flex items-baseline justify-between px-4 pt-4">
-        <h2 id="today-heading" className="text-base">
-          Today
-        </h2>
-        <span className="text-sm text-muted-foreground tabular">{formatInZone(now, "date", timeZone)}</span>
-      </div>
-      <ScrollArea ref={viewport} className="w-full">
-        <div className="relative px-4 pb-4 pt-3" style={{ width: width + 32 }}>
-          <div aria-hidden className="relative h-5 text-xs text-muted-foreground tabular">
-            {hours
-              .filter((h) => Math.abs(h * 60 - nowMin) > 25)
-              .map((h) => (
-                <span
-                  key={h}
-                  // First and last labels sit inside the rail so they are never half cut off.
-                  className={cn("absolute", h * 60 === DAY_START ? "" : h * 60 === DAY_END ? "-translate-x-full" : "-translate-x-1/2")}
-                  style={{ left: (h * 60 - DAY_START) * PX_PER_MIN }}
-                >
-                  {String(h).padStart(2, "0")}:00
-                </span>
-              ))}
-          </div>
-          <ol className="relative mt-2 h-[88px]" aria-label="Your day">
-            {sorted.map((item, index) => {
-              const start = Math.max(minutesInZone(item.start, timeZone), DAY_START);
-              const end = Math.min(minutesInZone(item.end, timeZone), DAY_END);
-              const past = minutesInZone(item.end, timeZone) < minutesInZone(now, timeZone);
-              const style = kindStyle[item.kind];
-              const Icon = style.icon;
-              return (
-                <li
-                  key={item.id}
-                  className="absolute"
-                  style={{
-                    left: (start - DAY_START) * PX_PER_MIN,
-                    width: Math.max((end - start) * PX_PER_MIN, MIN_WIDTH),
-                    top: index % 2 === 0 ? 0 : 46,
-                  }}
-                >
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      "relative flex h-[42px] items-center gap-2 overflow-hidden rounded-card border bg-card pl-3 pr-2 text-sm transition-colors duration-[var(--motion-fast)] hover:bg-muted",
-                      "before:absolute before:inset-y-0 before:left-0 before:w-1",
-                      style.stripe,
-                      past && "border-dashed bg-muted text-muted-foreground",
-                    )}
-                  >
-                    <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1">
-                      <span className="sr-only">{style.label}: </span>
-                      <span className="block truncate font-medium">{item.title}</span>
-                      <span className="block truncate text-xs text-muted-foreground tabular">
-                        {formatInZone(item.start, "time", timeZone)} to {formatInZone(item.end, "time", timeZone)}
-                      </span>
-                    </span>
-                    {item.liveStatus && !past ? <StatusBadge status={item.liveStatus} size="sm" className="shrink-0" /> : null}
-                  </Link>
-                </li>
-              );
-            })}
+    <section
+      aria-labelledby="today-heading"
+      className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-card border bg-card p-4 shadow-card"
+    >
+      {header}
+
+      {/* Desktop and tablet: a row of time cards with snap. */}
+      <div className="hidden min-w-0 flex-col gap-2 md:flex">
+        <div>{nowPill}</div>
+        <div className="relative min-w-0">
+          <ol
+            ref={row}
+            aria-label="Your day"
+            onScroll={measure}
+            className={cn(
+              "flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pt-1 pb-2 [scrollbar-width:none] motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden",
+              edges.start && edges.end
+                ? "mask-x-from-90% mask-x-to-100%"
+                : edges.end
+                  ? "mask-r-from-90% mask-r-to-100%"
+                  : edges.start
+                    ? "mask-l-from-90% mask-l-to-100%"
+                    : "",
+            )}
+          >
+            {rows.map((item) => (
+              <li key={item.id} data-id={item.id} className="w-64 shrink-0 snap-start">
+                <TimelineItem item={item} timeZone={timeZone} layout="card" />
+              </li>
+            ))}
           </ol>
-          <div aria-hidden className="pointer-events-none absolute top-8 bottom-4 w-0.5 bg-foreground" style={{ left: nowX + 16 }}>
-            <span
-              className={cn(
-                "absolute -top-5 rounded-control",
-                nowMin - DAY_START < 30 ? "" : DAY_END - nowMin < 30 ? "-translate-x-full" : "-translate-x-1/2",
-              )}
-            >
-              <span className="block rounded-control bg-highlight px-1.5 text-xs font-medium text-foreground tabular">
-                {formatInZone(now, "time", timeZone)}
-              </span>
-            </span>
-          </div>
+          {arrow(-1, edges.start)}
+          {arrow(1, edges.end)}
         </div>
-        <ScrollBar orientation="horizontal" />
-      </ScrollArea>
+      </div>
+
+      {/* Phones: vertical timeline, times on the left, a lavender line with dots. */}
+      <ol aria-label="Your day" className="flex flex-col md:hidden">
+        {rows.map((item, index) => {
+          const showNow = item.phase === "now" || (item.phase === "next" && !rows.some((r) => r.phase === "now"));
+          return (
+            <li key={item.id} className="flex flex-col">
+              {showNow ? <div className="mb-2 ml-[4.25rem]">{nowPill}</div> : null}
+              <div className="grid grid-cols-[3.25rem_1rem_1fr] gap-x-2">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "pt-3 text-right text-xs font-medium tabular",
+                    item.phase === "past" ? "text-muted-foreground" : "text-foreground",
+                  )}
+                >
+                  {formatInZone(item.start, "time", timeZone)}
+                </span>
+                <span aria-hidden className="relative flex justify-center">
+                  <span
+                    className={cn(
+                      "absolute inset-x-0 mx-auto w-0.5 bg-accent",
+                      index === 0 ? "top-4" : "top-0",
+                      index === rows.length - 1 ? "h-4" : "bottom-0",
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "relative mt-3.5 size-3 rounded-full border-2 border-card",
+                      item.phase === "now"
+                        ? "bg-highlight ring-2 ring-highlight/40"
+                        : item.phase === "next"
+                          ? "bg-primary"
+                          : "bg-secondary",
+                    )}
+                  />
+                </span>
+                <div className="pb-3">
+                  <TimelineItem item={item} timeZone={timeZone} layout="row" />
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

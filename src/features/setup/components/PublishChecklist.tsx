@@ -1,52 +1,77 @@
 "use client";
 
-import { CheckCircle2Icon, CircleIcon } from "lucide-react";
+import { CheckIcon, ChevronRightIcon, GlobeIcon, SparklesIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ButtonLink } from "@/components/shared/ButtonLink";
-import { MetaList } from "@/components/shared/display/MetaList";
 import { ConfirmDialog } from "@/components/shared/overlays/ConfirmDialog";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
 import { useOnline } from "@/hooks/use-online";
 import type { SetupRequirement, SetupState } from "@/lib/api/domains/setup/types";
 import { planLabel } from "@/lib/entitlements/plans";
 import { formatInZone } from "@/lib/format/date";
-import { committeeTypes } from "../schemas";
 import { publishAction } from "../actions";
+import { signOutQuietAction } from "@/features/auth/actions";
 
-function Group({ title, items }: { title: string; items: SetupRequirement[] }) {
+function Group({ title, hint, items }: { title: string; hint: string; items: SetupRequirement[] }) {
   if (!items.length) return null;
+  const done = items.filter((r) => r.met).length;
   return (
     <section aria-labelledby={`req-${title}`} className="space-y-2">
-      <h2 id={`req-${title}`} className="text-base">
-        {title}
-      </h2>
-      <ItemGroup className="gap-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 id={`req-${title}`} className="text-base font-semibold">
+          {title} <span className="text-sm font-normal text-muted-foreground">· {hint}</span>
+        </h2>
+        <span className="text-sm tabular text-muted-foreground">
+          {done}/{items.length}
+        </span>
+      </div>
+      <ul className="divide-y overflow-hidden rounded-card border">
         {items.map((r) => (
-          <Item key={r.key} variant="outline">
-            <ItemMedia>
+          <li key={r.key}>
+            <Link
+              href={r.href}
+              aria-label={`${r.met ? "Edit" : "Finish"} ${r.label}`}
+              className="group flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "flex size-6 shrink-0 items-center justify-center rounded-full border-2",
+                  r.met ? "border-primary bg-primary text-primary-foreground" : "border-dashed border-muted-foreground/50",
+                )}
+              >
+                {r.met ? <CheckIcon className="size-3.5" strokeWidth={3} /> : null}
+              </span>
+              <span className={cn("min-w-0 flex-1 text-sm", r.met ? "text-foreground" : "font-medium text-foreground")}>{r.label}</span>
               {r.met ? (
-                <CheckCircle2Icon aria-hidden className="text-primary" />
+                <span className="text-[13px] text-muted-foreground">Done</span>
               ) : (
-                <CircleIcon aria-hidden className="text-muted-foreground" />
+                <Badge variant="secondary" className="shrink-0">
+                  To do
+                </Badge>
               )}
-            </ItemMedia>
-            <ItemContent>
-              <ItemTitle>{r.label}</ItemTitle>
-              <span className="text-sm text-muted-foreground">{r.met ? "Done" : "Not done"}</span>
-            </ItemContent>
-            <ItemActions>
-              <ButtonLink href={r.href} variant="ghost" size="sm" className="min-h-11" aria-label={`Edit ${r.label}`}>
-                Edit
-              </ButtonLink>
-            </ItemActions>
-          </Item>
+              <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </li>
         ))}
-      </ItemGroup>
+      </ul>
     </section>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-control bg-muted/50 px-3 py-2.5">
+      <p className="text-xl font-semibold tabular">{value}</p>
+      <p className="text-[13px] text-muted-foreground">{label}</p>
+    </div>
   );
 }
 
@@ -56,61 +81,27 @@ export function PublishChecklist({ state, timeZone, origin }: { state: SetupStat
   const online = useOnline();
   const key = useRef<string>(crypto.randomUUID());
   const [alert, setAlert] = useState<{ text: string; requestId?: string } | null>(null);
-  const [result, setResult] = useState<{ sent: number } | null>(state.status === "published" ? { sent: 0 } : null);
   const base = `/c/${state.slug}`;
   const firstUnmet = state.requirements.find((r) => r.required && !r.met);
-
-  if (result)
-    return (
-      <div className="space-y-6">
-        <Alert>
-          <CheckCircle2Icon aria-hidden />
-          <AlertTitle>{state.campName} is live</AlertTitle>
-          <AlertDescription className="text-foreground">
-            Residents can sign in now{result.sent ? `, and we've sent ${result.sent} invitations` : ""}.
-          </AlertDescription>
-        </Alert>
-        {state.structure.plannedCommittees.length ? (
-          <section aria-labelledby="planned" className="space-y-2">
-            <h2 id="planned" className="text-base">
-              Planned committees
-            </h2>
-            <ItemGroup className="gap-2">
-              {state.structure.plannedCommittees.map((c) => {
-                const q = new URLSearchParams({ name: c.name, type: c.type, visibility: c.visibility });
-                return (
-                  <Item key={c.name} variant="outline">
-                    <ItemContent>
-                      <ItemTitle>{c.name}</ItemTitle>
-                      <span className="text-sm text-muted-foreground">{committeeTypes.find((t) => t.value === c.type)?.label}</span>
-                    </ItemContent>
-                    <ItemActions>
-                      <ButtonLink href={`${base}/committees/new?${q}`} variant="outline" size="sm" className="min-h-11">
-                        Create committee
-                      </ButtonLink>
-                    </ItemActions>
-                  </Item>
-                );
-              })}
-            </ItemGroup>
-          </section>
-        ) : null}
-        <ButtonLink href={`${base}/home`}>Go to Home</ButtonLink>
-      </div>
-    );
+  const metCount = state.requirements.filter((r) => r.met).length;
+  const pct = state.requirements.length ? Math.round((metCount / state.requirements.length) * 100) : 0;
 
   const reason = !online ? "You're offline. Connect to publish your portal." : firstUnmet?.reason;
+  // After publishing, sign out and send the admin to log in again.
+  const finish = async () => {
+    toast.add({ title: "Account created", description: "Sign in to open your camp.", type: "success" });
+    await signOutQuietAction();
+    router.replace("/login");
+  };
   const publish = async () => {
     setAlert(null);
     const r = await publishAction(state.campId, state.slug, key.current);
     if (r.ok) {
-      toast.add({ title: "Portal published", type: "success" });
-      setResult({ sent: r.data.invitationsSent });
-      router.refresh();
+      await finish();
       return;
     }
     const p = r.problem;
-    if (p.code === "already_published") setResult({ sent: 0 });
+    if (p.code === "already_published") await finish();
     else if (p.code === "setup_incomplete") {
       setAlert({ text: `${p.detail ?? ""} Finish it, then publish again.` });
       router.refresh();
@@ -132,30 +123,43 @@ export function PublishChecklist({ state, timeZone, origin }: { state: SetupStat
           </AlertDescription>
         </Alert>
       ) : null}
-      <div className="grid gap-6 md:grid-cols-12">
-        <div className="space-y-6 md:col-span-7">
-          <Group title="Required" items={state.requirements.filter((r) => r.required)} />
-          <Group title="Recommended" items={state.requirements.filter((r) => !r.required)} />
+      <section aria-label="Summary" className="@container overflow-hidden rounded-card border">
+        <div className="flex items-start gap-3 bg-accent/50 p-4 md:p-5">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground">
+            <SparklesIcon aria-hidden className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-heading text-lg font-semibold">{state.campName}</p>
+              <Badge variant="outline">{planLabel[state.plan]}</Badge>
+            </div>
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <GlobeIcon aria-hidden className="size-4 shrink-0" />
+              <span className="truncate">{`${origin}${base}`.replace(/^https?:\/\//, "")}</span>
+            </p>
+            <p className="text-[13px] text-muted-foreground">Trial ends {formatInZone(state.trialEndsAt, "date", timeZone)}</p>
+          </div>
         </div>
-        <section aria-labelledby="summary" className="space-y-2 rounded-card border bg-card p-4 md:col-span-5 shadow-card">
-          <h2 id="summary" className="text-base">
-            Summary
-          </h2>
-          <MetaList
-            items={[
-              { label: "Camp name", value: state.campName },
-              { label: "Address", value: `${origin}${base}` },
-              { label: "Plan", value: `${planLabel[state.plan]}. Trial ends ${formatInZone(state.trialEndsAt, "date", timeZone)}` },
-              { label: "Facilities", value: state.counts.facilities },
-              { label: "Planned committees", value: state.counts.plannedCommittees },
-              { label: "Policies", value: state.counts.policies },
-              { label: "Invitations waiting", value: state.counts.invitationsHeld },
-              { label: "Enrollment codes", value: state.counts.enrollmentCodes },
-            ]}
-          />
-        </section>
-      </div>
-      <div className="sticky bottom-0 -mx-4 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:bg-transparent md:px-0">
+        <div className="space-y-3 border-t p-4 md:p-5">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium">
+              {metCount} of {state.requirements.length} steps done
+            </span>
+            <span className="tabular text-muted-foreground">{pct}%</span>
+          </div>
+          <Progress value={pct} aria-label="Setup progress" />
+          <div className="grid grid-cols-2 gap-2 @md:grid-cols-5">
+            <Stat label="Facilities" value={state.counts.facilities} />
+            <Stat label="Committees" value={state.counts.plannedCommittees} />
+            <Stat label="Policies" value={state.counts.policies} />
+            <Stat label="Invitations" value={state.counts.invitationsHeld} />
+            <Stat label="Codes" value={state.counts.enrollmentCodes} />
+          </div>
+        </div>
+      </section>
+      <Group title="Required" hint="needed to publish" items={state.requirements.filter((r) => r.required)} />
+      <Group title="Recommended" hint="you can finish these later" items={state.requirements.filter((r) => !r.required)} />
+      <div className="sticky -bottom-4 z-10 -mx-4 -mb-4 border-t bg-card/95 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur md:-bottom-6 md:-mx-6 md:-mb-6 md:px-6 md:pb-6">
         {reason ? <p className="mb-2 text-[13px] text-muted-foreground">{reason}</p> : null}
         <div className="flex flex-wrap gap-2">
           <ButtonLink href={`${base}/setup/invite`} variant="ghost" className="min-h-11">
@@ -165,12 +169,12 @@ export function PublishChecklist({ state, timeZone, origin }: { state: SetupStat
           <ConfirmDialog
             trigger={
               <Button type="button" className="min-h-11" disabled={Boolean(reason)}>
-                Publish portal
+                Finish
               </Button>
             }
             title={`Publish ${state.campName}?`}
             description={`Residents can sign in straight away. We'll send ${state.counts.invitationsHeld} invitations and turn on ${state.counts.enrollmentCodes} enrollment codes.`}
-            confirmLabel="Publish portal"
+            confirmLabel="Publish and finish"
             onConfirm={publish}
           />
         </div>

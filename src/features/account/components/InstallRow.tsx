@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
-/** "Install ConnectMint", shown only when the browser offers installation. */
+/** "Install CollabMint", shown only when the browser offers installation. */
 export function InstallRow() {
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
   useEffect(() => {
@@ -35,7 +35,7 @@ export function InstallRow() {
         }}
       >
         <DownloadIcon aria-hidden />
-        Install ConnectMint
+        Install CollabMint
       </Button>
     </li>
   );

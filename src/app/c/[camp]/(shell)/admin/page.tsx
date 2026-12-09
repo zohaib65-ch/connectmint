@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
-import { PendingScreen } from "@/components/layout/PendingScreen";
-import { SectionGate } from "@/components/layout/SectionGate";
-import { sectionById } from "@/lib/permissions/sections";
+import { PageState } from "@/components/shared/states/PageState";
+import { load } from "@/features/admin/api";
+import { AdminOverview } from "@/features/admin/components/AdminOverview";
+import { AdminHeader, adminGate } from "@/features/admin/gate";
 
-export const metadata: Metadata = { title: sectionById("admin").title };
+export const metadata: Metadata = { title: "Camp admin" };
 
-export default function AdminPage({ params }: { params: Promise<{ camp: string }> }) {
+const head = { title: "Camp admin", description: "What needs you today, and every admin tool.", crumb: false };
+
+/** ADM-01: overview with the waiting-for-action queues and the live headcount. */
+export default async function AdminPage({ params }: { params: Promise<{ camp: string }> }) {
+  const gate = await adminGate(params, head);
+  if (!gate.ok) return gate.node;
+  const { camp, base } = gate.ctx;
+  const result = await load("adminOverview", camp.campId);
   return (
-    <SectionGate params={params} section="admin">
-      {(ctx) => <PendingScreen section="admin" base={`/c/${ctx.camp.slug}`} />}
-    </SectionGate>
+    <>
+      <AdminHeader base={base} {...head} />
+      <PageState result={result}>{(data) => <AdminOverview data={data} base={base} features={camp.features} timeZone={camp.timeZone} />}</PageState>
+    </>
   );
 }

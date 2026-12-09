@@ -109,8 +109,10 @@ export default function GuidePage({ params, searchParams }: { params: Promise<{ 
                           pagination={pagination}
                         />
                       </div>
-                      <aside className="hidden flex-col gap-4 lg:flex" aria-label="Guide shortcuts">
-                        <GuideMapEntry map={map} base={base} />
+                      <aside className="flex flex-col gap-4" aria-label="Guide shortcuts">
+                        <div className="hidden lg:block">
+                          <GuideMapEntry map={map} base={base} />
+                        </div>
                         <GuideContactsCard contacts={contacts} allHref={guideIndexHref(base, { category: "contacts" })} />
                       </aside>
                     </div>

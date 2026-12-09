@@ -1,5 +1,5 @@
-import { SectionLoading } from "@/components/layout/SectionStates";
+import { PageSkeleton } from "@/features/common/Skeletons";
 
 export default function Loading() {
-  return <SectionLoading />;
+  return <PageSkeleton label="Loading feedback" tabs toolbar rows={6} rowShape="vote" rowHeight="h-20" />;
 }

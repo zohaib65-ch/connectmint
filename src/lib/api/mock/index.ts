@@ -2,7 +2,9 @@
 // and the same 401/403/404/409/422 rules the API enforces. Server-only.
 
 import "server-only";
-import type { ConnectMintApi, CoreApi, MockControls } from "../contract";
+import { busTopicAllowed } from "../domains/bus/mock";
+import { hcTopicAllowed } from "../domains/home-connect/mock";
+import type { CollabMintApi, CoreApi, MockControls } from "../contract";
 import { domainMocks, resetDomainStores } from "../domains/mock";
 import { committeeMembershipOf } from "../domains/committees/mock";
 import { seedCommittees } from "@/demo-data/committees";
@@ -18,6 +20,7 @@ import { delay, memberCamp, personFrom, requestTime, tokenFor } from "./core";
 import { receiptIdByHash } from "../domains/finance/mock";
 import { demoAccounts } from "@/demo-data/people";
 import { emit, resetStore, store } from "./store";
+import { isBlocked } from "./overrides";
 import { mockUploadUrl, recordMockUpload } from "./uploads";
 import { featuresForPlan } from "@/lib/entitlements/plans";
 import { addDaysToLocalDate, localDateInZone, zonedToUtc } from "@/lib/format/date";
@@ -47,7 +50,14 @@ function todayWithDomains(camp: Parameters<typeof todayFor>[0], person: Paramete
     .filter((c) => c.campId === camp.id && committeeMembershipOf(camp.id, c.id, person.id)?.isMember)
     .map((c) => c.id);
   for (const m of upcomingMeetings(camp.id, myCommittees).filter((x) => isToday(x.startsAt)))
-    items.push({ id: m.id, kind: "meeting", title: m.title, start: m.startsAt, end: m.endsAt, href: `${base}/committees/${m.committeeId}/meetings/${m.id}` });
+    items.push({
+      id: m.id,
+      kind: "meeting",
+      title: m.title,
+      start: m.startsAt,
+      end: m.endsAt,
+      href: `${base}/committees/${m.committeeId}/meetings/${m.id}`,
+    });
   for (const e of publishedEvents(camp.id).filter((x) => isToday(x.startsAt)))
     items.push({ id: e.id, kind: "event", title: e.title, start: e.startsAt, end: e.endsAt, href: `${base}/events/${e.id}` });
   return items.sort((a, b) => a.start.localeCompare(b.start));
@@ -114,7 +124,7 @@ const coreMock: CoreApi = {
     const person = personFrom(session);
     const camp = store().camps.find((c) => c.slug === slug);
     const membership = camp ? toMembership(camp, person) : null;
-    if (!membership || membership.membershipStatus === "pending_verification") throw notFound();
+    if (!membership || membership.membershipStatus === "pending_verification" || isBlocked(membership.campId, person.id)) throw notFound();
     return toCamp(membership);
   },
   async access(session, campId) {
@@ -175,13 +185,17 @@ const coreMock: CoreApi = {
     const { person, camp } = memberCamp(session, campId);
     tickLiveStatus(camp);
     const access = deriveAccess(camp, person);
-    const onBus = access.permissions.some((p) => p.key === "bus.participate" || p.key === "bus.shift.claim" || p.key === "bus.coordinate");
-    // The server authorises each topic: bus topics only reach bus participants (test 29).
+    const onBus = access.permissions.some((p) =>
+      ["bus.participate", "bus.shift.claim", "bus.coordinate", "bus.operate", "admin.access"].includes(p.key),
+    );
+    // The server authorises each topic: a bus's topics reach only its families and the people running it (test 29).
     const events = (store().eventLog.get(campId) ?? []).filter(
       (e) =>
         (since === null || e.id > since) &&
-        (!e.topic.startsWith("bus:") || onBus) &&
-        (!e.topic.startsWith("user:") || e.topic === `user:${person.id}`),
+        (!e.topic.startsWith("bus:") || (onBus && busTopicAllowed(session, campId, e.topic))) &&
+        (!e.topic.startsWith("user:") || e.topic === `user:${person.id}`) &&
+        // HomeConnect topics: household adults get every event, staff only events about their own records.
+        (!e.topic.startsWith("household:") || hcTopicAllowed(person.id, e.topic, e.data)),
     );
     const cursor = events.at(-1)?.id ?? since ?? "00000000";
     return { events, cursor };
@@ -194,13 +208,37 @@ const coreMock: CoreApi = {
   async createUpload(session, campId, input) {
     await delay();
     memberCamp(session, campId);
-    const allowed = ["image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf", "audio/webm", "video/mp4"];
-    if (!allowed.includes(input.contentType))
+    // Documents (purpose "document") also take Office, text and CSV files up to 50 MB (DOC-02 upload rules).
+    const isDocument = input.purpose === "document";
+    const allowed = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/heic",
+      "application/pdf",
+      "audio/webm",
+      "video/mp4",
+      ...(isDocument ? DOCUMENT_TYPES : []),
+    ];
+    // Batch 9-10: meeting recordings (MP3, M4A, WAV, WebM up to 200 MB) and resident CSV imports.
+    const extra = uploadRules[input.purpose];
+    if (extra) {
+      if (!extra.types.includes(input.contentType))
+        throw validation([{ field: "file", code: "type_not_allowed", message: extra.typeMessage }]);
+      if (input.size > extra.maxBytes) throw validation([{ field: "file", code: "too_large", message: extra.sizeMessage }]);
+    } else if (!allowed.includes(input.contentType))
       throw validation([
-        { field: "file", code: "type_not_allowed", message: "This file type isn't supported. Upload a JPG, PNG, WebP, HEIC or PDF." },
+        {
+          field: "file",
+          code: "type_not_allowed",
+          message: isDocument
+            ? "This file type isn't supported. Upload PDF, Office, text, CSV or image files."
+            : "This file type isn't supported. Upload a JPG, PNG, WebP, HEIC or PDF.",
+        },
       ]);
-    if (input.size > 15 * 1024 * 1024)
-      throw validation([{ field: "file", code: "too_large", message: "This file is larger than 15 MB. Choose a smaller file." }]);
+    const limitMb = isDocument ? 50 : 15;
+    if (!extra && input.size > limitMb * 1024 * 1024)
+      throw validation([{ field: "file", code: "too_large", message: `This file is larger than ${limitMb} MB. Choose a smaller file.` }]);
     const uploadId = `upl_${crypto.randomUUID().slice(0, 12)}`;
     store().uploads.set(uploadId, {
       campId,
@@ -264,7 +302,20 @@ const coreMock: CoreApi = {
   },
 };
 
-export const mockApi: ConnectMintApi = { ...coreMock, ...domainMocks };
+/** Extra types the document vault accepts (read when createUpload runs, after module load). */
+const DOCUMENT_TYPES = [
+  "image/svg+xml",
+  "text/plain",
+  "text/csv",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+];
+
+export const mockApi: CollabMintApi = { ...coreMock, ...domainMocks };
 
 export const mockControls: MockControls = {
   demoAccounts(): DemoAccount[] {
@@ -285,10 +336,17 @@ export const mockControls: MockControls = {
   },
   recordUpload: recordMockUpload,
   revokeCoordinatorArea(personId, campId) {
-    const m = store().people.find((p) => p.id === personId)?.memberships.find((x) => x.campId === campId);
+    const m = store()
+      .people.find((p) => p.id === personId)
+      ?.memberships.find((x) => x.campId === campId);
     if (!m?.coordinatorArea) return false;
     delete m.coordinatorArea;
-    emit(campId, { topic: `user:${personId}`, type: "user.access", occurredAt: new Date().toISOString(), data: { reason: "delegation_revoked" } });
+    emit(campId, {
+      topic: `user:${personId}`,
+      type: "user.access",
+      occurredAt: new Date().toISOString(),
+      data: { reason: "delegation_revoked" },
+    });
     return true;
   },
   reset() {
@@ -296,5 +354,21 @@ export const mockControls: MockControls = {
     resetDomainStores();
     for (const camp of store().camps)
       emit(camp.id, { topic: "camp:demo", type: "demo.reset", occurredAt: new Date().toISOString(), data: {} });
+  },
+};
+
+/** Upload rules for purposes added in batch 9-10 (AI-02 recordings, ADM-05 imports). */
+const uploadRules: Partial<Record<string, { types: string[]; maxBytes: number; typeMessage: string; sizeMessage: string }>> = {
+  meeting_audio: {
+    types: ["audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/m4a", "audio/wav", "audio/x-wav", "audio/webm"],
+    maxBytes: 200 * 1024 * 1024,
+    typeMessage: "Use an MP3, M4A, WAV or WebM file.",
+    sizeMessage: "Recordings can be up to 200 MB.",
+  },
+  resident_import: {
+    types: ["text/csv", "application/vnd.ms-excel", "text/plain"],
+    maxBytes: 5 * 1024 * 1024,
+    typeMessage: "Upload a CSV file. Download the template if you're not sure of the format.",
+    sizeMessage: "CSV files can be up to 5 MB.",
   },
 };

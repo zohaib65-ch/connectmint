@@ -35,9 +35,9 @@ export default async function SetupOrganizationPage() {
   }
   if (memberships.length > 0)
     return shell(
-      <PermissionDenied reason="You already belong to a community. Creating another camp needs an Enterprise plan. Contact ConnectMint to add one." />,
+      <PermissionDenied reason="You already belong to a community. Creating another camp needs an Enterprise plan. Contact CollabMint to add one." />,
     );
   const plans = await getPlans();
   if (!plans.ok) return shell(<ErrorState description="We couldn't load the plans. Try again." requestId={plans.problem.requestId} />);
-  return shell(<CreateCampForm plans={plans.data} />);
+  return <CreateCampForm plans={plans.data} />;
 }

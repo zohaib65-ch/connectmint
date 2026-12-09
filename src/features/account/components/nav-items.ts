@@ -12,30 +12,35 @@ export function accountNavItems(base: string, access: Access): AccountNavItem[] 
     { key: "profile", href: `${base}/account`, label: "Profile", description: "Photo, name, phone and bio" },
     (resident || guardian) && {
       key: "privacy",
+
       href: `${base}/account/privacy`,
       label: "Privacy",
       description: "Directory listing and who can message you",
     },
     resident && {
       key: "interests",
+
       href: `${base}/account/interests`,
       label: "Interests",
       description: "Used for group and event suggestions",
     },
     {
       key: "notifications",
+
       href: `${base}/account/notifications`,
       label: "Notifications",
       description: "Channels, push, quiet hours and mutes",
     },
     resident && {
       key: "household",
+
       href: `${base}/account/household`,
       label: "My household",
       description: "Your house record and corrections",
     },
     {
       key: "security",
+
       href: `${base}/account/security`,
       label: "Password and sessions",
       description: "Change your password, sign out devices",

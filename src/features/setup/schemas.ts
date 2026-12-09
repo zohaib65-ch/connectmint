@@ -4,11 +4,15 @@ import { z } from "zod";
 const email = (required: string) => z.string().trim().min(1, required).email("Enter an email address like office@example.com.");
 const optionalText = (max: number, message: string) => z.string().trim().max(max, message).optional().or(z.literal(""));
 
-export const SLUG_RULE = "Use 3 to 40 lowercase letters, numbers or hyphens, starting with a letter.";
+export const SLUG_RULE = "Enter a web address for your camp.";
 
 export const createCampSchema = z.object({
   name: z.string().trim().min(1, "Enter your camp's name.").min(2, "Enter your camp's name.").max(80, "Use 80 characters or fewer."),
-  slug: z.string().regex(/^[a-z][a-z0-9-]{2,39}$/, SLUG_RULE),
+  // Any input is accepted and turned into a valid address; only an empty one is rejected.
+  slug: z
+    .string()
+    .transform((v) => slugify(v) || "camp")
+    .pipe(z.string().min(1, SLUG_RULE)),
   timeZone: z.string().min(1, "Choose your camp's time zone."),
   currency: z.string().regex(/^[A-Z]{3}$/, "Choose the currency your camp uses."),
   locale: z.string().min(1, "Choose a language and region."),

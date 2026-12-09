@@ -9,7 +9,7 @@ import { routeAfterSignIn } from "@/features/auth/lib/routing";
 import { SETUP_START, SETUP_STEPS } from "@/features/auth/lib/wizard";
 import { getSession } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Set up ConnectMint for your camp" };
+export const metadata: Metadata = { title: "Set up CollabMint for your camp" };
 
 /** AUTH-06: wizard step 1. A signed-in user is routed by rule 2 instead. */
 export default function RegisterPage() {
@@ -19,13 +19,13 @@ export default function RegisterPage() {
       <WizardShell
         steps={SETUP_STEPS}
         current={0}
-        title="Set up ConnectMint for your camp"
+        title="Set up CollabMint for your camp"
         description="Create your account first. You'll name your camp and choose a plan after you verify your email."
       >
         <Suspense>
           <SignedInRedirect />
         </Suspense>
-        <div className="w-full max-w-[480px] space-y-6">
+        <div className="w-full space-y-6">
           <RegisterForm mode={{ kind: "register", next: SETUP_START }} />
           <p className="text-sm">
             Already have an account?{" "}

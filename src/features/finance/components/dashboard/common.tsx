@@ -64,7 +64,7 @@ export function FiscalYearSelect({ years, value, className }: { years: FiscalYea
   return (
     <Select items={items} value={value} onValueChange={(v) => v && setParams({ fy: String(v) })}>
       <SelectTrigger aria-label="Fiscal year" className={className ?? "h-11 w-full sm:w-56"}>
-        <SelectValue />
+        <SelectValue placeholder="Choose one" />
       </SelectTrigger>
       <SelectContent>
         {years.map((y) => (

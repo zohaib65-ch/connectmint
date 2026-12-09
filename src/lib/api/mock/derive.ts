@@ -3,13 +3,21 @@
 import "server-only";
 import { featuresForPlan } from "@/lib/entitlements/plans";
 import { addDaysToLocalDate, localDateInZone, zonedToUtc } from "@/lib/format/date";
-import { committeeChairGrants, committeeMemberGrants, coordinatorAreaGrants, roleGrants, roleLabels } from "@/lib/permissions/keys";
+import {
+  busAssistantGrants,
+  committeeChairGrants,
+  committeeMemberGrants,
+  coordinatorAreaGrants,
+  roleGrants,
+  roleLabels,
+} from "@/lib/permissions/keys";
 import type { Access, PermissionGrant } from "@/lib/permissions/access";
 import type { Camp, Headcount, Membership, TodayItem } from "../types";
 import { seedCommittees, seedMembers } from "@/demo-data/committees";
 import { liveStatusPlan } from "@/demo-data/bus";
 import type { SeedCamp, SeedPerson } from "@/demo-data/people";
 import { store } from "./store";
+import { campStatusOf, effectiveFeatures, memberKey, overrides, roleKeysIn } from "./overrides";
 
 export function toMembership(camp: SeedCamp, person: SeedPerson): Membership | null {
   const m = person.memberships.find((x) => x.campId === camp.id);
@@ -26,8 +34,9 @@ export function toMembership(camp: SeedCamp, person: SeedPerson): Membership | n
     currency: camp.currency,
     locale: camp.locale,
     plan: camp.plan,
-    features: featuresForPlan(camp.plan),
-    status: "active",
+    features: effectiveFeatures(camp.id, featuresForPlan(camp.plan)),
+    status: campStatusOf(camp.id).status,
+    ...(overrides().logos.get(camp.id) ? { logoUrl: overrides().logos.get(camp.id) } : {}),
     membershipStatus: m.status ?? "active",
     roles: m.roles,
     roleLabel: labels.join(", "),
@@ -36,7 +45,8 @@ export function toMembership(camp: SeedCamp, person: SeedPerson): Membership | n
 }
 
 export function toCamp(membership: Membership): Camp {
-  return { ...membership, headcountVisible: true };
+  const grace = campStatusOf(membership.campId).graceEndsAt;
+  return { ...membership, ...(grace ? { graceEndsAt: grace } : {}), headcountVisible: true };
 }
 
 export function deriveAccess(camp: SeedCamp, person: SeedPerson): Access {
@@ -45,7 +55,7 @@ export function deriveAccess(camp: SeedCamp, person: SeedPerson): Access {
   const s = store();
   const permissions: PermissionGrant[] = [];
   const camp_ = { type: "camp" } as const;
-  for (const role of m.roles) for (const key of roleGrants[role]) permissions.push({ key, scope: camp_ });
+  for (const role of m.roles) for (const key of roleKeysIn(camp.id, role, roleGrants[role])) permissions.push({ key, scope: camp_ });
   for (const c of s.committees.filter((x) => x.campId === camp.id)) {
     const keys = c.chairId === person.id ? committeeChairGrants : c.memberIds.includes(person.id) ? committeeMemberGrants : [];
     for (const key of keys) permissions.push({ key, scope: { type: "committee", id: c.id } });
@@ -59,11 +69,24 @@ export function deriveAccess(camp: SeedCamp, person: SeedPerson): Access {
   for (const id of financeCommittees)
     if (!permissions.some((g) => g.key === "finance.request" && g.scope.type === "committee" && g.scope.id === id))
       permissions.push({ key: "finance.request", scope: { type: "committee", id } });
-  if (m.coordinatorArea) for (const key of coordinatorAreaGrants[m.coordinatorArea]) permissions.push({ key, scope: camp_ });
+  // Batch 10: once ADM-13…15 change a person's delegations, their delegated keys replace the seed's area grants.
+  const delegated = overrides().delegatedKeys.get(memberKey(camp.id, person.id));
+  if (delegated) {
+    for (const key of delegated)
+      if (!permissions.some((g) => g.key === key && g.scope.type === "camp")) permissions.push({ key, scope: camp_ });
+    if (!delegated.length)
+      for (let i = permissions.length - 1; i >= 0; i--) if (permissions[i]?.key === "coordinator.access") permissions.splice(i, 1);
+  } else if (m.coordinatorArea)
+    for (const key of m.coordinatorArea === "bus" && m.busAssistant ? busAssistantGrants : coordinatorAreaGrants[m.coordinatorArea])
+      permissions.push({ key, scope: camp_ });
+  for (const id of m.busIds ?? []) permissions.push({ key: "bus.operate", scope: { type: "bus", id } });
   const household = s.households.find((h) => h.id === m.householdId);
   if (household) {
     permissions.push({ key: "household.manage", scope: { type: "household", id: household.id } });
     if (household.busStatus === "enrolled") permissions.push({ key: "bus.participate", scope: camp_ });
+    // Guardians who haven't decided yet can open enrollment (BUS-02) only; declined and private-transport
+    // households get no bus key, so Bus stays hidden and they reach BUS-02 only through My household.
+    if (household.busStatus === "eligible_undecided" && m.roles.includes("guardian")) permissions.push({ key: "bus.enroll", scope: camp_ });
   }
   for (const id of m.employerHouseholdIds ?? []) permissions.push({ key: "household.staff", scope: { type: "household", id } });
   return {

@@ -108,6 +108,7 @@ export function BMoneyTextField<T extends FieldValues>({
               id={field.name}
               value={field.value ?? ""}
               inputMode="decimal"
+              placeholder="0.00"
               autoComplete="off"
               className="tabular"
               aria-invalid={fieldState.invalid}

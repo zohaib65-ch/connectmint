@@ -1,0 +1,22 @@
+/** Fixed demo credentials per admin portal (mock passwords). */
+export const ADMIN_LOGINS = {
+  /** /platform/login: CollabMint platform admin (Morgan Ellis) → /platform */
+  platform: { email: "morgan.ellis@collabmint.example", password: "collabmint-demo", to: "/platform", label: "Platform admin" },
+} as const;
+export type AdminPortal = keyof typeof ADMIN_LOGINS;
+
+/** /login demo accounts, one per role (camp Stephanie; all use the mock password). */
+export const DEMO_PASSWORD_HINT = "collabmint-demo";
+export const RESIDENT_LOGINS = [
+  { role: "Resident", email: "noor.haddad@alder.example" },
+  { role: "Camp admin", email: "stephanie@admin.com", password: "stephanie-admin" },
+  { role: "Guardian", email: "marta.kowalski@alder.example" },
+  { role: "Committee member", email: "olu.adeyemi@alder.example" },
+  { role: "Committee chair", email: "daniel.okafor@alder.example" },
+  { role: "Finance officer", email: "hiba.rahman@alder.example" },
+  { role: "Coordinator", email: "samir.tanaka@alder.example" },
+  { role: "Bus volunteer", email: "karim.haddad@alder.example" },
+  { role: "Bus personnel", email: "joseph.mutua@alder.example" },
+  { role: "Household staff", email: "rosa.delacruz@alder.example" },
+  { role: "Maintenance crew", email: "ravi.menon@alder.example" },
+] as const;

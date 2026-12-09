@@ -59,7 +59,11 @@ const colorSyntax = [
 ];
 
 const bannedImports = {
-  paths: [{ name: "@/components/ui/native-select", message: "Native Select is banned. Use Select or Combobox." }],
+  paths: [
+    { name: "@/components/ui/native-select", message: "Native Select is banned. Use Select or Combobox." },
+    // The `ai` SDK is banned by exact name: a "ai" pattern would also block our own features/ai and domains/ai folders.
+    { name: "ai", message: "Package policy: no ai SDK. AI Elements are copied components in components/shared/ai." },
+  ],
   patterns: [
     {
       group: [
@@ -83,10 +87,9 @@ const bannedImports = {
         "@serwist/*",
         "idb-keyval",
         "pdfjs-dist",
-        "qrcode",
         "@zxing/*",
         "emojibase-data",
-        "ai",
+        "ai/*",
         "@ai-sdk/*",
         "msw",
         "recharts",

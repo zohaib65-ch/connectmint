@@ -89,7 +89,7 @@ export function ExpenseHeaderActions({
           <>
             <Field>
               <FieldLabel htmlFor="exp-q">Reference, description or vendor</FieldLabel>
-              <Input id="exp-q" value={d.q ?? ""} onChange={(e) => set("q", e.target.value)} />
+              <Input placeholder="Search expenses" id="exp-q" value={d.q ?? ""} onChange={(e) => set("q", e.target.value)} />
             </Field>
             <FilterSelect id="exp-committee" label="Committee" options={committees} value={d.committee ?? ""} onChange={(v) => set("committee", v)} />
             <FilterSelect

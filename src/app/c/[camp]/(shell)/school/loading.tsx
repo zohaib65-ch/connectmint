@@ -1,5 +1,5 @@
-import { SectionLoading } from "@/components/layout/SectionStates";
+import { PageSkeleton } from "@/features/common/Skeletons";
 
 export default function Loading() {
-  return <SectionLoading />;
+  return <PageSkeleton label="Loading the School hub" tabs rows={6} side />;
 }

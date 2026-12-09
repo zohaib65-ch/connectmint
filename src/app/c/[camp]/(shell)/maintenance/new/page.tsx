@@ -42,7 +42,7 @@ export default function NewRequestPage({ params }: { params: Promise<{ camp: str
         return (
           <>
             <OfflineBanner />
-            {header}
+            <div className="w-full">{header}</div>
             {categories.length === 0 ? (
               <EmptyState
                 icon={WrenchIcon}

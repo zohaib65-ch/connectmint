@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2Icon } from "lucide-react";
+import { ArrowLeftIcon, CheckCircle2Icon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -169,14 +169,16 @@ export function EnrollmentCodeForm({ signedIn }: { signedIn: boolean }) {
       ) : (
         <form noValidate onSubmit={codeForm.handleSubmit(check)} className="space-y-4">
           <CodeInput control={codeForm.control} />
-          <SubmitButton
-            pending={checking}
-            variant="outline"
-            disabled={cooldown.remaining > 0}
-            disabledReason={online ? undefined : OFFLINE}
-          >
-            Check code
-          </SubmitButton>
+          <div className="flex flex-wrap items-center gap-2">
+            <ButtonLink href="/login" variant="ghost" className="min-h-11">
+              <ArrowLeftIcon aria-hidden />
+              Back to login
+            </ButtonLink>
+            <span className="flex-1" />
+            <SubmitButton pending={checking} disabled={cooldown.remaining > 0} disabledReason={online ? undefined : OFFLINE}>
+              Check code
+            </SubmitButton>
+          </div>
           {checking ? (
             <div role="status" aria-label="Checking the code" className="flex items-center gap-3">
               <Skeleton className="size-12 rounded-control" />
@@ -239,6 +241,7 @@ function CodeInput({ control }: { control: Control<CodeValues> }) {
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor="code">Enrollment code</FieldLabel>
           <Input
+            placeholder="Enter your code"
             {...field}
             onChange={(e) => field.onChange(e.target.value.toUpperCase())}
             id="code"

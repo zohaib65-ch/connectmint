@@ -83,7 +83,7 @@ export interface CoreApi {
 }
 
 /** The full contract: core plus every domain (src/lib/api/domains). */
-export interface ConnectMintApi extends CoreApi, DomainApis {}
+export interface CollabMintApi extends CoreApi, DomainApis {}
 
 /** Mock-only extras: the account switcher and demo reset. Never available in real mode. */
 export interface MockControls {

@@ -11,7 +11,7 @@ import { mapEtag, type CampMap, type MapVersion } from "./types";
 /** How long a new upload stays "processing" in the mock (ADM-09 polls every 3 seconds). */
 const PROCESSING_MS = 6_000;
 
-const mapDb = defineDomainStore("map", () => ({ versions: seedMapVersions() }));
+const mapDb = defineDomainStore("map", () => ({ versions: structuredClone(seedMapVersions) }));
 
 const ADMIN_ONLY = "Only camp admins can manage the camp map.";
 

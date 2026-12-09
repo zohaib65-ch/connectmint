@@ -1,11 +1,6 @@
 // Seed: committees, budgets, events, groups, wall posts, notices, maintenance and household staff tasks.
 // Times of day are camp-local "HH:mm"; dates are offsets in days from today so the demo always looks current.
 
-import type { Money } from "@/lib/format/money";
-
-const aed = (amountMinor: number): Money => ({ amountMinor, currency: "AED" });
-const gbp = (amountMinor: number): Money => ({ amountMinor, currency: "GBP" });
-
 export const committees = [
   {
     id: "cmt_social",
@@ -14,7 +9,11 @@ export const committees = [
     visibility: "public",
     chairId: "u_daniel",
     memberIds: ["u_daniel", "u_noor", "u_samir", "u_priya"],
-    budget: { allocated: aed(2500000), committed: aed(620000), actual: aed(415050) },
+    budget: {
+      allocated: { amountMinor: 2500000, currency: "AED" },
+      committed: { amountMinor: 620000, currency: "AED" },
+      actual: { amountMinor: 415050, currency: "AED" },
+    },
   },
   {
     id: "cmt_children",
@@ -23,7 +22,11 @@ export const committees = [
     visibility: "public",
     chairId: "u_marta",
     memberIds: ["u_marta", "u_grace", "u_kwame"],
-    budget: { allocated: aed(1200000), committed: aed(180000), actual: aed(96000) },
+    budget: {
+      allocated: { amountMinor: 1200000, currency: "AED" },
+      committed: { amountMinor: 180000, currency: "AED" },
+      actual: { amountMinor: 96000, currency: "AED" },
+    },
   },
   {
     id: "cmt_welcome",
@@ -32,7 +35,11 @@ export const committees = [
     visibility: "private",
     chairId: "u_priya",
     memberIds: ["u_priya", "u_fatima"],
-    budget: { allocated: aed(300000), committed: aed(0), actual: aed(45000) },
+    budget: {
+      allocated: { amountMinor: 300000, currency: "AED" },
+      committed: { amountMinor: 0, currency: "AED" },
+      actual: { amountMinor: 45000, currency: "AED" },
+    },
   },
   {
     id: "cmt_birch_garden",
@@ -41,7 +48,11 @@ export const committees = [
     visibility: "public",
     chairId: "u_tom",
     memberIds: ["u_tom", "u_ama"],
-    budget: { allocated: gbp(80000), committed: gbp(12000), actual: gbp(30500) },
+    budget: {
+      allocated: { amountMinor: 80000, currency: "GBP" },
+      committed: { amountMinor: 12000, currency: "GBP" },
+      actual: { amountMinor: 30500, currency: "GBP" },
+    },
   },
 ];
 

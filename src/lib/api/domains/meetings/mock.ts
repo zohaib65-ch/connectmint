@@ -149,7 +149,7 @@ function build() {
     return {
       ...d,
       updatedAt: dayAt(campOfCommittee(folder.committeeId), d.day, "11:00"),
-      url: textUrl(`${d.name}\nVersion ${d.versions}\n\nDemo file from the ConnectMint mock data.`),
+      url: textUrl(`${d.name}\nVersion ${d.versions}\n\nDemo file from the CollabMint mock data.`),
     };
   });
   return { meetings, opportunities, folders, documents, idempotency: new Map<string, unknown>(), nextId: () => `${Date.now().toString(36)}${(n++).toString(36)}` };

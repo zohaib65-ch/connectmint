@@ -5,13 +5,13 @@ import { usePathname } from "next/navigation";
 import { BellIcon, SearchIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRealtime } from "@/lib/realtime/RealtimeProvider";
-import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/shared/ButtonLink";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { BrandLogo } from "./BrandLogo";
 import { CampLogoTile } from "./CampLogoTile";
 import { CommandSearch } from "./CommandSearch";
 import type { CampSummary, NavItem } from "./nav";
@@ -73,7 +73,7 @@ function pageTitle(pathname: string, base: string, pages: NavItem[]): string {
  * the welcome on Home and the page title elsewhere. Mobile (no sidebar): the camp logo tile and name, with the
  * welcome line on Home, or the page title elsewhere. The bell is gold, which is allowed on purple (4.9:1).
  */
-export function TopBar({ camp, base, user, unreadNotifications: serverUnread, searchPages, demoMode, accountSwitcher }: TopBarProps) {
+export function TopBar({ camp, base, user, unreadNotifications: serverUnread, searchPages, accountSwitcher }: TopBarProps) {
   const pathname = usePathname();
   const onHome = pathname === base || pathname === `${base}/home`;
   const title = onHome ? "" : pageTitle(pathname, base, searchPages);
@@ -96,8 +96,8 @@ export function TopBar({ camp, base, user, unreadNotifications: serverUnread, se
   );
   useEffect(() => {
     const onUnread = (e: Event) => setUnread((e as CustomEvent<number>).detail);
-    window.addEventListener("connectmint:unread", onUnread);
-    return () => window.removeEventListener("connectmint:unread", onUnread);
+    window.addEventListener("collabmint:unread", onUnread);
+    return () => window.removeEventListener("collabmint:unread", onUnread);
   }, []);
   const onPurple = "text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground";
   return (
@@ -107,10 +107,13 @@ export function TopBar({ camp, base, user, unreadNotifications: serverUnread, se
     >
       <SidebarTrigger className={cn("-ml-1 hidden size-10 lg:inline-flex", onPurple)} aria-label="Collapse or expand the sidebar" />
       {/* Mobile: the camp lockup, because there is no sidebar. */}
+      <BrandLogo variant="icon-on-dark" className="size-7 lg:hidden" />
       <Link href={base} className="flex min-w-0 items-center gap-2.5 rounded-control lg:hidden">
         <CampLogoTile camp={camp} size={onHome ? "md" : "sm"} className="border-transparent" />
         <span className="grid min-w-0 leading-tight">
-          <span className={cn("truncate font-heading font-semibold", onHome ? "text-base" : "text-sm text-brand-muted-foreground")}>{camp.name}</span>
+          <span className={cn("truncate font-heading font-semibold", onHome ? "text-base" : "text-sm text-brand-muted-foreground")}>
+            {camp.name}
+          </span>
           <span className={cn("truncate", onHome ? "text-xs text-brand-muted-foreground" : "font-heading text-base font-semibold")}>
             {onHome ? welcome : title}
           </span>
@@ -176,11 +179,6 @@ export function TopBar({ camp, base, user, unreadNotifications: serverUnread, se
           </TooltipTrigger>
           <TooltipContent>Notifications</TooltipContent>
         </Tooltip>
-        {demoMode ? (
-          <Badge variant="outline" className="hidden h-6 rounded-full border-primary-foreground/40 bg-primary-foreground/10 px-2 text-xs text-primary-foreground sm:inline-flex">
-            Demo data
-          </Badge>
-        ) : null}
         {accountSwitcher}
       </div>
       <CommandSearch open={searchOpen} onOpenChange={setSearchOpen} pages={searchPages} />

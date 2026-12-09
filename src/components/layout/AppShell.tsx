@@ -38,7 +38,7 @@ export function AppShell({ camp, memberships, nav, topBar, banner, children }: A
         >
           Skip to content
         </a>
-        <AppSidebar nav={nav} camp={camp} memberships={memberships} />
+        <AppSidebar nav={nav} camp={camp} memberships={memberships} user={topBar.user} accountHref={`${topBar.base}/account`} />
         <SidebarInset id="main" tabIndex={-1} className="min-w-0 bg-background">
           <TopBar camp={camp} searchPages={searchPages} {...topBar} />
           <OfflineBanner />

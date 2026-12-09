@@ -23,20 +23,22 @@ further down (decision D-029).
 | 12 | **SSO and MFA:** which providers for Enterprise SSO, and is MFA required for admins or finance? (Q-006) | SSO on Enterprise only, no MFA in M2 |
 | 13 | **Article format:** Camp Guide and policy bodies with no rich-text library: is a Markdown subset rendered by the server acceptable? (ADMIN-13) | Markdown subset, server-sanitised HTML |
 | 14 | **Languages:** English only and left to right for M2? (Q-007) | English, logical CSS properties |
-| 15 | **Extra screens:** approve or drop FAC-05, RWD-02, FBK-05, MNT-07, ADM-22, ADM-23 (screens.md, "Extra: not in scope"). | Folded into their parent screens |
 | 16 | **Children in the directory:** which roles may see children's names and ages in the directory? (DIRECTORY-1, D-045) | Camp admins and the delegated children's/youth coordinator, only for children whose guardian allowed it; the child's own household sees its own children; every other resident, including other parents, sees aggregate counts only |
 
 ## Acceptance tests
 
-All 41 tests from the brief are automated in Playwright under `tests/e2e/acceptance/`. Each runs at 390px and
-1280px (projects `w390`, `w1280`) and runs axe on every page it visits.
+The 41 acceptance tests from the brief are **not automated yet**. Today each one can be **demonstrated by hand on
+mock data** (`NEXT_PUBLIC_API_MODE=mock`): sign in on `/login` with a "Sign in as" account (password
+`collabmint-demo`), reset demo data from the account menu first, then follow the steps in
+[Demonstrating the tests by hand](#demonstrating-the-tests-by-hand).
 
-- **Now:** tests run against the mock adapter (`NEXT_PUBLIC_API_MODE=mock`). Each test signs in through the
-  account switcher and resets demo data first, so runs are repeatable.
-- **Later:** the same tests must pass against the real API on staging (`PLAYWRIGHT_BASE_URL`, `E2E_*`
-  credentials). That needs a resettable staging seed with the same two camps and actors, a test inbox API for
-  test 39, and a way to freeze or advance the server clock (open question Q-003).
-- Tests never assert on mock internals, only on what the UI shows and on API responses, so they carry over.
+- **Planned:** Playwright automation (`tests/e2e/acceptance/at-NN-*.spec.ts`, tagged `@acceptance @at-NN`, at
+  390px and 1280px with axe) after real API integration, so the same specs run against staging. The mapping
+  table below names the file each test will live in.
+- Staging needs a resettable seed with the same camps and actors, a test inbox API for test 39, and a way to
+  freeze or advance the server clock (open question Q-003).
+- The specs will assert only on what the UI shows and on API responses, never on mock internals, so they carry
+  over from mock to staging.
 
 ### Seeded actors
 
@@ -61,7 +63,7 @@ All 41 tests from the brief are automated in Playwright under `tests/e2e/accepta
 
 ### Mapping
 
-| # | Test | Screens | E2E file | Actors | Key assertions |
+| # | Test | Screens | Planned E2E file | Actors | Key assertions |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Tenant isolation | all `/c/[camp]`, AUTH-08 | `at-01-tenant-isolation.spec.ts` | resident, residentB | Camp B URLs and record IDs render PermissionDenied; selector lists only own camps; API returns 404 |
 | 2 | Branding applies per camp only | ADM-07, AppShell | `at-02-branding-scope.spec.ts` | admin, residentB | Colour change in alder updates `--brand` there; birch computed styles unchanged; contrast ≥ 4.5 |
@@ -105,11 +107,53 @@ All 41 tests from the brief are automated in Playwright under `tests/e2e/accepta
 | 40 | Social wall posting, comments, polls, moderation | WAL-01…03 | `at-40-wall.spec.ts` | resident, groupOwner, admin | Post without approval; threaded reply; poll; report → moderation queue → removal |
 | 41 | Bus-only notifications, concurrent claim prevention, automatic roster updates | BUS-04, BUS-07, BUS-08 | `at-41-bus-combined.spec.ts` | volunteerA, volunteerB, residentNoBus | Combined regression of 6, 28 and 29 in one flow |
 
+### Demonstrating the tests by hand
+
+Account keys are the "Sign in as" entries (see [Seeded actors](#seeded-actors)). Reset demo data before each run.
+
+| # | Account | Steps |
+| --- | --- | --- |
+| 1, 15 | resident, then residentB | Open a Birch Hollow URL (or a Birch record ID) while signed in to Alder Grove: permission denied; the community selector lists only your camps |
+| 2 | admin, then residentB | ADM-07: change the brand colour in Alder Grove; Birch Hollow is unchanged |
+| 3 | multiRole, then resident | Compare Explore and FIN-02: finance tools for multiRole only |
+| 4 | chair, then finance | FIN-03: no Approve for the chair; the finance officer can't approve their own request |
+| 5 | resident | FAC-02: book an already confirmed slot; the conflict is explained and the calendar refreshes |
+| 6, 41 | volunteerA, volunteerB | BUS-04: both claim the last slot; one succeeds, the other sees "now full" |
+| 7 | volunteerA, volunteerB, busCoord | Request a swap, accept as B; the roster still shows A until busCoord approves on BUS-15 |
+| 8 | householdB, staff | Open House 214's HomeConnect pages as householdB: denied; staff sees only the employer's data |
+| 9, 17 | outsider | Open a private group or a conversation URL you're not in: denied, not listed |
+| 10 | resident | RWD-01: repeat a claim; the balance and ledger don't change |
+| 11 | resident | AI-02: ask about a Birch-only document: "no authoritative answer"; sources are Alder only |
+| 12 | finance | FIN-11: closeout shows committed released, actuals posted, available = allocated − committed − actual |
+| 13 | adminB | BIL-02: downgrade; PlanGate on locked features; upgrade again and the records are intact |
+| 14 | resident | Go offline in dev tools: Home, Calendar, Guide render; a message and a checklist tick show "Waiting to sync" and sync on reconnect |
+| 16, 18, 20 | groupOwner, outsider | GRP-02: create a group (active at once); polls follow their rules; GRP-04/05 tools work without a committee role |
+| 19 | groupOwner | No finance tools in a group; finance pages are denied |
+| 21 | residentNoBus, privateTransport | No Bus duty in navigation or Explore; bus URLs denied |
+| 22, 33 | busCoord | BUS-10, BUS-14, BUS-15, BUS-16: set the term, assign shifts, approve swaps and joins, send a targeted notice, with no admin step |
+| 23 | resident, then busCoord | BUS-02: save the Mon–Fri AM/PM grid per child; BUS-09 totals by bus, grade, day and direction change |
+| 24 | busCoord, volunteerA | BUS-11: add an exemption with reason code and expiry; it appears in the audit and BUS-04 quota |
+| 25 | busCoord, volunteerA, residentNoBus | BUS-13: claims are disabled before opening; ineligible users are blocked |
+| 26 | volunteerA, busCoord | BUS-04: an overlapping claim is rejected with a reason; BUS-14 flags conflicts and blackout dates |
+| 27 | resident, volunteerA | BUS-01: mark Not riding; BUS-06 updates, the volunteer is notified, history kept; after the cutoff the term policy applies |
+| 28 | busCoord, resident | BUS-14: change the roster; the version increments and BUS-08 gets the post |
+| 29 | volunteerA, resident, residentNoBus | BUS-07: post Heading home; only bus families are notified; a repeat warns |
+| 30 | volunteerA, busCoord | BUS-06: boarding only through the volunteer's action; a mismatch alerts the coordinator |
+| 31 | socialCoord | EVT-02: publish an event with no admin step |
+| 32 | childrenCoord | COM-03 works for the Children's committee; an unrelated private group and household are denied |
+| 34 | admin, then socialCoord | ADM-15: revoke; the open COO-02 page loses its write controls; audit entries remain |
+| 35 | socialCoord | FIN-04: a request over AED 2,000 is blocked; ADM-14 offers no out-of-scope keys |
+| 36 | admin | ADM-04: add a household member; headcount updates on ADM-01 and Home |
+| 37 | resident, groupOwner | ACC-02: turn child visibility off and on; check DIR-05 as groupOwner |
+| 38 | resident, residentB | MAP-01: open, zoom, full screen; the Birch map URL is denied |
+| 39 | resident, crew, admin | MNT-02 → MNT-04 assign → MNT-05 crew update and message → MNT-06 delivery log. Real delivery to a test inbox needs the backend |
+| 40 | resident, groupOwner, admin | WAL-01: post, reply, poll; report it; WAL-03 removes it |
+
 ### Running
 
 See [How to run tests](#how-to-run-tests).
 
-Each spec is tagged `@acceptance @at-NN`. A failing acceptance test blocks the audit tag.
+Planned: each spec tagged `@acceptance @at-NN`; once automated, a failing acceptance test blocks the audit tag.
 
 ## How to run tests
 
@@ -118,19 +162,20 @@ npm test                                   # Vitest unit tests
 npm run check                              # lint, typecheck, dependency and copy checks, unit tests
 npx playwright install chromium            # once, downloads the browser
 npx playwright test                        # all E2E at every width, mock-mode dev server started for you
-npx playwright test --grep @acceptance     # the 41 acceptance tests at 390 and 1280
-npx playwright test --grep @at-14          # one acceptance test
-PLAYWRIGHT_BASE_URL=https://staging... npx playwright test --grep @acceptance   # against staging, real API
+# Planned after real API integration (the acceptance specs don't exist yet):
+# npx playwright test --grep @acceptance   # the 41 acceptance tests at 390 and 1280
+# PLAYWRIGHT_BASE_URL=https://staging... npx playwright test --grep @acceptance   # against staging, real API
 ```
 
-- Unit tests live next to the code (`*.test.ts`) and in `tests/unit/`. E2E in `tests/e2e/`, acceptance in
-  `tests/e2e/acceptance/at-NN-*.spec.ts`, tagged `@acceptance @at-NN`.
+- Unit tests live next to the code (`*.test.ts`) and in `tests/unit/`. General E2E in `tests/e2e/`. Acceptance specs
+  are planned in `tests/e2e/acceptance/at-NN-*.spec.ts`, tagged `@acceptance @at-NN`; until then the tests are
+  demonstrated by hand.
 - Every E2E page runs axe; serious or critical violations fail the test.
-- A failing acceptance test blocks the audit tag.
+- Once automated, a failing acceptance test blocks the audit tag.
 
 ## Demo script
 
-A 15-minute walkthrough in mock mode that touches every role. Reset demo data from the account menu first (sign in on /login with any "Sign in as" account; password `connectmint-demo`).
+A 15-minute walkthrough in mock mode that touches every role. Reset demo data from the account menu first (sign in on /login with any "Sign in as" account; password `collabmint-demo`).
 
 1. **Tenant isolation.** Sign in as *Resident, Alder Grove* (guardian). Show the community selector lists only
    Alder Grove. Paste a Birch Hollow URL: permission denied with neutral copy.
@@ -161,7 +206,7 @@ Newest at the bottom. Format: ID, date, decision, reason, consequence.
 
 | ID | Date | Decision | Reason | Consequence |
 | --- | --- | --- | --- | --- |
-| D-001 | 2026-11-27 | Use the shadcn preset **`base-rhea`** (Base UI, Rhea style, Lucide). Replace its Inter font with Red Hat Display/Text and its neutral palette with the ConnectMint tokens. | Rhea is the brief's style; the preset ships Inter, which the design rules ban. | Fonts and colours live in `globals.css` tokens; `components/ui` stays CLI output. |
+| D-001 | 2026-11-27 | Use the shadcn preset **`base-rhea`** (Base UI, Rhea style, Lucide). Replace its Inter font with Red Hat Display/Text and its neutral palette with the CollabMint tokens. | Rhea is the brief's style; the preset ships Inter, which the design rules ban. | Fonts and colours live in `globals.css` tokens; `components/ui` stays CLI output. |
 | D-002 | 2026-11-27 | **npm** everywhere (`npm`, `npx`); only `package-lock.json` is committed. | Client instruction (replaces the original pnpm requirement). | pnpm files removed. |
 | D-003 | 2026-11-27 | Move `app/` to **`src/app/`** and point the `@/*` alias at `src/*`. | The brief's folder structure is under `src/`. | `proxy.ts` lives in `src/`. |
 | D-004 | 2026-11-28 | Surveys use the official shadcn **Questionnaire** (`npx shadcn@latest add questionnaire`, Base UI + Rhea). | Available in the registry; an earlier registry search missed it. | No project component. |
@@ -178,7 +223,7 @@ Newest at the bottom. Format: ID, date, decision, reason, consequence.
 | D-015 | 2026-11-27 | An unknown camp slug and a camp the user is not a member of show the **same PermissionDenied copy**. | Prevents using URLs to discover which camps exist. | Covered by acceptance tests 1 and 15. |
 | D-016 | 2026-11-27 | Dev tooling is limited to `vitest`, `@testing-library/react` (its required peer `@testing-library/dom` comes in automatically), `@playwright/test`, `@axe-core/playwright`, `eslint` + `eslint-config-next`, `typescript`, `@types/*`. | Package policy. | Enforced by `npm run check:deps`. |
 | D-017 | 2026-11-28 | Vitest runs in **jsdom** (dev dependency approved by the client) for component tests of every screen state. | Client approval 2026-11-28. | Allowlisted as dev-only. |
-| D-018 | 2026-11-27 | **Camp brand colours keep their hue**, including purple or indigo, and are only darkened for contrast. ConnectMint's own chrome never uses those hues. | The ban on purple/indigo accents is about our design language; a camp's identity is their own (Q-019). | `ensureContrast()` only adjusts lightness. |
+| D-018 | 2026-11-27 | **Camp brand colours keep their hue**, including purple or indigo, and are only darkened for contrast. CollabMint's own chrome never uses those hues. | The ban on purple/indigo accents is about our design language; a camp's identity is their own (Q-019). | `ensureContrast()` only adjusts lightness. |
 | D-019 | 2026-11-27 | **Package policy:** only Next, React, TypeScript, Tailwind, shadcn and what its CLI installs, lucide-react, react-hook-form, zod and @hookform/resolvers; listed dev tools only. Ask the client before adding any package. | Client instruction. | Removed: TanStack Query and Table, `@date-fns/tz`, Sonner, `next-themes`, the TanStack ESLint plugin, `vite-tsconfig-paths`, jsdom, jest-dom, user-event. Never added: Serwist, idb-keyval, pdfjs-dist, qrcode, @zxing/browser, emojibase-data, ai SDK, MSW. |
 | D-020 | 2026-11-27 | **Service layer with mock and http adapters**, switched by `NEXT_PUBLIC_API_MODE` (default `mock`). | Backend APIs are not ready; client asked for realistic dummy data behind the same contract. | Final audit build must use `real`. |
 | D-021 | 2026-11-27 | Docs consolidated into **five files**. | Client instruction. | Other doc files deleted after merging their content. |
@@ -253,7 +298,7 @@ Format: **ID** question — *Assumption:* … — *Built behaviour:* …
   *Built behaviour:* errors logged to the console in development only, with request ids shown to users; a
   reporting hook exists for a later vendor, which would be logged in testing-and-decisions.md.
 - **Q-019** May a camp choose a purple or indigo brand colour? — *Assumption:* yes; the ban applies to
-  ConnectMint chrome (D-018). — *Built behaviour:* hue kept, lightness adjusted for contrast.
+  CollabMint chrome (D-018). — *Built behaviour:* hue kept, lightness adjusted for contrast.
 
 ### Technical
 
@@ -283,7 +328,7 @@ Questions logged while writing the screen specs. Each one names the assumption u
 - **AUTH-ONBOARDING-5** How should enrollment QR codes carry the code, given codes are reusable and must not be in query strings? — *Assumption:* the backend QR encodes `/join#code=<code>` (fragment, never sent to servers). — *Built behaviour:* AUTH-05 reads the fragment, then clears it from the address bar.
 - **AUTH-ONBOARDING-6** Can a member whose enrollment is pending verification open the camp? — *Assumption:* no. — *Built behaviour:* AUTH-08 shows the membership as "Waiting for verification" without `Open`.
 - **AUTH-ONBOARDING-7** Should the sign-in page offer SSO for Enterprise camps, and how is the camp discovered before sign-in? — *Assumption:* not in this milestone. — *Built behaviour:* email and password only.
-- **AUTH-ONBOARDING-8** Where are the Terms of Service and Privacy Policy, and is acceptance versioned? — *Assumption:* ConnectMint-hosted pages; the server records the accepted version. — *Built behaviour:* consent checkbox links to URLs from configuration and is required.
+- **AUTH-ONBOARDING-8** Where are the Terms of Service and Privacy Policy, and is acceptance versioned? — *Assumption:* CollabMint-hosted pages; the server records the accepted version. — *Built behaviour:* consent checkbox links to URLs from configuration and is required.
 - **AUTH-ONBOARDING-9** Does camp creation take payment, and can Enterprise be self-selected? — *Assumption:* self-serve plans start a trial with no card; payment and coupons are handled in billing; Enterprise is sales-assisted. — *Built behaviour:* SET-01 has no payment step and Enterprise is disabled with a contact link.
 - **AUTH-ONBOARDING-10** Can someone who already belongs to a camp create another (multi-camp is Enterprise)? Also, what should a platform admin's creation flow be? — *Assumption:* no, per the routes table; `PLT` names the first admin and continues in the platform console. — *Built behaviour:* SET-01 shows `PermissionDenied` for existing members; `PLT` gets the admin email field.
 - **AUTH-ONBOARDING-11** What must be complete before publishing? — *Assumption:* community profile and time zone are required; everything else is recommended. — *Built behaviour:* the UI renders the server's `requirements[]` and disables publish on any unmet required item.
@@ -434,7 +479,7 @@ Questions logged while writing the screen specs. Each one names the assumption u
 - **FINANCE-12** When an approval rule changes, do requests already in review follow the old or new route? — *Assumption:* in-flight requests keep the route computed at submission. — *Built behaviour:* the route is stored on the request; rule edits apply to requests submitted afterwards, and FIN-12 says so.
 - **FINANCE-13** Who approves a request that matches no approval rule? — *Assumption:* finance officers. — *Built behaviour:* the API falls back to a single finance-officer step and FIN-12 lists these gaps in an `Alert` so they can be closed.
 - **FINANCE-14** What counts as a "low" balance on the dashboard? — *Assumption:* available under 10% of allocated. — *Built behaviour:* the API returns `lowBalance` so the threshold can change without a frontend release.
-- **FINANCE-15** Does ConnectMint hold payee bank details or execute payouts? — *Assumption:* no; finance officers pay outside the platform and record the payment. — *Built behaviour:* no bank fields are collected; "Record payment" captures amount, date, method and reference only.
+- **FINANCE-15** Does CollabMint hold payee bank details or execute payouts? — *Assumption:* no; finance officers pay outside the platform and record the payment. — *Built behaviour:* no bank fields are collected; "Record payment" captures amount, date, method and reference only.
 - **FINANCE-16** Committee chairs may open FIN-07 but not FIN-08 per the routes table. How do they see an expense's payments? — *Assumption:* read-only. — *Built behaviour:* CCH rows in FIN-07 open a read-only dialog with the summary and payments; no money actions are offered.
 - **FINANCE-17** Can the base currency change mid-year if the camp currency changes in ADM-21? — *Assumption:* no; the base currency is fixed per fiscal year. — *Built behaviour:* FIN-12 shows the base currency read-only; a camp currency change applies from the next fiscal year created.
 
@@ -591,7 +636,7 @@ Questions logged while writing the screen specs. Each one names the assumption u
 - **HOME-CONNECT-14** Who can see recognition, and does it feed the Rewards Center or marketplace profile? — *Assumption:* visible only to the household and the staff member; no points and no public display — *Built behaviour:* recognition is stored privately and never appears in Rewards, the marketplace or the directory
 - **HOME-CONNECT-15** Who can staff message? — *Assumption:* staff can message the adults of their employer households and household adults can message their staff, through MSG-03 — *Built behaviour:* MSG-03 is opened with the recipient preset; recipient filtering is enforced by the messaging API
 - **HOME-CONNECT-16** What happens to a staff member's access when employment ends? — *Assumption:* from the end date they lose access to that household's tasks, lists, meal plan and check-in; their own past attendance, leave and recognition stay readable to them — *Built behaviour:* household records stay intact; staff endpoints return 404 for that household's live records after the end date
-- **HOME-CONNECT-17** Which checklist starter templates ship, and who maintains them? — *Assumption:* a small read-only set provided by ConnectMint (platform-managed), copied into the household on use — *Built behaviour:* starter templates are read only; households edit their own copies
+- **HOME-CONNECT-17** Which checklist starter templates ship, and who maintains them? — *Assumption:* a small read-only set provided by CollabMint (platform-managed), copied into the household on use — *Built behaviour:* starter templates are read only; households edit their own copies
 - **HOME-CONNECT-18** Is there a real-time topic for HomeConnect? — *Assumption:* a new topic `household:{householdId}:home-connect` carrying IDs and status only, authorised for household adults and active staff (filtered per staff member) — *Built behaviour:* until the backend confirms it, screens refetch on focus and reconnect
 - **HOME-CONNECT-19** On a downgrade below Plus, can households or staff still read or export HomeConnect records? — *Assumption:* all HomeConnect and staff routes render PlanGate; records are retained for a later upgrade; export goes through the camp admin's data export (ADM-18) — *Built behaviour:* API returns 423 `plan_locked`, nothing is deleted, staff check-in is unavailable while locked
 - **HOME-CONNECT-20** How are new staff invited by phone? — *Assumption:* the API sends an SMS with an AUTH-04 invitation link; email invites use the existing invitation flow — *Built behaviour:* at least one of email or phone is required; if SMS delivery is not available the API returns 422 on phone-only invites and the form asks for an email
@@ -609,7 +654,7 @@ Questions logged while writing the screen specs. Each one names the assumption u
 - **MAINT-8** Should the system detect and block door, gate or alarm codes typed into access notes? — *Assumption:* the field warns against it and the server may reject likely codes with 422 `possible_access_code`. — *Built behaviour:* warning text always shown; the server error maps to the field with copy telling the resident to share access in the thread instead.
 - **MAINT-9** The brief allows queued offline messages, but the routes table marks MNT-03 as `R` (read only). Should maintenance thread messages queue offline? — *Assumption:* follow the routes table: no offline queue for maintenance messages. — *Built behaviour:* the composer is disabled offline with an explanation; if the product wants queuing, the routes table changes to `Q (messages)` and the standard outbox is used.
 - **MAINT-10** How are routing rules evaluated when several match: first match, or every matching rule? — *Assumption:* ordered, first match wins, with an undeletable default rule (no conditions) at the bottom that must keep at least one verified recipient. — *Built behaviour:* the rule tester shows exactly which rule and recipients would receive an email, so the outcome is never ambiguous.
-- **MAINT-11** What may an external routing recipient (no ConnectMint account) see from an email link, and how long do links live? — *Assumption:* a read-only summary without resident name, contact details, photos or thread; request links expire after 30 days, verification links after 72 hours; external recipients can acknowledge and reply by email but not change status. — *Built behaviour:* the API returns only that projection for external audiences; account audiences must sign in and see nothing before signing in.
+- **MAINT-11** What may an external routing recipient (no CollabMint account) see from an email link, and how long do links live? — *Assumption:* a read-only summary without resident name, contact details, photos or thread; request links expire after 30 days, verification links after 72 hours; external recipients can acknowledge and reply by email but not change status. — *Built behaviour:* the API returns only that projection for external audiences; account audiences must sign in and see nothing before signing in.
 - **MAINT-12** Architecture.md lists no maintenance real-time topics. Should request threads and queues be live? — *Assumption:* add `maintenance:request:{requestId}` (messages, status, assignment) and `maintenance:queue` (server-filtered per viewer: household, assigned crew, or all for coordinators) to the topic list; email delivery and verification statuses are not live. — *Built behaviour:* if the topics are not provided, the screens poll every 30 seconds while visible and refetch on focus; MNT-06 offers a manual `Refresh`.
 - **MAINT-13** What navigation does a crew member (CRW) get, given residents' five fixed nav items? — *Assumption:* crew are not residents; their navigation is My jobs (MNT-05), Notifications and My Account, and request conversations stay on MNT-03 rather than in Messages. — *Built behaviour:* `NavModel` for CRW-only users renders those three items; a crew member who is also a resident gets the resident nav plus "My jobs" in Explore.
 - **MAINT-14** The brief asks for coordinator "reports" but the routes table has no maintenance reports route. — *Assumption:* a new screen MNT-07 at `/c/[camp]/maintenance/reports` (ADM, COO with `maintenance.manage`, Starter) with counts, weekly volume, and breakdowns by category, location and crew; CSV export carries house numbers but no resident names or contacts. — *Built behaviour:* listed under "Routes to add"; every number links to the filtered console list.
@@ -640,7 +685,7 @@ Questions logged while writing the screen specs. Each one names the assumption u
 #### Admin
 
 - **ADMIN-1** Must a camp always keep at least one active camp admin? — *Assumption:* yes; removing the admin role from, suspending or deactivating the last active admin is blocked. — *Built behaviour:* ADM-02 and ADM-04 show 409 `last_admin` with "This is the camp's only admin. Make someone else an admin first."
-- **ADMIN-2** What does suspending a user on ADM-02 mean, and can a camp admin delete an account? — *Assumption:* suspension ends the person's access to this camp only (their ConnectMint account and other memberships are untouched); account deletion is not a camp-admin action. — *Built behaviour:* `Suspend access` / `Restore access` only, with a required reason; no delete.
+- **ADMIN-2** What does suspending a user on ADM-02 mean, and can a camp admin delete an account? — *Assumption:* suspension ends the person's access to this camp only (their CollabMint account and other memberships are untouched); account deletion is not a camp-admin action. — *Built behaviour:* `Suspend access` / `Restore access` only, with a required reason; no delete.
 - **ADMIN-3** Do residents who join with an enrollment code need admin verification before getting full access? — *Assumption:* yes by default; an admin can create a code with verification turned off. — *Built behaviour:* "Admin verifies new households" switch defaults on; joiners stay `pending_verification` until verified on ADM-04.
 - **ADMIN-4** Is a camp admin an "authorised role" for children's names and ages? — *Assumption:* only where the guardian's visibility setting allows it, decided by the API. — *Built behaviour:* lists never include child data; the household dialog shows whatever `GET …/households/{id}/children` returns, otherwise "Children's details are hidden by the household's guardian settings."
 - **ADMIN-5** Can admins create or edit child records (add, edit, CSV import)? — *Assumption:* no; guardians manage child records. — *Built behaviour:* admin forms add adults only; CSV rows for children are rejected with "Children can't be imported. Guardians add children from My household."
@@ -696,7 +741,7 @@ Questions logged while writing the screen specs. Each one names the assumption u
 ### Resolved
 
 None yet.
-| D-028 | 2026-11-28 | Screens not directly traceable to the brief are marked **"Extra: not in scope"** in screens.md and are not built without client approval; their content folds into the parent screen. | Client instruction to keep scope tight. | FAC-05, RWD-02, FBK-05, MNT-07, ADM-22, ADM-23. |
+| D-028 | 2026-11-28 | Screens not directly traceable to the brief are marked **"Extra: not in scope"** in screens.md and are not built without client approval; their content folds into the parent screen. | Client instruction to keep scope tight. | FAC-05, RWD-02, FBK-05, ADM-22, ADM-23 (MNT-07 is in scope since D-081). |
 | D-029 | 2026-11-28 | Only the 15 "Questions for the client" are open; every other logged question is **resolved by its documented assumption** and built that way. New questions are added only when they block work. | Client instruction. | — |
 | D-030 | 2026-11-28 | Navigation styled as a button uses our **`ButtonLink`** (Next `Link` + `buttonVariants`). `<Button render={<Link />}>` is banned by lint (`nativeButton`). | Base UI's Button renders the anchor with `role="button"`, so screen readers announce links as buttons (found by a component test). | — |
 | D-031 | 2026-11-28 | **Radius tokens:** semantic `rounded-control` 8px, `rounded-card` 12px, `rounded-overlay` 16px for our components; Rhea's scale remapped (`2xl` 8px, `xl` 6px, `3xl`/`4xl` 16px). | Rhea puts controls on `rounded-2xl`; the default scale made buttons 16px, breaking the hierarchy. | No CLI files edited. |
@@ -709,7 +754,7 @@ None yet.
 | D-038 | 2026-11-28 | The account menu trigger names itself with sr-only text, not aria-label. | aria-label conflicted with the visible initials (axe label-content-name-mismatch). | |
 | D-039 | 2026-11-28 | ReportDialog's child-safety note said "call 999" (UK). | Never hardcode a phone number: `EmergencyContactsNote` shows the camp's contacts from `GET …/guide/emergency-contacts`, or "Contact your local emergency services and the camp's security office." | **Closed** in Phase 3 batch 1. |
 | D-040 | 2026-11-28 | **Frontend only.** `src/app/api/**` deleted. Mock mode runs in-process: real-time polls via a Server Action (`pollRealtimeAction`), mock uploads hand bytes to the adapter via `mockUploadAction`. Real mode calls `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL` only. | The backend is a separate team's repository; their API spec wins over api-contract.md. | Replaces `API_BASE_URL` and `NEXT_PUBLIC_REALTIME_URL`. |
-| D-041 | 2026-11-28 | Service layer split by domain: `src/lib/api/domains/<domain>/{contract,types,mock,http}.ts`, composed into `ConnectMintApi`. Each domain mock keeps its state in `defineDomainStore`, which "Reset demo data" rebuilds. | Lets screens be built in parallel without editing one shared file. | |
+| D-041 | 2026-11-28 | Service layer split by domain: `src/lib/api/domains/<domain>/{contract,types,mock,http}.ts`, composed into `CollabMintApi`. Each domain mock keeps its state in `defineDomainStore`, which "Reset demo data" rebuilds. | Lets screens be built in parallel without editing one shared file. | |
 | D-042 | 2026-11-28 | `npm run release:check` = check, `check:pending --strict` (fails while any route shows "isn't available yet"), `npm audit --omit=dev`, build. | The audit build must not ship unfinished sections. | |
 | D-043 | 2026-11-28 | The camp shell (`(shell)/layout.tsx`) renders no denial; when the camp doesn't resolve, each page renders `TenantDenied` itself (same neutral message for another camp or an unknown one). Setup and welcome pages sit outside the shell with wizard chrome. | The page segment must always render (Next 16 instant-navigation validation), and the denial appeared twice. | Moved CampShell from `c/[camp]/layout.tsx`. |
 | D-044 | 2026-11-28 | shadcn `ItemGroup` no longer sets `role="list"`; `Tabs` inactive triggers use `text-muted-foreground`; `RadioCardField` names each radio with `aria-labelledby`. | axe: list children weren't list items; inactive tab text was 3.8:1; Base UI moves `id` to its hidden input, so `<label for>` didn't name the radio. | Edits to generated `src/components/ui` files. |
@@ -776,3 +821,190 @@ None yet.
    its own field ids (`FieldIdScope`); finance file messages use the spec wording.
 4. Demo data lives in `src/demo-data/` (data only). Only the mock adapters in `src/lib/api` import it (ESLint).
 
+### D-073: Messaging, resident groups and SYS-01 (batch 5, 2026-12-08)
+
+1. MSG-01…04 and GRP-01…07 are built on the messaging and groups domains. Messages use a two-pane layout on
+   desktop (`messages/layout.tsx` keeps the inbox on the left); on phones the inbox and the thread are separate pages.
+2. The inbox tab and search live in component state, not the URL. The groups home keeps `tab`, `q` and `category`
+   in the URL.
+3. Channel managers are inferred (camp admin, or coordinator with `notices.send`) until the backend adds a
+   `channels.manage` permission.
+4. GIFs stay hidden until a provider is confirmed; people can still upload GIF files as images. Stickers come from
+   the app's own sticker packs.
+5. AI in groups is consent-first and Premium-only. Demo camps are on Plus, so admins see the plan gate.
+6. Group to-do ticks reuse the `task_tick` outbox kind with a `groupId`; the committee task screen now skips
+   queued ticks that have no `committeeId`.
+7. (Superseded by D-074 item 1.) Small record builders (`p()`, `h()`, `m()`, `task()`, `price()`) and the `build*Seed(now)` relative-date
+   factories stay in `src/demo-data/`, because they only shape the data. Every other helper moved to
+   `src/lib/api/mock/demo-utils.ts`.
+8. SYS-01 `/offline` shows what opens offline, how many queued changes are waiting, and Try again / Go back.
+
+### D-074: Bus duty (batch 6, 2026-12-08)
+
+1. `src/demo-data/` holds plain records only. Every builder and `build*Seed(now)` factory now lives in
+   `src/lib/api/mock/` (`seeds/*.ts`, `demo-utils.ts`).
+2. BUS-01…16 are built on the `bus` domain (`src/lib/api/domains/bus/`), split into parent, duty, run, coordinator and
+   roster mocks. `BusGate` replaces `SectionGate` for `/bus`, so declined and private-transport guardians can still
+   open `/bus/enroll` from a link, while everyone else outside the programme gets the not-a-participant state.
+3. Real-time `bus:*` events are filtered per bus: families of that bus, its personnel, duty-eligible volunteers and
+   coordinators.
+4. Manifest status changes are queued offline (`manifest_status`), only for volunteers checked in on the run, and
+   fail on a roster change. This reverses the earlier "boarding is never queued" note.
+5. The assistant coordinator is read-only on term, rules, routes and release settings.
+6. Releasing inside the replacement deadline goes to the approval queue. Every approved change makes a new roster
+   version and posts it to the bus channel.
+7. Bus Duty Assistant suggestions need the Premium `ai` feature (Elm Crossing); other camps see the plan gate on
+   BUS-14.
+8. Group events got a month calendar view (batch 5 leftover).
+9. Answers from the product owner (2026-12-09): offline boarding marks are approved as built. They queue only for a
+   volunteer checked in on that run, fail if the roster changed, and show "Waiting to sync" with a clear failure
+   message. Enrollment from a link, the assistant coordinator's read-only access and late release (inside the
+   replacement deadline it goes to the approval queue) are approved. The five proposed bus endpoints are recorded in
+   api-contract.md as approved requests for the backend team.
+
+### D-075: HomeConnect Lite and the staff workspace (batch 7, 2026-12-09)
+
+1. HCL-01…10 and STF-01…06 are built on the `home-connect` domain (`src/lib/api/domains/home-connect/`), split into
+   household, groceries, home (meals, attendance, leave, recognition, house repairs, assistant) and staff mocks.
+   `HcGate` and `StaffGate` replace `SectionGate` for these routes.
+2. Everything is private to one household. Other households' ids get the neutral not-found denial; admins without a
+   household role, and staff on household pages, get "HomeConnect is private to each household. Only adults in the
+   household can open it." Staff opening `/home-connect/groceries` or `/meals` are sent to their own screen. HCL-05
+   is open to household adults and the assigned staff member.
+3. Records keep the API's ids and shapes (no reshaping of household data), so a later upgrade to full HomeConnect reads
+   them unchanged.
+4. Occurrences are generated from each series plus stored state. Approved leave applies the series' leave rule: skip,
+   give to a fallback person, or (no rule) flag the occurrence with "Reassign". Editing "this and future" splits the
+   series so past occurrences keep their history; checklist edits are dated revisions, so past runs don't change.
+5. Contributors see Manager-only actions disabled or hidden with "Only household managers can …"; inventory and
+   expenses show the server's denial inside their tab instead of failing the page.
+6. Extra routes beyond the spec: `/home-connect/people` (adults and staff list), `/home-connect/maintenance` (house
+   repairs) and `/staff/meals` (read-only meal plan for staff with "See the meal plan").
+7. Checklist ticks, task-step ticks, purchase ticks and check-ins queue offline (see api-contract.md "HomeConnect mock
+   notes"). The outbox replay now leaves another screen's items queued ("Skipped") instead of stopping, so one
+   module's queue never blocks another's.
+8. The Household Assistant shows on Premium (`ai`, Elm Crossing: `residentPremium`); other camps see a short plan note
+   on the dashboard.
+
+### D-076: Batch 7 answers and batch 8 modules (2026-12-09)
+
+1. Batch 7 answers: `/home-connect/people`, `/home-connect/maintenance` and `/staff/meals` stay, listed in screens.md as
+   parts of HCL-02, HCL-09 and STF. Contributors as built. All proposed HomeConnect fields are approved backend
+   requests. "Leave" uses the info colour.
+2. Built: FAC-01…05 (FAC-05 is marked Extra in the spec but holds hours, rules and equipment, which the client asked
+   for), SCH-01/02, DOC-01…03, RWD-01, MKT-01…03, FBK-01…03 and MNT-07. RWD-02, FBK-04 and FBK-05 followed in
+   the batch 8 cleanup (D-077).
+3. School holidays are the single source for bus-duty holidays (`busHolidays = schoolHolidays`).
+4. COM-12 committee documents reuse the Document vault parts (`FolderBreadcrumb`, `FileTypeIcon`, `UploadFilesDialog`);
+   there is one upload dialog.
+5. Rewards: earn entries are unique per `(source.type, source.id)`, so a completion recorded twice earns once.
+   Corrections are reversal entries linked both ways. Redemptions are idempotent by key.
+6. Marketplace: only verified, current listings and staff leave the mock; nothing includes an employer household,
+   house number or personal contact. HomeConnect "Find staff" links go to `/marketplace`.
+7. Feedback: voting rules come from the effective settings and are explained in one line; votes update optimistically
+   and roll back on 409. Survey drafts are stored in IndexedDB (`src/lib/offline/survey-drafts.ts`) and cleared on
+   submit, discard and sign-out. `PollCard` gained an optional `maxChoices`.
+8. MNT-07 uses Chart.js (`AppChart`) at the client's request, with the same figures in a table; the spec's
+   "no charting library" note is overridden.
+9. AccessDialog narrowing confirmation estimates affected people from principal member counts; the toast shows the
+   server's exact `removedPeopleCount`.
+
+### D-077: Batch 8 answers and cleanup (2026-12-09)
+
+1. Chart.js is the rule for every chart. MNT-07's spec line now says `AppChart`; the old "no charting library" notes
+   on other screens are superseded by D-072.
+2. "Open PDF" replaces the inline PDF preview. `PollCard.maxChoices` and `voteFeedbackPoll` are approved.
+3. All batch 8 proposed additions in api-contract.md are approved as requests for the backend team.
+4. RWD-02 and FBK-05 stay "Extra: not in scope" with no pages. RWD-02 redemption handling (approve, fulfil, decline
+   with a reason) is a card on RWD-01 for `rewards.manage`. FBK-05 building, publishing, closing, deleting drafts
+   and results are dialogs on the FBK-04 Surveys tab; survey options are one per line in a textarea, the audience
+   is one group, and there is no separate Preview tab.
+5. FBK-04 traces to the routes table and is built at `/c/[camp]/feedback/manage` (Ideas, Polls, Surveys, Settings),
+   linked from FBK-01 as "Manage feedback" for `feedback.manage`. Mock scenarios: a status change on "fb_library"
+   races another manager (412); a scheduled poll; a draft survey with five questions; 42 of 180 responses on the
+   satisfaction survey; an anonymous survey with 3 responses shows results suppressed. The "permission revoked
+   mid-session" scenario relies on the server's 403 on the next action; there is no live revocation in the mock.
+
+### D-078: Admin, coordinators, billing and platform console (batch 10, 2026-12-09)
+
+1. Admin screens live in `features/admin`: pages load through `load` / `loadAll` (Result, never throws) and write
+   through one whitelisted Server Action, `adminAction`. Coordinator screens are in `features/coordinator`.
+2. Delegation changes update the overrides module at once, so access follows the delegation without a new session.
+3. ADM-22 and ADM-23 are "Extra: not in scope" (D-028). They aren't pages: ADM-08 has New article, Edit and
+   Revision history, and ADM-11 has New policy and Edit, all in dialogs. The body is plain text: blank lines split
+   paragraphs, "## " starts a heading and "- " a list item (open question 13 on the article format still applies).
+4. Coordinators appoint assistants from COO-02 when their delegation allows assistants. They can grant only tools
+   and spending they hold themselves (403 `out_of_scope` otherwise), and an assistant can't appoint further assistants.
+5. Suspended camps: every camp-scoped write in every domain mock answers 423 `tenant_suspended` (one guard where
+   the domain mocks are composed). Admin keeps its own rule, so exports stay open, and billing and the platform
+   console stay open so the camp can be restored. `PageState` shows a suspension message for it, and the camp shell
+   shows the suspension banner on every camp screen.
+6. The platform console (PLT-01…06) is built but its scope is awaiting client confirmation; every page shows a badge
+   saying so.
+7. `PageState` reads the locked feature from `problem.current.feature` (older mocks' top-level `feature` still works)
+   and falls back to the error state when there's no feature to show.
+8. School items and staff listings are one set of mock data. The School Hub and Marketplace mocks read the admin store
+   (`admin/shared-content.ts`) on top of their own seeds. Published notices, calendar items, activities and documents
+   appear on SCH-01/02, and verified listings appear on MKT-01…03. Archiving, unpublishing or rejecting an item removes
+   it on the next request. Admin audiences map to "All families", or to "Parents and guardians" for grade bands.
+
+### D-079: Connect AI (batch 9, 2026-12-09)
+
+1. `src/lib/api/domains/ai` holds the whole AI domain: agents, conversations, streaming, actions, consents,
+   transcriptions, and the ADM-17 knowledge sources with retention settings. AI-01 and AI-02 live in `features/ai`; AI
+   Elements are shared components in `components/shared/ai` (Conversation, AiTurn, Response, InlineCitation, Sources,
+   Suggestions, Loader, PromptInput, Confirmation), built from shadcn primitives only.
+2. Streaming: a Server Action can't return the API's `text/event-stream` to the browser, so `aiSendMessage` starts
+   the answer and the chat island reads its events every 250 ms with `aiStream(cursor)`. The http adapter relays
+   the SSE body into a short-lived server buffer; the mock emits the same events on timers. Stop calls `…/cancel`,
+   and the partial answer stays, marked "Stopped".
+3. Agent eligibility is decided by the server from access: Camp Guide for everyone; Event Planner with `event.create`
+   or admin; Committee Secretary for committee members, chairs, coordinators and admins; Finance Assistant with
+   finance keys, coordinators and admins; Bus Duty for enrolled households, volunteers, coordinators and admins;
+   Household for adults of a HomeConnect household; Welcome for members with a household; Community Insights for
+   admins and coordinators with `reports.view` (still open question AI-2).
+4. Every proposed action is a Confirmation, not only the five brief categories, which carry a category badge.
+   Emergency alerts confirm twice (Confirmation, then a destructive ConfirmDialog). Private information lists exactly
+   what is shared and with whom. Actions expire after 15 minutes.
+5. Confirmed actions run through the other domains' mock rules where a matching call exists: event drafts
+   (`createEvent`, opens EVT-04), household tasks (`hcCreateTask`) and group join requests (`joinGroup`). Finance
+   approvals, shift claims, minutes, emergency notices, schedule changes, hiring invitations and private messages
+   are simulated inside the AI mock, with the same error codes (`self_approval_prohibited`,
+   `spending_limit_exceeded`, `shift_full`, `action_expired`, `delegation_revoked`) and links to the normal screens.
+6. The Camp Guide Assistant answers only from published sources the person may read (guide audience plus ADM-17
+   "Use in answers"). Elm Crossing's guide articles were added to the guide seed so citations open real GDE-02 pages.
+   Without a match it says "I couldn't find an official answer…" with Contacts and "Ask the camp office".
+7. Embedded panels stay in their modules and join the same domain: group AI summaries, Household Assistant
+   suggestions and Bus Duty roster suggestions draw on the shared monthly allowance (`chargeAiUse`), and the
+   Household, Bus roster, Finance dashboard and Welcome checklist get an "Open in Connect AI" link to their agent.
+   There was no finance or welcome AI panel before; those two got the link only.
+8. Upload rules gained `meeting_audio` (MP3, M4A, WAV, WebM, 200 MB) and `resident_import` (CSV, 5 MB).
+9. Demo: Elm Crossing (Premium). `adminPremium` sees all eight agents; `aiFinanceChair` (Tobias Wren) gets grouped
+   agents and can transcribe; `aiCoordinator` (Lina Sato) hits the AED 2,000 spending limit and is revoked on the
+   first confirm; `aiResident` (Mateo Silva) gets Camp Guide and Welcome only; `residentPremium` (Ingrid) has an
+   expired suggestion in her history; the camp starts at 92% of its allowance. "What are the pool hours?" is cited,
+   "Can I keep chickens in my garden?" has no official answer, and Community Insights "every year since we opened"
+   is cut off mid-answer.
+
+### D-080: Audit follow-up (2026-12-09)
+
+1. The 41 acceptance tests are demonstrated by hand on mock data; Playwright automation is planned after real API
+   integration (the earlier text claimed they were automated).
+2. ADM-24 consolidated report for Enterprise operators, with two Enterprise demo camps (Fir Point, Juniper Bay)
+   and the `enterpriseOperator` account. Mock figures come from `src/demo-data/consolidated.ts`.
+3. Location-based bus ETA gets a camp-level switch (BUS-10, default on) and "About N minutes away" on BUS-07.
+4. Touch targets: a global `pointer: coarse` rule makes buttons, toggles, tabs and menu items at least 44 px,
+   instead of editing hundreds of call sites.
+
+### D-081: CollabMint rename, Today strip, FAC-05 and MNT-07 (2026-12-09)
+
+1. The product is **CollabMint**, "by Ellamintal". Camps keep their own name, logo and colour; the product brand
+   shows on auth, onboarding, the wizard, the platform console, the sidebar footer ("Powered by CollabMint"), the
+   favicon and app icons, and the browser title ("Page – Camp – CollabMint").
+2. Brand assets live in `public/brand` (wordmark, on-dark wordmark, icon). The favicon, Apple icon, PWA icons
+   (192, 512, maskable 512) and the Open Graph image were rasterised once from those SVGs with the already-installed
+   `sharp`; `BrandLogo` (full, icon, on-dark) is the only place the logo is rendered.
+3. Home's Today strip is redesigned as time cards (design-system.md § Today strip), at the client's request.
+4. FAC-05 folds into FAC-04: one facility's settings open in the Facilities tab at
+   `?tab=facilities&facility=[id]&section=…`. The separate route is removed. Marked Extra in the README.
+5. MNT-07 is in scope (Exhibit B §3, "report on requests"); its Extra mark is removed. Client question 15 is removed.

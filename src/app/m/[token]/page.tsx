@@ -49,7 +49,7 @@ async function Landing({ params }: { params: Promise<{ token: string }> }) {
             <p>This verification link has expired. Ask your camp admin to resend it.</p>
           ) : (
             <>
-              <p>Open the request in ConnectMint, or ask the camp office to resend the email.</p>
+              <p>Open the request in CollabMint, or ask the camp office to resend the email.</p>
               {signIn}
             </>
           )}

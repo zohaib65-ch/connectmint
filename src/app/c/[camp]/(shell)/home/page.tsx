@@ -23,6 +23,7 @@ import {
 } from "@/features/home/components/HomeSections";
 import { PostSkeleton, WallPreview, wallCtx } from "@/features/wall";
 import { can } from "@/lib/permissions/access";
+import { isCampAdmin } from "@/lib/permissions/sections";
 import type { CampContext } from "@/lib/tenant/resolve";
 
 export const metadata: Metadata = { title: "Home" };
@@ -52,6 +53,8 @@ export default function HomePage({ params }: { params: Promise<{ camp: string }>
       {(campCtx) => {
         const { camp, access } = campCtx;
         const base = `/c/${camp.slug}`;
+        // Camp admins have their own dashboard; Home is for residents.
+        if (isCampAdmin(access)) redirect(`${base}/admin`);
         // Rule 1: crew land on MNT-05 and household staff on STF-01, unless they hold a role that uses Home.
         if (!access.roles.some((r) => homeRoles.has(r.role))) {
           if (access.roles.some((r) => r.role === "maintenance_crew")) redirect(`${base}/crew`);
@@ -75,11 +78,14 @@ export default function HomePage({ params }: { params: Promise<{ camp: string }>
               <Suspense fallback={<GridSkeleton />}>
                 <QuickLinksSection {...ctx} />
               </Suspense>
-              <div className="grid gap-6 lg:grid-cols-12">
+              <Suspense fallback={<StatsSkeleton />}>
+                <HeadcountSection {...ctx} isAdmin={can(access, "admin.access")} />
+              </Suspense>
+              <Suspense fallback={<CardsSkeleton title="coming up" />}>
+                <ComingUpSection {...ctx} />
+              </Suspense>
+              <div className="grid items-start gap-6 lg:grid-cols-12">
                 <div className="space-y-6 lg:col-span-8">
-                  <Suspense fallback={<CardsSkeleton title="coming up" />}>
-                    <ComingUpSection {...ctx} />
-                  </Suspense>
                   <Suspense fallback={<RowsSkeleton title="notices" />}>
                     <NoticesSection {...ctx} />
                   </Suspense>
@@ -89,10 +95,7 @@ export default function HomePage({ params }: { params: Promise<{ camp: string }>
                     </Suspense>
                   ) : null}
                 </div>
-                <div className="space-y-6 lg:col-span-4">
-                  <Suspense fallback={<StatsSkeleton />}>
-                    <HeadcountSection {...ctx} isAdmin={can(access, "admin.access")} />
-                  </Suspense>
+                <div className="lg:sticky lg:top-20 lg:col-span-4">
                   <Suspense fallback={<MapSkeleton />}>
                     <MapSection {...ctx} />
                   </Suspense>

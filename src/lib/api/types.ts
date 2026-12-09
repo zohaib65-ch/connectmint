@@ -20,6 +20,7 @@ export type RoleKey =
   | "camp_admin"
   | "coordinator"
   | "bus_volunteer"
+  | "bus_personnel"
   | "household_staff"
   | "maintenance_crew"
   | "platform_admin";
@@ -51,7 +52,7 @@ export type Membership = {
 
 export type Camp = Membership & { graceEndsAt?: string; headcountVisible: boolean };
 
-export type TodayItemKind = "bus" | "duty" | "event" | "meeting" | "maintenance";
+export type TodayItemKind = "bus" | "duty" | "event" | "meeting" | "booking" | "maintenance" | "task";
 
 export type TodayItem = {
   id: string;
@@ -170,7 +171,10 @@ export type RealtimeEvent = {
   data: unknown;
 };
 
-export type UploadPurpose = "receipt" | "maintenance_photo" | "avatar" | "logo" | "map" | "document" | "chat_media";
+export type UploadPurpose = "receipt" | "grocery_receipt" | "maintenance_photo" | "avatar" | "logo" | "map" | "document" | "chat_media" | "facility_photo"
+  // Batch 9-10: Connect AI meeting recordings (AI-02) and resident CSV imports (ADM-05).
+  | "meeting_audio"
+  | "resident_import";
 
 export type UploadTicket = { uploadId: string; putUrl: string; expiresAt: string; duplicateOf?: string };
 

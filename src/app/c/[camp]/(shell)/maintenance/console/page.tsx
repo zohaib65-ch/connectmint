@@ -42,9 +42,14 @@ export default function ConsolePage({ params, searchParams }: { params: Promise<
           <PageHeader
             title="Maintenance console"
             actions={
-              <ButtonLink href={`${ctx.base}/admin/maintenance-routing`} variant="outline" className="h-11">
-                Email routing
-              </ButtonLink>
+              <>
+                <ButtonLink href={`${ctx.base}/maintenance/reports`} variant="outline" className="h-11">
+                  Reports
+                </ButtonLink>
+                <ButtonLink href={`${ctx.base}/admin/maintenance-routing`} variant="outline" className="h-11">
+                  Email routing
+                </ButtonLink>
+              </>
             }
           />
         );

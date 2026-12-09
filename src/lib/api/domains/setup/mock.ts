@@ -252,7 +252,6 @@ function stateOf(campId: string): SetupState {
   };
 }
 
-const SLUG = /^[a-z][a-z0-9-]{2,39}$/;
 const slugTaken = (slug: string) => takenSlugs.includes(slug) || store().camps.some((c) => c.slug === slug);
 function suggestFor(slug: string) {
   for (let n = 2; n < 100; n++) if (!slugTaken(`${slug}-${n}`.slice(0, 40))) return `${slug}-${n}`.slice(0, 40);
@@ -280,7 +279,7 @@ function checklistFor(slug: string, key: string): WelcomeChecklist {
 }
 
 function onboardingOf(key: string): OnboardingState {
-  const entry = db().onboarding.get(key) ?? { steps: doneOnboarding(), completedAt: "2026-01-01T00:00:00Z" };
+  const entry = db().onboarding.get(key) ?? { steps: { ...doneOnboarding }, completedAt: "2026-01-01T00:00:00Z" };
   return { steps: { ...entry.steps }, required: ["household", "privacy"], completedAt: entry.completedAt };
 }
 
@@ -296,8 +295,6 @@ export const setupMock: SetupApi = {
   async slugAvailability(session, slug) {
     await delay();
     personFrom(session);
-    if (!SLUG.test(slug))
-      throw problem(422, "invalid_slug", "Invalid address", "Use 3 to 40 lowercase letters, numbers or hyphens, starting with a letter.");
     return slugTaken(slug) ? { slug, available: false, suggestion: suggestFor(slug) } : { slug, available: true };
   },
 
@@ -309,17 +306,11 @@ export const setupMock: SetupApi = {
         403,
         "camp_limit_reached",
         "Camp limit reached",
-        "You already belong to a community. Creating another camp needs an Enterprise plan. Contact ConnectMint to add one.",
+        "You already belong to a community. Creating another camp needs an Enterprise plan. Contact CollabMint to add one.",
       );
     const errors: { field: string; code: string; message: string }[] = [];
     if (input.name.trim().length < 2) errors.push({ field: "name", code: "required", message: "Enter your camp's name." });
     if (input.name.trim().length > 80) errors.push({ field: "name", code: "too_long", message: "Use 80 characters or fewer." });
-    if (!SLUG.test(input.slug))
-      errors.push({
-        field: "slug",
-        code: "invalid_slug",
-        message: "Use 3 to 40 lowercase letters, numbers or hyphens, starting with a letter.",
-      });
     if (!input.timeZone) errors.push({ field: "timeZone", code: "required", message: "Choose your camp's time zone." });
     if (!/^[A-Z]{3}$/.test(input.currency))
       errors.push({ field: "currency", code: "required", message: "Choose the currency your camp uses." });
@@ -452,7 +443,9 @@ export const setupMock: SetupApi = {
     const { setup, camp } = adminIn(session, campId);
     if (ifMatch !== setup.branding.version) throw stale();
     if (!isHexColor(input.brandColor))
-      throw validation([{ field: "brandColor", code: "invalid", message: `Enter a colour as a six-digit hex code, such as ${BRAND.royal}.` }]);
+      throw validation([
+        { field: "brandColor", code: "invalid", message: `Enter a colour as a six-digit hex code, such as ${BRAND.royal}.` },
+      ]);
     const color = (input.brandColor.startsWith("#") ? input.brandColor : `#${input.brandColor}`).toUpperCase();
     let logoUrl = input.removeLogo ? undefined : setup.branding.logoUrl;
     if (input.logoUploadId) {
@@ -728,7 +721,7 @@ export const setupMock: SetupApi = {
     return {
       id: household.id,
       houseNumber: household.houseNumber,
-      membershipStatus: household.status,
+      membershipStatus: household.status === "pending_verification" ? "pending_verification" : "active",
       members: household.adultIds.flatMap((pid) => {
         const p = s.people.find((x) => x.id === pid);
         if (!p) return [];

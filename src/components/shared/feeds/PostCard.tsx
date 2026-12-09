@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonPlaceholder } from "@/components/shared/media/InitialsAvatar";
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import { MegaphoneIcon, MessageCircleIcon, MoreHorizontalIcon, PinIcon, PlayIcon, TriangleAlertIcon } from "lucide-react";
@@ -18,7 +19,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { formatInZone } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { HouseChip } from "../display/HouseChip";
-import { initials } from "./ChatMessageItem";
 import { MediaViewer } from "./MediaViewer";
 import { PollCard } from "./PollCard";
 import { ReactionList } from "./ReactionList";
@@ -128,7 +128,9 @@ export function PostCard({
       <header className="flex items-center gap-3">
         <Avatar className="size-10">
           {post.author.avatarUrl ? <AvatarImage src={post.author.avatarUrl} alt="" /> : null}
-          <AvatarFallback>{initials(post.author.name)}</AvatarFallback>
+          <AvatarFallback className="bg-muted">
+            <PersonPlaceholder />
+          </AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex flex-wrap items-center gap-2">

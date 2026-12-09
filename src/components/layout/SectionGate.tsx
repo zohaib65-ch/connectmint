@@ -32,7 +32,10 @@ export async function SectionGate({
       <>
         {header}
         <PermissionDenied
-          reason={`${section.title} isn't part of your role in ${ctx.camp.name}. If you think you should have access, ask your camp admin.`}
+          reason={
+            section.deniedReason ??
+            `${section.title} isn't part of your role in ${ctx.camp.name}. If you think you should have access, ask your camp admin.`
+          }
           backHref={`${base}/home`}
           backLabel="Go to Home"
         />

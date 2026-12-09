@@ -149,7 +149,7 @@ export function QrScanner({ onResult, manualLabel = "Enter the code" }: QrScanne
         <Field data-invalid={Boolean(error)}>
           <FieldLabel htmlFor="qr-manual-code">{manualLabel}</FieldLabel>
           <div className="flex gap-2">
-            <Input
+            <Input placeholder="Enter the code"
               id="qr-manual-code"
               value={code}
               onChange={(e) => setCode(e.target.value)}

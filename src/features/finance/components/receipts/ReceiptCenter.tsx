@@ -65,7 +65,7 @@ export function ReceiptHeaderActions({ ctx }: { ctx: Ctx }) {
           <>
             <Field>
               <FieldLabel htmlFor="receipt-q">Vendor or receipt number</FieldLabel>
-              <Input id="receipt-q" value={draft.q ?? ""} onChange={(e) => set("q", e.target.value)} />
+              <Input placeholder="Search receipts" id="receipt-q" value={draft.q ?? ""} onChange={(e) => set("q", e.target.value)} />
             </Field>
             <Field>
               <FieldLabel htmlFor="receipt-status">Status</FieldLabel>

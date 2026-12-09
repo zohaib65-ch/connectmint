@@ -1,5 +1,5 @@
 // Directory seed. Profile details for people in src/demo-data/people.ts (keyed by person id), plus
-// directory-only neighbours and households so Alder Grove has 30 opted-in adults over 20 houses.
+// directory-only neighbours and households so Stephanie has 30 opted-in adults over 20 houses.
 // Contact details are fictional: emails on example domains, phone numbers in reserved drama ranges (555, 7700 900).
 
 import type { VisibleField } from "@/lib/api/domains/privacy/types";
@@ -78,7 +78,7 @@ export const groupDescriptions: Record<string, string> = {
   grp_allotment: "Swap seedlings, tools and surplus vegetables.",
 };
 
-/** Households added for the directory demo (Alder Grove), with natural-sort house numbers. */
+/** Households added for the directory demo (Stephanie), with natural-sort house numbers. */
 export const extraHouseholds: { id: string; houseNumber: string; status: MembershipStatus; memberSince: string }[] = [
   { id: "hh_002", houseNumber: "2", status: "active", memberSince: "2020-02-03" },
   { id: "hh_010", houseNumber: "10", status: "active", memberSince: "2022-09-12" },

@@ -43,7 +43,7 @@ export function CalendarFilters({ kinds, committees }: { kinds: CalendarKind[]; 
                   items={[{ value: "all", label: "All committees" }, ...committees.map((c) => ({ value: c.id, label: c.name }))]}
                 >
                   <SelectTrigger id="committee-filter" className="h-11 w-full">
-                    <SelectValue />
+                    <SelectValue placeholder="Choose one" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All committees</SelectItem>

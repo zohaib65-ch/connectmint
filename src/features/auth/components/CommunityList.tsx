@@ -1,4 +1,5 @@
 import { BuildingIcon } from "lucide-react";
+import { PersonPlaceholder } from "@/components/shared/media/InitialsAvatar";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -13,13 +14,6 @@ import { verifyPath } from "../lib/next";
 import { MembershipList, type MembershipRow } from "./MembershipList";
 import { RetryError } from "./RetryError";
 import { SignOutButton } from "./SignOutButton";
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("");
 
 const linkClass = "inline-flex min-h-11 items-center text-primary underline underline-offset-4";
 
@@ -63,7 +57,9 @@ export async function CommunityList() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <Avatar className="size-12">
-            <AvatarFallback className="bg-secondary font-medium">{initials(me.name)}</AvatarFallback>
+            <AvatarFallback className="bg-secondary font-medium bg-muted">
+              <PersonPlaceholder />
+            </AvatarFallback>
           </Avatar>
           <div>
             <h1 className="text-2xl lg:text-[28px]">Your communities</h1>

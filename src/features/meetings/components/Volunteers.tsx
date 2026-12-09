@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonPlaceholder } from "@/components/shared/media/InitialsAvatar";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -49,13 +50,6 @@ type Props = {
   fiscalYear: string;
 };
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
 /** Copy for sign-up conflicts, then the list refreshes from the server. */
 function signUpProblem(p: Problem) {
@@ -87,8 +81,9 @@ export function Volunteers({ ctx, view, range, opportunities, volunteers, events
   const viewer = opportunities.viewer;
   const go = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams(search?.toString());
-    for (const [k, v] of Object.entries(patch)) if (v) p.set(k, v);
-    else p.delete(k);
+    for (const [k, v] of Object.entries(patch))
+      if (v) p.set(k, v);
+      else p.delete(k);
     router.push(`${pathname}?${p.toString()}`);
   };
 
@@ -96,7 +91,11 @@ export function Volunteers({ ctx, view, range, opportunities, volunteers, events
     return (
       <>
         <OfflineBanner />
-        <EmptyState icon={WifiOffIcon} title="Volunteers need a connection" description="You're offline. Connect to see opportunities and sign up." />
+        <EmptyState
+          icon={WifiOffIcon}
+          title="Volunteers need a connection"
+          description="You're offline. Connect to see opportunities and sign up."
+        />
       </>
     );
 
@@ -121,7 +120,9 @@ export function Volunteers({ ctx, view, range, opportunities, volunteers, events
         <PlusIcon aria-hidden />
         New opportunity
       </Button>
-      {viewer.committeeStatus !== "active" ? <span className="text-[13px] text-muted-foreground">This committee is paused. Reactivate it to post opportunities.</span> : null}
+      {viewer.committeeStatus !== "active" ? (
+        <span className="text-[13px] text-muted-foreground">This committee is paused. Reactivate it to post opportunities.</span>
+      ) : null}
     </span>
   ) : null;
 
@@ -145,13 +146,22 @@ export function Volunteers({ ctx, view, range, opportunities, volunteers, events
             onValueChange={(next: string[]) => next[0] && go({ range: next[0] === "past" ? "past" : undefined })}
             className="w-fit"
           >
-            <ToggleGroupItem value="upcoming" className="min-h-11">Upcoming</ToggleGroupItem>
-            <ToggleGroupItem value="past" className="min-h-11">Past</ToggleGroupItem>
+            <ToggleGroupItem value="upcoming" className="min-h-11">
+              Upcoming
+            </ToggleGroupItem>
+            <ToggleGroupItem value="past" className="min-h-11">
+              Past
+            </ToggleGroupItem>
           </ToggleGroup>
           <section className="flex flex-col gap-2">
             <h3 className="text-base">Committee opportunities</h3>
             {opportunities.items.length === 0 ? (
-              <EmptyState icon={HandHeartIcon} title="Volunteer opportunities show here" description="None are open right now." action={range === "upcoming" ? newButton : undefined} />
+              <EmptyState
+                icon={HandHeartIcon}
+                title="Volunteer opportunities show here"
+                description="None are open right now."
+                action={range === "upcoming" ? newButton : undefined}
+              />
             ) : (
               <ul className="flex flex-col divide-y rounded-card border bg-card shadow-card">
                 {opportunities.items.map((o) => (
@@ -173,14 +183,21 @@ export function Volunteers({ ctx, view, range, opportunities, volunteers, events
             <section className="flex flex-col gap-2">
               <h3 className="text-base">Event volunteer roles</h3>
               {events.length === 0 || events.every((e) => e.roles.length === 0) ? (
-                <EmptyState icon={HandHeartIcon} title="Volunteer roles for this committee's events show here" description="No upcoming event needs volunteers." />
+                <EmptyState
+                  icon={HandHeartIcon}
+                  title="Volunteer roles for this committee's events show here"
+                  description="No upcoming event needs volunteers."
+                />
               ) : (
                 <ul className="flex flex-col gap-3">
                   {events.map((e) => (
                     <li key={e.event.id} className="rounded-card border bg-card p-3 shadow-card">
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                         <span>
-                          <Link href={`${ctx.base}/events/${e.event.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                          <Link
+                            href={`${ctx.base}/events/${e.event.id}`}
+                            className="font-medium text-primary underline-offset-4 hover:underline"
+                          >
                             {e.event.title}
                           </Link>
                           <span className="block text-sm text-muted-foreground">
@@ -214,7 +231,13 @@ export function Volunteers({ ctx, view, range, opportunities, volunteers, events
           ) : null}
         </TabsContent>
         <TabsContent value="volunteers" className="flex flex-col gap-3 pt-4">
-          <VolunteersTable volunteers={volunteers} fiscalYear={fiscalYear} onYear={(y) => go({ fy: y, view: "volunteers" })} onSearch={(q) => go({ q: q || undefined, view: "volunteers" })} initialQ={search?.get("q") ?? ""} />
+          <VolunteersTable
+            volunteers={volunteers}
+            fiscalYear={fiscalYear}
+            onYear={(y) => go({ fy: y, view: "volunteers" })}
+            onSearch={(q) => go({ q: q || undefined, view: "volunteers" })}
+            initialQ={search?.get("q") ?? ""}
+          />
         </TabsContent>
       </Tabs>
       {dialog?.kind === "new" || dialog?.kind === "edit" ? (
@@ -304,7 +327,9 @@ function OpportunityRow({
           <AvatarGroup aria-label={`Signed up: ${o.signUps.map((p) => p.name).join(", ")}`}>
             {o.signUps.slice(0, 6).map((p) => (
               <Avatar key={p.id} className="size-7" title={p.name}>
-                <AvatarFallback>{initials(p.name)}</AvatarFallback>
+                <AvatarFallback className="bg-muted">
+                  <PersonPlaceholder />
+                </AvatarFallback>
               </Avatar>
             ))}
           </AvatarGroup>
@@ -314,7 +339,9 @@ function OpportunityRow({
         {action}
         {canManage && o.status !== "cancelled" && o.status !== "past" ? (
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label={`Actions for ${o.title}`} />}>
+            <DropdownMenuTrigger
+              render={<Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label={`Actions for ${o.title}`} />}
+            >
               <MoreVerticalIcon aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -353,9 +380,13 @@ function VolunteersTable({
   return (
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Select items={volunteers.fiscalYears.map((y) => ({ value: y, label: `Fiscal year ${y}` }))} value={fiscalYear} onValueChange={(v) => v && onYear(String(v))}>
+        <Select
+          items={volunteers.fiscalYears.map((y) => ({ value: y, label: `Fiscal year ${y}` }))}
+          value={fiscalYear}
+          onValueChange={(v) => v && onYear(String(v))}
+        >
           <SelectTrigger aria-label="Fiscal year" className="h-11 w-full sm:w-48">
-            <SelectValue />
+            <SelectValue placeholder="Choose one" />
           </SelectTrigger>
           <SelectContent>
             {volunteers.fiscalYears.map((y) => (
@@ -365,7 +396,14 @@ function VolunteersTable({
             ))}
           </SelectContent>
         </Select>
-        <Input type="search" aria-label="Search volunteers" placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} className="h-11 sm:w-64" />
+        <Input
+          type="search"
+          aria-label="Search volunteers"
+          placeholder="Search by name"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          className="h-11 sm:w-64"
+        />
       </div>
       <DataTable
         caption="Volunteers this fiscal year"
@@ -377,7 +415,12 @@ function VolunteersTable({
         columns={[
           { id: "name", header: "Name", cell: (r) => r.person.name },
           { id: "opps", header: "Opportunities", cell: (r) => <span className="tabular">{r.opportunities}</span>, align: "end" },
-          { id: "hours", header: "Verified hours", cell: (r) => <span className="tabular">{hoursText(r.verifiedHoursQuarter)}</span>, align: "end" },
+          {
+            id: "hours",
+            header: "Verified hours",
+            cell: (r) => <span className="tabular">{hoursText(r.verifiedHoursQuarter)}</span>,
+            align: "end",
+          },
           { id: "last", header: "Last volunteered", cell: (r) => <DateText value={r.lastVolunteeredOn} format="date" timeZone="UTC" /> },
         ]}
         mobileRow={(r) => (
@@ -386,7 +429,13 @@ function VolunteersTable({
             <span className="tabular text-sm">{hoursText(r.verifiedHoursQuarter)} hours</span>
           </span>
         )}
-        empty={<EmptyState icon={UsersIcon} title="People who volunteer for this committee show here" description="No hours have been recorded this fiscal year." />}
+        empty={
+          <EmptyState
+            icon={UsersIcon}
+            title="People who volunteer for this committee show here"
+            description="No hours have been recorded this fiscal year."
+          />
+        }
       />
     </>
   );
@@ -406,9 +455,27 @@ function OpportunityDialog({ ctx, opportunity, onClose }: { ctx: Ctx; opportunit
     needed: o ? String(o.needed) : "",
   });
   const submit = form.handleSubmit(async (raw) => {
-    const v = raw as { title: string; description: string; date: string; startTime: string; endTime: string; place: string; needed: string };
-    const input = { title: v.title.trim(), description: v.description.trim() || undefined, date: v.date, startTime: v.startTime, endTime: v.endTime, place: v.place.trim(), needed: Number(v.needed) };
-    const res = o ? await updateOpportunityAction(ctx.campId, ctx.committeeId, o.id, input, o.version) : await createOpportunityAction(ctx.campId, ctx.committeeId, input);
+    const v = raw as {
+      title: string;
+      description: string;
+      date: string;
+      startTime: string;
+      endTime: string;
+      place: string;
+      needed: string;
+    };
+    const input = {
+      title: v.title.trim(),
+      description: v.description.trim() || undefined,
+      date: v.date,
+      startTime: v.startTime,
+      endTime: v.endTime,
+      place: v.place.trim(),
+      needed: Number(v.needed),
+    };
+    const res = o
+      ? await updateOpportunityAction(ctx.campId, ctx.committeeId, o.id, input, o.version)
+      : await createOpportunityAction(ctx.campId, ctx.committeeId, input);
     if (res.ok) {
       toast.add({ title: o ? "Opportunity updated" : "Opportunity posted", type: "success" });
       onClose();
@@ -428,7 +495,13 @@ function OpportunityDialog({ ctx, opportunity, onClose }: { ctx: Ctx; opportunit
     fail(res.problem);
   });
   return (
-    <DialogShell title={o ? `Edit ${o.title}` : "New opportunity"} onClose={onClose} formId={formId} pending={form.formState.isSubmitting} submitLabel={o ? "Save changes" : "Post opportunity"}>
+    <DialogShell
+      title={o ? `Edit ${o.title}` : "New opportunity"}
+      onClose={onClose}
+      formId={formId}
+      pending={form.formState.isSubmitting}
+      submitLabel={o ? "Save changes" : "Post opportunity"}
+    >
       <form id={formId} noValidate onSubmit={submit} className="flex flex-col gap-4">
         <TextField name="title" control={c} label="Title" />
         <TextareaField name="description" control={c} label="Description (optional)" />
@@ -511,7 +584,14 @@ function AssignDialog({ ctx, o, onClose }: { ctx: Ctx; o: Opportunity; onClose: 
     fail(res.problem);
   });
   return (
-    <DialogShell title={`Assign a volunteer to '${o.title}'`} description="Verified adults in the camp." onClose={onClose} formId={formId} pending={form.formState.isSubmitting} submitLabel="Assign volunteer">
+    <DialogShell
+      title={`Assign a volunteer to '${o.title}'`}
+      description="Verified adults in the camp."
+      onClose={onClose}
+      formId={formId}
+      pending={form.formState.isSubmitting}
+      submitLabel="Assign volunteer"
+    >
       <form id={formId} noValidate onSubmit={submit} className="flex flex-col gap-4">
         {people ? (
           <PersonField name="personId" control={c} label="Person" people={people.map((p) => ({ id: p.id, name: p.name }))} />
@@ -564,7 +644,14 @@ function RecordHoursDialog({ ctx, o, onClose }: { ctx: Ctx; o: Opportunity; onCl
     } else setAlert(res.problem.errors?.[0]?.message ?? res.problem.detail ?? "Hours weren't saved. Try again.");
   };
   return (
-    <DialogShell title={`Record hours for '${o.title}'`} description="Recorded hours are verified and appear in the audit." onClose={onClose} formId={formId} pending={pending} submitLabel="Record hours">
+    <DialogShell
+      title={`Record hours for '${o.title}'`}
+      description="Recorded hours are verified and appear in the audit."
+      onClose={onClose}
+      formId={formId}
+      pending={pending}
+      submitLabel="Record hours"
+    >
       <form id={formId} noValidate onSubmit={submit} className="flex flex-col gap-3">
         {rows.length === 0 ? <p className="text-sm text-muted-foreground">No one signed up for this opportunity.</p> : null}
         {rows.map((r, i) => {
@@ -587,6 +674,7 @@ function RecordHoursDialog({ ctx, o, onClose }: { ctx: Ctx; o: Opportunity; onCl
                     Hours
                   </label>
                   <Input
+                    placeholder="0"
                     id={hId}
                     inputMode="decimal"
                     value={r.hours}

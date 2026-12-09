@@ -166,10 +166,10 @@ function MatrixForm({ campId, prefs, onStale }: { campId: string; prefs: Notific
     });
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="rounded-card border bg-card p-4 shadow-card sm:p-6 space-y-8">
       <FormAlert messages={errors} />
       <section aria-labelledby="matrix-title" className="space-y-3">
-        <h2 id="matrix-title" className="text-lg">
+        <h2 id="matrix-title" className="text-lg font-semibold text-primary">
           How you hear about things
         </h2>
 

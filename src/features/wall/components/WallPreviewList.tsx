@@ -27,25 +27,27 @@ export function WallPreviewList({
   return (
     <div className="flex flex-col gap-3">
       {ctx.verified ? (
-        <Composer
-          label="Share something with your neighbours"
-          placeholder="Share something with your neighbours"
-          disabledReason={online ? undefined : "You're offline. Open the wall to queue a post."}
-          onSend={async (text) => {
-            const r = await createPostAction({ campId: ctx.campId, idempotencyKey: newKey(), kind: "post", body: text });
-            if (!r.ok) {
-              const n = retryAfter(r.problem);
-              toast.add({
-                title: "Post not shared",
-                description: n ? `You're posting quickly. Try again in ${n} seconds.` : (r.problem.detail ?? "Try again."),
-                type: "error",
-              });
-              return;
-            }
-            toast.add({ title: "Post shared", type: "success" });
-            setPosts((all) => [r.data.post, ...all].slice(0, 3));
-          }}
-        />
+        <div className="overflow-hidden rounded-card border bg-card shadow-card">
+          <Composer
+            label="Share something with your neighbours"
+            placeholder="Share something with your neighbours"
+            disabledReason={online ? undefined : "You're offline. Open the wall to queue a post."}
+            onSend={async (text) => {
+              const r = await createPostAction({ campId: ctx.campId, idempotencyKey: newKey(), kind: "post", body: text });
+              if (!r.ok) {
+                const n = retryAfter(r.problem);
+                toast.add({
+                  title: "Post not shared",
+                  description: n ? `You're posting quickly. Try again in ${n} seconds.` : (r.problem.detail ?? "Try again."),
+                  type: "error",
+                });
+                return;
+              }
+              toast.add({ title: "Post shared", type: "success" });
+              setPosts((all) => [r.data.post, ...all].slice(0, 3));
+            }}
+          />
+        </div>
       ) : null}
       {children}
       {posts.map((p) => (

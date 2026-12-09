@@ -34,7 +34,7 @@ export function JumpToDate({ date }: { date: string }) {
         <Label htmlFor="jump-date" className="sr-only">
           Jump to date
         </Label>
-        <DatePicker id="jump-date" value={value} onChange={setValue} invalid={!!error} className="w-48" />
+        <DatePicker id="jump-date" value={value} onChange={setValue} invalid={!!error} className="w-auto min-w-48 whitespace-nowrap" />
         {error ? (
           <p id="jump-date-error" className="mt-1 text-sm text-destructive">
             {error}

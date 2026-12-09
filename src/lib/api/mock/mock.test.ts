@@ -18,7 +18,7 @@ describe("mock adapter: auth", () => {
     expect(await status(mockApi.me({ token: null }))).toBe(401);
   });
   it("signs in with the demo password and rejects a wrong one", async () => {
-    const ok = await mockApi.signIn({ email: "noor.haddad@alder.example", password: "connectmint-demo" });
+    const ok = await mockApi.signIn({ email: "noor.haddad@alder.example", password: "collabmint-demo" });
     expect(ok.token).toBeTruthy();
     expect(await status(mockApi.signIn({ email: "noor.haddad@alder.example", password: "nope" }))).toBe(401);
   });
@@ -106,7 +106,13 @@ describe("mock adapter: uploads", () => {
   });
   it("returns the uploaded image as a data URL so screens can show it", async () => {
     const session = await as("resident");
-    const ticket = await mockApi.createUpload(session, "camp_alder", { purpose: "avatar", fileName: "me.png", contentType: "image/png", size: 4, sha256: "x" });
+    const ticket = await mockApi.createUpload(session, "camp_alder", {
+      purpose: "avatar",
+      fileName: "me.png",
+      contentType: "image/png",
+      size: 4,
+      sha256: "x",
+    });
     expect(ticket.putUrl.startsWith("mock-upload:")).toBe(true);
     mockControls.recordUpload(ticket.uploadId, 4, "data:image/png;base64,iVBO");
     expect((await mockApi.completeUpload(session, "camp_alder", ticket.uploadId)).url).toBe("data:image/png;base64,iVBO");

@@ -1,6 +1,7 @@
 import "server-only";
 import { accountHttp } from "./account/http";
 import { calendarHttp } from "./calendar/http";
+import { busHttp } from "./bus/http";
 import type { DomainApis } from "./contract";
 import { directoryHttp } from "./directory/http";
 import { guideHttp } from "./guide/http";
@@ -15,6 +16,21 @@ import { meetingsHttp } from "./meetings/http";
 import { eventsHttp } from "./events/http";
 import { financeHttp } from "./finance/http";
 import { privacyHttp } from "./privacy/http";
+import { messagingHttp } from "./messaging/http";
+import { groupsHttp } from "./groups/http";
+import { homeConnectHttp } from "./home-connect/http";
+import { aiHttp } from "./ai/http";
+import { adminHttp } from "./admin/http";
+import { delegationsHttp } from "./delegations/http";
+import { billingHttp } from "./billing/http";
+import { platformHttp } from "./platform/http";
+import { maintenanceReportsHttp } from "./maintenance-reports/http";
+import { feedbackHttp } from "./feedback/http";
+import { marketplaceHttp } from "./marketplace/http";
+import { rewardsHttp } from "./rewards/http";
+import { documentsHttp } from "./documents/http";
+import { schoolHttp } from "./school/http";
+import { facilitiesHttp } from "./facilities/http";
 
 export const domainHttp: DomainApis = {
   ...privacyHttp,
@@ -32,4 +48,20 @@ export const domainHttp: DomainApis = {
   ...meetingsHttp,
   ...eventsHttp,
   ...financeHttp,
+  ...messagingHttp,
+  ...groupsHttp,
+  ...busHttp,
+  ...homeConnectHttp,
+  ...aiHttp,
+  ...adminHttp,
+  ...delegationsHttp,
+  ...billingHttp,
+  ...platformHttp,
+  ...maintenanceReportsHttp,
+  ...feedbackHttp,
+  ...marketplaceHttp,
+  ...rewardsHttp,
+  ...documentsHttp,
+  ...schoolHttp,
+  ...facilitiesHttp,
 };

@@ -500,7 +500,7 @@ export function Routing(p: Props) {
         </div>
         {p.mockMode ? (
           <p className="text-sm text-muted-foreground">
-            Demo data: no email leaves ConnectMint. Each email is logged here and moves from Queued to Sent to Delivered over a few seconds.
+            Demo data: no email leaves CollabMint. Each email is logged here and moves from Queued to Sent to Delivered over a few seconds.
           </p>
         ) : null}
         {table(

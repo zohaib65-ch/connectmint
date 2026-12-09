@@ -1,4 +1,4 @@
-// ConnectMint service worker (no library): Cache API for readable-offline pages, network-first.
+// CollabMint service worker (no library): Cache API for readable-offline pages, network-first.
 // Only GET navigations and RSC payloads for the allowlisted sections are cached. Child data, finance, admin and
 // every mutation are never cached. The outbox for queued writes lives in IndexedDB (src/lib/offline/outbox.ts).
 

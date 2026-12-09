@@ -1,4 +1,4 @@
-// Every domain's contract, composed into ConnectMintApi (src/lib/api/contract.ts).
+// Every domain's contract, composed into CollabMintApi (src/lib/api/contract.ts).
 import type { AccountApi } from "./account/contract";
 import type { CalendarApi } from "./calendar/contract";
 import type { DirectoryApi } from "./directory/contract";
@@ -14,6 +14,22 @@ import type { MeetingsApi } from "./meetings/contract";
 import type { EventsApi } from "./events/contract";
 import type { FinanceApi } from "./finance/contract";
 import type { PrivacyApi } from "./privacy/contract";
+import type { MessagingApi } from "./messaging/contract";
+import type { GroupsApi } from "./groups/contract";
+import type { BusApi } from "./bus/contract";
+import type { HomeConnectApi } from "./home-connect/contract";
+import type { AiApi } from "./ai/contract";
+import type { AdminApi } from "./admin/contract";
+import type { DelegationsApi } from "./delegations/contract";
+import type { BillingApi } from "./billing/contract";
+import type { PlatformApi } from "./platform/contract";
+import type { MaintenanceReportsApi } from "./maintenance-reports/contract";
+import type { FeedbackApi } from "./feedback/contract";
+import type { MarketplaceApi } from "./marketplace/contract";
+import type { RewardsApi } from "./rewards/contract";
+import type { DocumentsApi } from "./documents/contract";
+import type { SchoolApi } from "./school/contract";
+import type { FacilitiesApi } from "./facilities/contract";
 
 export interface DomainApis extends PrivacyApi, InterestsApi, OnboardingApi, AccountApi, DirectoryApi, GuideApi, CalendarApi, SetupApi,
     MapApi,
@@ -22,4 +38,20 @@ export interface DomainApis extends PrivacyApi, InterestsApi, OnboardingApi, Acc
     CommitteesApi,
     MeetingsApi,
     EventsApi,
-    FinanceApi {}
+    FinanceApi,
+    MessagingApi,
+    GroupsApi,
+    BusApi,
+    HomeConnectApi,
+    AiApi,
+    AdminApi,
+    DelegationsApi,
+    BillingApi,
+    PlatformApi,
+    FacilitiesApi,
+    SchoolApi,
+    DocumentsApi,
+    RewardsApi,
+    MarketplaceApi,
+    FeedbackApi,
+    MaintenanceReportsApi {}

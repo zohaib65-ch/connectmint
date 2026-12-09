@@ -49,16 +49,23 @@ export async function CampShell({ params, children }: { params: Promise<{ camp: 
         memberships={memberships
           .filter((m) => m.membershipStatus === "active")
           .map((m) => ({
-          slug: m.slug,
-          name: m.name,
-          initials: m.initials,
-          logoUrl: m.logoUrl,
-          roleLabel: m.roleLabel,
-        }))}
+            slug: m.slug,
+            name: m.name,
+            initials: m.initials,
+            logoUrl: m.logoUrl,
+            roleLabel: m.roleLabel,
+          }))}
         nav={nav}
         banner={
           camp.status !== "active" ? (
-            <SuspensionBanner status={camp.status} graceEndsAt={camp.graceEndsAt} exportHref={`${base}/admin`} />
+            <SuspensionBanner
+              status={camp.status}
+              graceEndsAt={camp.graceEndsAt}
+              timeZone={camp.timeZone}
+              isAdmin={access.permissions.some((g) => g.key === "billing.manage")}
+              billingHref={`${base}/admin/billing`}
+              exportHref={access.permissions.some((g) => g.key === "admin.access") ? `${base}/admin/exports` : `${base}/account/privacy`}
+            />
           ) : null
         }
         topBar={{

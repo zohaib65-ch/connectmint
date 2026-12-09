@@ -85,11 +85,8 @@ async function Invitation({ params }: { params: Promise<{ token: string }> }) {
         <>
           <RegisterForm mode={{ kind: "invite", token, campName: invitation.camp.name }} />
           <p className="text-sm">
-            Already have a ConnectMint account?{" "}
-            <Link
-              href={`/login?next=${encodeURIComponent(`/invite/${token}`)}`}
-              className="text-primary underline underline-offset-4"
-            >
+            Already have a CollabMint account?{" "}
+            <Link href={`/login?next=${encodeURIComponent(`/invite/${token}`)}`} className="text-primary underline underline-offset-4">
               Sign in to accept
             </Link>
           </p>

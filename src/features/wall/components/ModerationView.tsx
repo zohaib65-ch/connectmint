@@ -156,7 +156,7 @@ export function ModerationView({ slug, campId, timeZone, data, status, source, s
         <div className="md:hidden">
           <Select value={source ?? "all"} onValueChange={(v) => go({ source: v === "all" ? null : String(v) })}>
             <SelectTrigger className="h-11 w-44" aria-label="Source">
-              <SelectValue />
+              <SelectValue placeholder="Choose one" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All sources</SelectItem>
@@ -174,7 +174,7 @@ export function ModerationView({ slug, campId, timeZone, data, status, source, s
                 <FieldLabel htmlFor="mod-category">Category</FieldLabel>
                 <Select value={draft.category || "any"} onValueChange={(v) => set("category", v === "any" ? "" : String(v))}>
                   <SelectTrigger id="mod-category" className="h-11">
-                    <SelectValue />
+                    <SelectValue placeholder="Choose one" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="any">Any category</SelectItem>
@@ -625,7 +625,7 @@ function DecisionDialog({
         ) : null}
         <Field data-invalid={Boolean(errors.reason)}>
           <FieldLabel htmlFor="mod-reason">Reason</FieldLabel>
-          <Textarea
+          <Textarea placeholder="Add a reason"
             id="mod-reason"
             rows={3}
             value={reason}

@@ -11,6 +11,8 @@ import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
+import { KeyRoundIcon } from "lucide-react";
+import { DEMO_PASSWORD_HINT, RESIDENT_LOGINS } from "../lib/admin-login";
 import { useOnline } from "@/hooks/use-online";
 import type { Problem } from "@/lib/api/problem";
 import { signInAction } from "../actions";
@@ -26,7 +28,7 @@ const linkClass = "text-primary underline underline-offset-4";
 /** Auth routes that set `next` themselves; any other `next` came from a redirect after the session ended. */
 const OWN_NEXT = ["/invite/", "/join", "/verify", "/communities"];
 
-export function LoginForm() {
+export function LoginForm({ demo = false }: { demo?: boolean }) {
   const router = useRouter();
   const next = safeClientNext(useSearchParams().get("next"));
   const online = useOnline();
@@ -67,6 +69,33 @@ export function LoginForm() {
       ) : null}
       {problem ? <SignInProblem problem={problem} remaining={cooldown.remaining} onRetry={submit} /> : null}
       {extra.length ? <FormAlert title="We couldn't sign you in" message={extra.join(" ")} /> : null}
+      {demo ? (
+        <div className="rounded-card border bg-accent/40 p-3 text-sm">
+          <p className="mb-2 flex items-center gap-2 font-medium">
+            <KeyRoundIcon aria-hidden className="size-4 text-primary" />
+            Demo accounts
+          </p>
+          <p className="mb-2 text-xs text-muted-foreground">Tap a role to fill in its email and password. Camp admin password: stephanie-admin.</p>
+          <div className="grid grid-cols-2 gap-2">
+            {RESIDENT_LOGINS.map((acc) => (
+              <Button
+                key={acc.role}
+                type="button"
+                variant="outline"
+                size="sm"
+                title={acc.email}
+                className="justify-start bg-card"
+                onClick={() => {
+                  form.setValue("email", acc.email, { shouldValidate: true });
+                  form.setValue("password", "password" in acc ? acc.password : DEMO_PASSWORD_HINT, { shouldValidate: true });
+                }}
+              >
+                <span className="truncate">{acc.role}</span>
+              </Button>
+            ))}
+          </div>
+        </div>
+      ) : null}
       <FieldGroup>
         <TextField name="email" control={form.control} label="Email" type="email" autoComplete="username" inputMode="email" />
         <PasswordFieldWithLink control={form.control} />

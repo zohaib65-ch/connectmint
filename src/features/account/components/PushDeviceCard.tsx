@@ -57,7 +57,7 @@ const copy: Record<PushState, string> = {
   off: "Push is off",
   blocked: "Blocked in your browser settings",
   unsupported: "Not supported in this browser",
-  needs_install: "Add ConnectMint to your home screen to get push notifications.",
+  needs_install: "Add CollabMint to your home screen to get push notifications.",
 };
 
 export function PushDeviceCard() {

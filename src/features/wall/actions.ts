@@ -215,6 +215,7 @@ const targetTypes = [
   "feedback_idea",
   "feedback_comment",
   "profile",
+  "marketplace_listing",
 ] as const satisfies readonly ReportTargetType[];
 const categories = [
   "spam",

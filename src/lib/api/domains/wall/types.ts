@@ -106,7 +106,7 @@ export type SharedEvent = {
 
 // ---- Reports, blocks and moderation (shared) ----
 
-export type ReportTargetType = "wall_post" | "wall_comment" | "group_message" | "feedback_idea" | "feedback_comment" | "profile";
+export type ReportTargetType = "wall_post" | "wall_comment" | "message" | "group_message" | "feedback_idea" | "feedback_comment" | "profile" | "marketplace_listing";
 export type ReportCategory = "spam" | "harassment" | "inappropriate" | "misinformation" | "safety" | "other";
 export type ReportInput = { targetType: ReportTargetType; targetId: string; category: ReportCategory; details?: string };
 

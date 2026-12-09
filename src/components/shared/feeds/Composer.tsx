@@ -30,6 +30,19 @@ export type ComposerProps = {
   accept?: string;
   allowVoice?: boolean;
   mentions?: FeedPerson[];
+  /** Character limit; shows a counter near the limit and blocks sending over it. */
+  maxLength?: number;
+  /** Shown above the text box: reply or edit chip. */
+  context?: ReactNode;
+  /** Extra buttons in the tool row (stickers, poll, schedule…). */
+  tools?: ReactNode;
+  /** Starting text (edit mode); remount with a new `key` to reset. */
+  initialText?: string;
+  submitLabel?: string;
+  /** Longest voice note in seconds. */
+  voiceMaxSeconds?: number;
+  /** Shown under the tools when attachments are unavailable (for example offline). */
+  note?: string;
   /** Why the user can't send right now (offline, muted). Disables the composer. */
   disabledReason?: string;
 };
@@ -43,22 +56,33 @@ export function Composer({
   allowVoice,
   mentions,
   disabledReason,
+  maxLength,
+  context,
+  tools,
+  initialText = "",
+  submitLabel = "Send",
+  voiceMaxSeconds,
+  note,
 }: ComposerProps) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [files, setFiles] = useState<File[]>([]);
   const [pending, setPending] = useState(false);
   const [recording, setRecording] = useState(false);
   const reasonId = useId();
   const disabled = Boolean(disabledReason);
-  const canSend = !disabled && !pending && (text.trim().length > 0 || files.length > 0);
+  const over = maxLength !== undefined && text.length > maxLength;
+  const counterId = useId();
+  const canSend = !disabled && !pending && !over && (text.trim().length > 0 || files.length > 0);
 
   async function send(body: string, attachments: File[]) {
     setPending(true);
     try {
       await onSend(body, attachments);
       return true;
-    } catch {
-      toast.add({ title: "Message not sent", description: "Check your connection and try again.", type: "error" });
+    } catch (error) {
+      // Callers throw Error("handled") after showing their own message.
+      if (!(error instanceof Error && error.message === "handled"))
+        toast.add({ title: "Message not sent", description: "Check your connection and try again.", type: "error" });
       return false;
     } finally {
       setPending(false);
@@ -98,6 +122,7 @@ export function Composer({
   if (recording) {
     return (
       <VoiceRecorder
+        maxSeconds={voiceMaxSeconds}
         onCancel={() => setRecording(false)}
         onSend={async (blob) => {
           const file = new File([blob], `voice-note-${Date.now()}.webm`, { type: blob.type || "audio/webm" });
@@ -109,6 +134,7 @@ export function Composer({
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-2 border-t border-border bg-card p-3">
+      {context}
       {files.length > 0 ? (
         <AttachmentGroup aria-label="Attachments to send">
           {files.map((file, index) => (
@@ -134,11 +160,17 @@ export function Composer({
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         aria-label={label}
-        aria-describedby={disabledReason ? reasonId : undefined}
+        aria-describedby={[disabledReason ? reasonId : "", maxLength ? counterId : ""].filter(Boolean).join(" ") || undefined}
+        aria-invalid={over || undefined}
         disabled={disabled}
         rows={2}
-        className="min-h-11 resize-none rounded-control"
+        className="max-h-40 min-h-11 resize-none rounded-control text-base md:text-sm"
       />
+      {maxLength !== undefined && text.length > maxLength * 0.9 ? (
+        <p id={counterId} className={over ? "text-[13px] text-destructive" : "text-[13px] text-muted-foreground"} aria-live="polite">
+          {over ? `Messages can be up to ${maxLength.toLocaleString("en")} characters.` : `${text.length.toLocaleString("en")} of ${maxLength.toLocaleString("en")} characters`}
+        </p>
+      ) : null}
       <div className="flex items-center gap-1">
         {allowAttachments ? (
           <IconButton label="Attach files" onClick={pickFiles} disabled={disabled}>
@@ -154,11 +186,13 @@ export function Composer({
             <MicIcon aria-hidden />
           </IconButton>
         ) : null}
+        {tools}
         <Button type="submit" className="ms-auto h-11 px-4" disabled={!canSend} aria-busy={pending}>
           {pending ? <Spinner aria-hidden /> : <SendIcon aria-hidden />}
-          Send
+          {submitLabel}
         </Button>
       </div>
+      {note ? <p className="text-[13px] text-muted-foreground">{note}</p> : null}
       {disabledReason ? (
         <p id={reasonId} className="text-[13px] text-muted-foreground">
           {disabledReason}
@@ -168,7 +202,7 @@ export function Composer({
   );
 }
 
-function IconButton({
+export function IconButton({
   label,
   onClick,
   disabled,

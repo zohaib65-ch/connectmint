@@ -23,7 +23,7 @@ export const camps: SeedCamp[] = [
   {
     id: "camp_alder",
     slug: "alder",
-    name: "Alder Grove",
+    name: "Stephanie",
     initials: "AG",
     brandColor: BRAND.royal,
     timeZone: "Asia/Dubai",
@@ -87,6 +87,33 @@ export const camps: SeedCamp[] = [
     mapImageUrl: "",
     mapVersionDate: "",
   },
+  // Enterprise demo camps (consolidated report, ADM-24): one operator runs both.
+  {
+    id: "camp_fir",
+    slug: "fir",
+    name: "Fir Point",
+    initials: "FP",
+    brandColor: BRAND.royal,
+    timeZone: "Asia/Dubai",
+    currency: "AED",
+    locale: "en-GB",
+    plan: "enterprise",
+    mapImageUrl: "",
+    mapVersionDate: "",
+  },
+  {
+    id: "camp_juniper",
+    slug: "juniper",
+    name: "Juniper Bay",
+    initials: "JB",
+    brandColor: BRAND.harbor,
+    timeZone: "Asia/Dubai",
+    currency: "AED",
+    locale: "en-GB",
+    plan: "enterprise",
+    mapImageUrl: "",
+    mapVersionDate: "",
+  },
 ];
 
 export type SeedChild = {
@@ -106,8 +133,9 @@ export type SeedHousehold = {
   name: string;
   adultIds: string[];
   children: SeedChild[];
-  busStatus: "enrolled" | "declined" | "private" | "not_eligible";
-  status: "active" | "pending_verification";
+  /** Bus programme decision this term. `eligible_undecided`: school-age children, no decision yet (BUS-02 only). */
+  busStatus: "enrolled" | "eligible_undecided" | "declined" | "private" | "not_eligible";
+  status: "active" | "pending_verification" | "inactive";
 };
 
 export const households: SeedHousehold[] = [
@@ -267,7 +295,7 @@ export const households: SeedHousehold[] = [
         visibleToNeighbours: true,
       },
     ],
-    busStatus: "not_eligible",
+    busStatus: "enrolled",
     status: "active",
   },
   {
@@ -298,6 +326,27 @@ export const households: SeedHousehold[] = [
     adultIds: ["u_layan"],
     children: [],
     busStatus: "not_eligible",
+    status: "active",
+  },
+  // Private transport this term: Bus duty is hidden from this household (BUS business rule 2).
+  {
+    id: "hh_340",
+    campId: "camp_alder",
+    houseNumber: "340",
+    name: "Petrova household",
+    adultIds: ["u_elena"],
+    children: [
+      {
+        id: "ch_mila",
+        firstName: "Mila",
+        lastName: "Petrova",
+        age: 8,
+        grade: "Grade 3",
+        school: "Greenfield International School",
+        visibleToNeighbours: false,
+      },
+    ],
+    busStatus: "private",
     status: "active",
   },
   { id: "hh_d2", campId: "camp_dune", houseNumber: "2", name: "Haddad household", adultIds: ["u_rania"], children: [], busStatus: "not_eligible", status: "active" },
@@ -341,9 +390,15 @@ export const households: SeedHousehold[] = [
         visibleToNeighbours: true,
       },
     ],
-    busStatus: "not_eligible",
+    busStatus: "eligible_undecided",
     status: "active",
   },
+  // Connect AI demo (batch 9): Elm Crossing households for the finance chair, the coordinator and a resident without HomeConnect.
+  { id: "hh_e9", campId: "camp_elm", houseNumber: "9", name: "Wren household", adultIds: ["u_elm_tobias"], children: [], busStatus: "not_eligible", status: "active" },
+  { id: "hh_e15", campId: "camp_elm", houseNumber: "15", name: "Sato household", adultIds: ["u_elm_lina"], children: [], busStatus: "not_eligible", status: "active" },
+  { id: "hh_e21", campId: "camp_elm", houseNumber: "21", name: "Silva household", adultIds: ["u_elm_mateo"], children: [], busStatus: "not_eligible", status: "active" },
+  // Batch 10: COO-01/02 scenario coordinator (Yasmin Saleh).
+  { id: "hh_344", campId: "camp_alder", houseNumber: "344", name: "Saleh household", adultIds: ["u_yasmin"], children: [], busStatus: "not_eligible", status: "active" },
 ];
 
 export type SeedPerson = {
@@ -357,7 +412,11 @@ export type SeedPerson = {
     roles: RoleKey[];
     householdId?: string;
     committeeIds?: string[];
-    coordinatorArea?: "social" | "children" | "bus" | "maintenance" | "moderation";
+    coordinatorArea?: "social" | "children" | "bus" | "maintenance" | "moderation" | "facilities";
+    /** With coordinatorArea "bus": the assistant coordinator (dashboard, roster, approvals and notices; no term, rules or route changes). */
+    busAssistant?: boolean;
+    /** Authorised bus personnel (role bus_personnel): the buses whose manifests and live status they run. */
+    busIds?: string[];
     /** Resident whose adult verification is still pending (flags.isVerifiedAdult false). */
     unverified?: boolean;
     employerHouseholdIds?: string[];
@@ -445,7 +504,7 @@ export const people: SeedPerson[] = [
   {
     id: "u_aiko",
     name: "Aiko Tanaka",
-    email: "aiko.tanaka@alder.example",
+    email: "stephanie@admin.com",
     directoryVisible: true,
     memberships: [{ campId: "camp_alder", roles: ["resident", "camp_admin"], householdId: "hh_090" }],
   },
@@ -511,7 +570,7 @@ export const people: SeedPerson[] = [
     name: "Tom Whitfield",
     email: "tom.whitfield@birch.example",
     directoryVisible: true,
-    memberships: [{ campId: "camp_birch", roles: ["resident", "guardian"], householdId: "hh_b12" }],
+    memberships: [{ campId: "camp_birch", roles: ["resident", "guardian", "bus_volunteer"], householdId: "hh_b12" }],
   },
   {
     id: "u_ama",
@@ -554,6 +613,21 @@ export const people: SeedPerson[] = [
     email: "joy.mwangi@alder.example",
     directoryVisible: false,
     memberships: [{ campId: "camp_alder", roles: ["household_staff"], employerHouseholdIds: [] }],
+  },
+  {
+    // HomeConnect: her employment with House 214 ended (kept as history); she has no active employer now.
+    id: "u_amira",
+    name: "Amira Yusuf",
+    email: "amira.yusuf@alder.example",
+    directoryVisible: false,
+    memberships: [{ campId: "camp_alder", roles: ["household_staff"], employerHouseholdIds: [] }],
+  },
+  {
+    id: "u_divya",
+    name: "Divya Pillai",
+    email: "divya.pillai@elm.example",
+    directoryVisible: false,
+    memberships: [{ campId: "camp_elm", roles: ["household_staff"], employerHouseholdIds: ["hh_e11"] }],
   },
   {
     id: "u_hamad",
@@ -603,6 +677,13 @@ export const people: SeedPerson[] = [
     email: "nadia.farouk@alder.example",
     directoryVisible: false,
     memberships: [{ campId: "camp_alder", roles: ["coordinator"], coordinatorArea: "moderation" }],
+  },
+  {
+    id: "u_tariq",
+    name: "Tariq Mansour",
+    email: "tariq.mansour@alder.example",
+    directoryVisible: false,
+    memberships: [{ campId: "camp_alder", roles: ["coordinator"], coordinatorArea: "facilities" }],
   },
   {
     id: "u_reem",
@@ -656,6 +737,76 @@ export const people: SeedPerson[] = [
     directoryVisible: false,
     memberships: [{ campId: "camp_alder", roles: ["resident", "guardian"], householdId: "hh_332" }],
   },
+  // Bus duty (batch 6): assistant coordinator, authorised bus personnel and a private-transport guardian.
+  {
+    id: "u_sana",
+    name: "Sana Malik",
+    email: "sana.malik@alder.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_alder", roles: ["coordinator"], coordinatorArea: "bus", busAssistant: true }],
+  },
+  {
+    id: "u_joseph",
+    name: "Joseph Mutua",
+    email: "joseph.mutua@alder.example",
+    directoryVisible: false,
+    memberships: [{ campId: "camp_alder", roles: ["bus_personnel"], busIds: ["bus_2"] }],
+  },
+  {
+    id: "u_elena",
+    name: "Elena Petrova",
+    email: "elena.petrova@alder.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_alder", roles: ["resident", "guardian"], householdId: "hh_340" }],
+  },
+  // Connect AI demo (batch 9), Elm Crossing.
+  {
+    id: "u_elm_tobias",
+    name: "Tobias Wren",
+    email: "tobias.wren@elm.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_elm", roles: ["resident", "finance_officer", "committee_chair"], householdId: "hh_e9" }],
+  },
+  {
+    id: "u_elm_lina",
+    name: "Lina Sato",
+    email: "lina.sato@elm.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_elm", roles: ["resident", "coordinator"], householdId: "hh_e15", coordinatorArea: "social" }],
+  },
+  {
+    id: "u_elm_mateo",
+    name: "Mateo Silva",
+    email: "mateo.silva@elm.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_elm", roles: ["resident"], householdId: "hh_e21" }],
+  },
+  // Batch 10: coordinator holding several delegations, and CollabMint platform staff (PLT-01…06).
+  {
+    id: "u_yasmin",
+    name: "Yasmin Saleh",
+    email: "yasmin.saleh@alder.example",
+    directoryVisible: true,
+    memberships: [{ campId: "camp_alder", roles: ["resident", "coordinator"], householdId: "hh_344", coordinatorArea: "social" }],
+  },
+  {
+    id: "u_plt_ops",
+    name: "Morgan Ellis",
+    email: "morgan.ellis@collabmint.example",
+    directoryVisible: false,
+    memberships: [{ campId: "camp_alder", roles: ["platform_admin"] }],
+  },
+  // Enterprise operator: camp admin of Fir Point and Juniper Bay (consolidated report).
+  {
+    id: "u_operator",
+    name: "Laila Mansour",
+    email: "laila.mansour@fir.example",
+    directoryVisible: false,
+    memberships: [
+      { campId: "camp_fir", roles: ["camp_admin"] },
+      { campId: "camp_juniper", roles: ["camp_admin"] },
+    ],
+  },
 ];
 
 /** Account switcher entries (mock mode). Keys match docs/api-contract.md § Staging seed where they overlap. */
@@ -666,21 +817,31 @@ export const demoAccounts: { key: string; personId: string; description: string 
   { key: "finance", personId: "u_fatima", description: "Finance officer, declined bus" },
   { key: "chair", personId: "u_marta", description: "Children's committee chair" },
   { key: "residentNoBus", personId: "u_priya", description: "Resident with no school-age children" },
-  { key: "admin", personId: "u_aiko", description: "Camp admin, Alder Grove" },
+  { key: "admin", personId: "u_aiko", description: "Camp admin, Stephanie" },
   { key: "socialCoord", personId: "u_samir", description: "Social coordinator, full control; finance spending limit AED 2,000" },
   { key: "childrenCoord", personId: "u_kwame", description: "Children's coordinator, custom permissions" },
   { key: "firstSignIn", personId: "u_yusuf", description: "Resident on first sign-in (welcome steps)" },
   { key: "newAdmin", personId: "u_leila", description: "Verified user with no camp (sets up a new camp)" },
   { key: "busCoord", personId: "u_lucas", description: "Bus duty coordinator" },
-  { key: "staff", personId: "u_rosa", description: "Household staff for House 214" },
+  { key: "busAssistant", personId: "u_sana", description: "Assistant bus coordinator (approvals, roster, notices; term, rules, routes and release read-only)" },
+  { key: "busPersonnel", personId: "u_joseph", description: "Bus personnel, Bus 2 (manifest and live status)" },
+  { key: "volunteerB", personId: "u_grace", description: "Bus volunteer, Tier 1 claim window, swap waiting for approval" },
+  { key: "privateTransport", personId: "u_elena", description: "Guardian on private transport this term (Bus duty hidden)" },
+  { key: "busVolunteerB", personId: "u_tom", description: "Bus volunteer, Birch Hollow (Camp B, late-notice policy)" },
+  { key: "staff", personId: "u_rosa", description: "Household staff for House 214 (checked in today, shopper for the weekly list)" },
   { key: "crew", personId: "u_ravi", description: "Maintenance crew" },
   { key: "adminB", personId: "u_eleanor", description: "Camp admin, Birch Hollow" },
   { key: "residentB", personId: "u_ama", description: "Resident, Birch Hollow" },
   { key: "maintenanceCoord", personId: "u_hana", description: "Maintenance coordinator (maintenance.manage), not a resident" },
   { key: "crew2", personId: "crw_omar", description: "Second maintenance crew member" },
   { key: "unverifiedResident", personId: "u_mei", description: "Resident awaiting adult verification, House 310" },
-  { key: "staffTwoHouseholds", personId: "u_maribel", description: "Household staff for Houses 214 and 305" },
+  { key: "staffTwoHouseholds", personId: "u_maribel", description: "Household staff for Houses 214 and 305; on approved leave from House 214 today and tomorrow" },
   { key: "staffNoHousehold", personId: "u_joy", description: "Household staff not linked to a household yet" },
+  { key: "householdOwner", personId: "u_noor", description: "HomeConnect Manager, House 214 (two staff: one checked in, one on leave)" },
+  { key: "householdContributor", personId: "u_karim", description: "HomeConnect Contributor, House 214 (no staff, pay or review rights)" },
+  { key: "householdB", personId: "u_priya", description: "HomeConnect Manager, House 305 (second household for privacy checks)" },
+  { key: "staffEnded", personId: "u_amira", description: "Former household staff, House 214 (employment ended)" },
+  { key: "staffPremium", personId: "u_divya", description: "Household staff, Elm Crossing House 11 (Premium: Household Assistant)" },
   { key: "adminC", personId: "u_hamad", description: "Camp admin, Cedar Reach (no published map yet; draft PDF map to publish)" },
   {
     key: "moderationCoord",
@@ -692,7 +853,8 @@ export const demoAccounts: { key: string; personId: string; description: string 
   { key: "residentStarter", personId: "u_basil", description: "Resident, Dune Ridge (Starter plan)" },
   { key: "adminPremium", personId: "u_chidi", description: "Camp admin, Elm Crossing (Premium plan: report trends and CSV export)" },
   { key: "residentPremium", personId: "u_ingrid", description: "Resident, Elm Crossing (Premium plan)" },
-  { key: "facilityReviewer", personId: "u_reem", description: "Facility approver for Alder Grove events (facility review), House 330" },
+  { key: "facilityManager", personId: "u_tariq", description: "Facility manager (facility.manage), not a resident: hours, blocked dates, approvals, rules and equipment" },
+  { key: "facilityReviewer", personId: "u_reem", description: "Facility approver for Stephanie events (facility review), House 330" },
   {
     key: "eventPlanner",
     personId: "u_olu",
@@ -704,6 +866,14 @@ export const demoAccounts: { key: string; personId: string; description: string 
   { key: "financeOfficer", personId: "u_hiba", description: "Finance officer (not a resident): approvals, payments, allocations, audit reversals" },
   { key: "treasurer", personId: "u_zara", description: "Environment committee treasurer: finance requests and own committee figures" },
   { key: "privateNonMember", personId: "u_priya", description: "Social member; not a member of the private Environment or Welcome committees" },
+  { key: "aiFinanceChair", personId: "u_elm_tobias", description: "Finance officer and committee chair, Elm Crossing (Connect AI: grouped agents, meeting transcription)" },
+  { key: "aiCoordinator", personId: "u_elm_lina", description: "Social coordinator, Elm Crossing (Connect AI: spending limit AED 2,000; delegation revoked on first confirm)" },
+  { key: "aiResident", personId: "u_elm_mateo", description: "Resident without HomeConnect, Elm Crossing (Connect AI: Camp Guide and Welcome only)" },
+  { key: "multiCoordinator", personId: "u_yasmin", description: "Coordinator with Social and Bus Duty delegations (Bus Duty revoked 30 seconds after the coordinator dashboard opens)" },
+  { key: "platform", personId: "u_plt_ops", description: "CollabMint platform staff: open /platform for the platform console" },
+  { key: "enterpriseOperator", personId: "u_operator", description: "Enterprise operator, camp admin of Fir Point and Juniper Bay: Camp admin → Consolidated report" },
 ];
 
-export const DEMO_PASSWORD = "connectmint-demo";
+export const DEMO_PASSWORD = "collabmint-demo";
+/** Accounts with their own password instead of DEMO_PASSWORD (the demo camp admin). */
+export const demoPasswordOverrides: Record<string, string> = { u_aiko: "stephanie-admin" };

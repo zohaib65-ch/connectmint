@@ -13,7 +13,6 @@ import { EmptyState } from "@/components/shared/states/EmptyState";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { useOnline } from "@/hooks/use-online";
@@ -21,7 +20,8 @@ import type { CrewMember, MaintenanceMessage, MaintenanceRequest, RequestAction,
 import { formatInZone } from "@/lib/format/date";
 import { makeUploader } from "@/lib/uploads/upload";
 import { cn } from "@/lib/utils";
-import { MessageSquareIcon, NotebookPenIcon } from "lucide-react";
+import { CalendarClockIcon, FlagIcon, GaugeIcon, MapPinIcon, MessageSquareIcon, NotebookPenIcon, WrenchIcon } from "lucide-react";
+import { InitialsAvatar } from "@/components/shared/media/InitialsAvatar";
 import { sendMessageAction } from "../actions";
 import { describeAccessTimes, timelineVerb, urgencyBadge } from "../labels";
 import { LinkTabs, RequestBadges, useLiveRefresh, visitText } from "./common";
@@ -90,26 +90,24 @@ export function RequestDetail({ campId, base, timeZone, meId, tab, request: r, m
     ) : (
       `${r.location.areaName ?? "Common area"}${r.location.details ? `, ${r.location.details}` : ""}`
     );
-  const facts = [
-    { label: "Category", value: r.category.name },
-    { label: "Location", value: location },
-    { label: "Urgency", value: <StatusBadge {...urgencyBadge[r.urgency]} size="sm" /> },
-    ...(r.priority ? [{ label: "Priority", value: r.priority }] : []),
-    { label: "Submitted", value: <time dateTime={r.createdAt}>{formatInZone(r.createdAt, "datetime", timeZone)}</time> },
+  const tiles = [
+    { label: "Category", icon: WrenchIcon, value: r.category.name },
+    { label: "Urgency", icon: GaugeIcon, value: <StatusBadge {...urgencyBadge[r.urgency]} size="sm" /> },
+    { label: "Location", icon: MapPinIcon, value: location },
     {
-      label: "Requested by",
-      value: r.requester.name ?? (
-        <span className="inline-flex items-center gap-2">
-          {r.requester.firstName} <HouseChip number={r.requester.houseNumber} />
-        </span>
-      ),
+      label: "Submitted",
+      icon: CalendarClockIcon,
+      value: <time dateTime={r.createdAt}>{formatInZone(r.createdAt, "datetime", timeZone)}</time>,
     },
-    { label: "Assigned to", value: r.assignee?.name ?? "Not assigned yet" },
+    ...(r.priority ? [{ label: "Priority", icon: FlagIcon, value: r.priority }] : []),
+  ];
+  const visitFacts = [
     { label: "Scheduled visit", value: visitText(r.scheduledVisit, timeZone) ?? "Not scheduled" },
     { label: "Access times", value: describeAccessTimes(r.accessTimes) },
     ...(r.location.type === "house" ? [{ label: "Someone must be home", value: r.someoneHome ? "Yes" : "No" }] : []),
     ...(r.accessNotes ? [{ label: "Access notes", value: r.accessNotes }] : []),
   ];
+  const requesterName = r.requester.name ?? r.requester.firstName ?? "Resident";
 
   const send = (visibility: "resident" | "internal") => async (body: string, files: File[]) => {
     const uploader = makeUploader(campId, "chat_media");
@@ -126,7 +124,7 @@ export function RequestDetail({ campId, base, timeZone, meId, tab, request: r, m
 
   const closed = r.status === "closed" || r.status === "cancelled";
   const thread = (items: MaintenanceMessage[], visibility: "resident" | "internal") => (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4 rounded-card border bg-card p-4 shadow-card sm:p-5">
       {visibility === "internal" ? (
         <p className="rounded-control bg-secondary px-3 py-2 text-sm text-foreground">Only crew and coordinators see these notes.</p>
       ) : null}
@@ -145,31 +143,34 @@ export function RequestDetail({ campId, base, timeZone, meId, tab, request: r, m
           {items.map((m) => {
             const own = m.author.id === meId;
             return (
-              <li key={m.id} className={cn("flex max-w-[85%] flex-col gap-1", own && "self-end items-end")}>
-                <span className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
-                  <span className="font-medium text-foreground">{own ? "You" : m.author.name}</span>
-                  <span>{m.author.role}</span>
-                  {m.via === "email" ? (
-                    <Badge variant="secondary" className="gap-1">
-                      <MailIcon aria-hidden className="size-3" />
-                      Sent by email
-                    </Badge>
-                  ) : null}
-                  <time dateTime={m.createdAt}>{formatInZone(m.createdAt, "datetime", timeZone)}</time>
-                </span>
-                <p
-                  className={cn(
-                    "rounded-card px-3 py-2 text-sm whitespace-pre-wrap",
-                    own ? "bg-primary text-primary-foreground" : "bg-muted",
-                  )}
-                >
-                  {m.body}
-                </p>
-                {m.attachments.map((a) => (
-                  <span key={a.uploadId} className="text-[13px] text-muted-foreground">
-                    Attachment: {a.name}
+              <li key={m.id} className={cn("flex max-w-[85%] gap-2", own && "flex-row-reverse self-end")}>
+                <InitialsAvatar name={m.author.name} size={32} className="mt-5" />
+                <div className={cn("flex min-w-0 flex-col gap-1", own && "items-end")}>
+                  <span className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+                    <span className="font-medium text-foreground">{own ? "You" : m.author.name}</span>
+                    <span>{m.author.role}</span>
+                    {m.via === "email" ? (
+                      <Badge variant="secondary" className="gap-1">
+                        <MailIcon aria-hidden className="size-3" />
+                        Sent by email
+                      </Badge>
+                    ) : null}
+                    <time dateTime={m.createdAt}>{formatInZone(m.createdAt, "datetime", timeZone)}</time>
                   </span>
-                ))}
+                  <p
+                    className={cn(
+                      "rounded-card px-3 py-2 text-sm whitespace-pre-wrap",
+                      own ? "rounded-se-sm bg-primary text-primary-foreground" : "rounded-ss-sm bg-accent text-foreground",
+                    )}
+                  >
+                    {m.body}
+                  </p>
+                  {m.attachments.map((a) => (
+                    <span key={a.uploadId} className="text-[13px] text-muted-foreground">
+                      Attachment: {a.name}
+                    </span>
+                  ))}
+                </div>
               </li>
             );
           })}
@@ -196,9 +197,16 @@ export function RequestDetail({ campId, base, timeZone, meId, tab, request: r, m
   );
 
   const timelineList = (
-    <ol aria-label="Status timeline" className="divide-y rounded-card border bg-card shadow-card">
-      {timeline.map((t) => (
-        <li key={t.id} className="space-y-1 px-4 py-3">
+    <ol aria-label="Status timeline" className="flex flex-col">
+      {timeline.map((t, i) => (
+        <li
+          key={t.id}
+          className={cn(
+            "relative space-y-1 ps-7 pb-5 last:pb-0 before:absolute before:start-[5px] before:top-1.5 before:size-3 before:rounded-full before:border-2 before:border-primary before:bg-card",
+            i === 0 && "before:bg-primary",
+            "after:absolute after:start-[10px] after:top-5 after:bottom-0 after:w-0.5 after:bg-border last:after:hidden",
+          )}
+        >
           <p className="text-sm">
             <span className="font-medium">{t.actor.name}</span> <span className="text-muted-foreground">({t.actor.role})</span>{" "}
             {timelineVerb(t.type, t.from, t.to)}
@@ -242,33 +250,41 @@ export function RequestDetail({ campId, base, timeZone, meId, tab, request: r, m
           </AlertDescription>
         </Alert>
       ) : null}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-8">
-          <Card>
-            <CardHeader>
-              <CardTitle className="font-heading">Request details</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <p className="whitespace-pre-wrap">{r.description}</p>
-              <MetaList items={facts} />
-              {photoItems.length ? (
-                <ul aria-label="Photos" className="flex flex-wrap gap-2">
-                  {photoItems.map((p, i) => (
-                    <li key={p.id}>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => setViewer(i)}
-                        className="block size-20 overflow-hidden rounded-control border p-0"
-                      >
-                        <Image src={p.src} alt={p.alt} width={80} height={80} unoptimized className="size-full object-cover" />
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </CardContent>
-          </Card>
+          <section aria-label="Request details" className="flex flex-col gap-5 rounded-card border bg-card p-4 shadow-card sm:p-6">
+            <h2 className="text-lg font-semibold text-primary">What&apos;s wrong</h2>
+            <p className="whitespace-pre-wrap">{r.description}</p>
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {tiles.map(({ label, icon: Icon, value }) => (
+                <div key={label} className="flex items-start gap-3 rounded-card bg-muted/60 p-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                    <Icon aria-hidden className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+                    <dd className="text-sm font-medium">{value}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+            {photoItems.length ? (
+              <ul aria-label="Photos" className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+                {photoItems.map((p, i) => (
+                  <li key={p.id}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setViewer(i)}
+                      className="block aspect-square h-auto w-full overflow-hidden rounded-card border p-0"
+                    >
+                      <Image src={p.src} alt={p.alt} width={160} height={160} unoptimized className="size-full object-cover" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
           {acts.length ? (
             <div className="sticky top-14 z-10 -mx-4 flex flex-wrap items-start gap-2 border-y bg-background px-4 py-2 lg:static lg:mx-0 lg:border-0 lg:p-0">
               {!online ? <p className="w-full text-[13px] text-muted-foreground">{offlineReason}</p> : null}
@@ -338,15 +354,41 @@ export function RequestDetail({ campId, base, timeZone, meId, tab, request: r, m
           ) : current === "notes" ? (
             thread(internal, "internal")
           ) : (
-            <div className="lg:hidden">{timelineList}</div>
+            <div className="rounded-card border bg-card p-4 shadow-card lg:hidden">{timelineList}</div>
           )}
           {current === "timeline" ? (
             <p className="hidden text-sm text-muted-foreground lg:block">The timeline is in the right column.</p>
           ) : null}
         </div>
-        <aside aria-label="Timeline" className="hidden lg:col-span-4 lg:block">
-          <h2 className="mb-2 text-lg font-semibold">Timeline</h2>
-          <div className="max-h-[70vh] overflow-y-auto">{timelineList}</div>
+        <aside aria-label="Request summary" className="flex flex-col gap-4 lg:col-span-4">
+          <section className="flex flex-col gap-3 rounded-card border bg-card p-4 shadow-card">
+            <h2 className="text-base font-semibold text-primary">People</h2>
+            <div className="flex items-center gap-3">
+              <InitialsAvatar name={requesterName} size={40} />
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">Requested by</p>
+                <p className="flex flex-wrap items-center gap-2 font-medium">
+                  {requesterName}
+                  {!r.requester.name ? <HouseChip number={r.requester.houseNumber} /> : null}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 border-t pt-3">
+              <InitialsAvatar name={r.assignee?.name} size={40} />
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">Assigned to</p>
+                <p className={cn("font-medium", !r.assignee && "text-muted-foreground")}>{r.assignee?.name ?? "Not assigned yet"}</p>
+              </div>
+            </div>
+          </section>
+          <section className="flex flex-col gap-3 rounded-card border bg-card p-4 shadow-card">
+            <h2 className="text-base font-semibold text-primary">Visit and access</h2>
+            <MetaList items={visitFacts} />
+          </section>
+          <section aria-label="Timeline" className="hidden flex-col gap-3 rounded-card border bg-card p-4 shadow-card lg:flex">
+            <h2 className="text-base font-semibold text-primary">Timeline</h2>
+            <div className="max-h-[60vh] overflow-y-auto pe-1">{timelineList}</div>
+          </section>
         </aside>
       </div>
       {dialogs.element}

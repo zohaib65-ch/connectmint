@@ -162,7 +162,7 @@ export function ApprovalQueue({
                   onValueChange={(v) => set("type", v === ALL ? "" : String(v))}
                 >
                   <SelectTrigger id="f-type" className="w-full">
-                    <SelectValue />
+                    <SelectValue placeholder="Choose one" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={ALL}>All types</SelectItem>
@@ -182,7 +182,7 @@ export function ApprovalQueue({
                   onValueChange={(v) => set("committeeId", v === ALL ? "" : String(v))}
                 >
                   <SelectTrigger id="f-committee" className="w-full">
-                    <SelectValue />
+                    <SelectValue placeholder="Choose one" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={ALL}>All committees</SelectItem>
@@ -201,7 +201,7 @@ export function ApprovalQueue({
                     <InputGroupAddon>
                       <InputGroupText>{baseCurrency}</InputGroupText>
                     </InputGroupAddon>
-                    <InputGroupInput
+                    <InputGroupInput placeholder="0.00"
                       id={`f-${k}`}
                       inputMode="decimal"
                       className="tabular"

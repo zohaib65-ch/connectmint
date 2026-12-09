@@ -2,7 +2,7 @@
 
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useFieldArray, useFormState, useWatch, type Control, type FieldValues } from "react-hook-form";
-import { SelectField, SwitchField } from "@/components/forms/fields";
+import { SwitchField } from "@/components/forms/fields";
 import { ToggleGroupField } from "@/components/forms/fields-choice";
 import { Button } from "@/components/ui/button";
 import { FieldError, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -24,7 +24,7 @@ export function AccessTimesField({ control }: { control: Control<AccessShape & F
         <FieldSet>
           <FieldLegend variant="label">Preferred access times</FieldLegend>
           {fields.map((f, i) => (
-            <div key={f.id} className="flex flex-col gap-3 rounded-card border p-3">
+            <div key={f.id} className="flex flex-col gap-3 rounded-card bg-accent/50 p-3">
               <ToggleGroupField
                 name={`slots.${i}.weekdays`}
                 control={c}
@@ -32,13 +32,7 @@ export function AccessTimesField({ control }: { control: Control<AccessShape & F
                 multiple
                 options={weekdays.map((d) => ({ value: d.value, label: d.label, ariaLabel: d.long }))}
               />
-              <SelectField
-                name={`slots.${i}.window`}
-                control={c}
-                label={`Time window ${i + 1}`}
-                options={windows}
-                placeholder="Choose a window"
-              />
+              <ToggleGroupField name={`slots.${i}.window`} control={c} label={`Time window ${i + 1}`} options={windows} />
               {fields.length > 1 ? (
                 <Button type="button" variant="ghost" className="h-11 self-start" onClick={() => remove(i)}>
                   <Trash2Icon aria-hidden />

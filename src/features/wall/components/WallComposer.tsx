@@ -260,7 +260,7 @@ export function WallComposer({ ctx, initialEvent, eventProblem, onSubmit, onQueu
           <FieldLegend variant="label">Poll</FieldLegend>
           <Field data-invalid={Boolean(errors.question)}>
             <FieldLabel htmlFor={`${id}-q`}>Poll question</FieldLabel>
-            <Textarea
+            <Textarea placeholder="Ask a question"
               id={`${id}-q`}
               rows={2}
               value={question}
@@ -274,7 +274,7 @@ export function WallComposer({ ctx, initialEvent, eventProblem, onSubmit, onQueu
               <FieldLabel htmlFor={`${id}-o${i}`} className="w-20 shrink-0">
                 Option {i + 1}
               </FieldLabel>
-              <Input
+              <Input placeholder={`Option ${i + 1}`}
                 id={`${id}-o${i}`}
                 value={o}
                 maxLength={100}

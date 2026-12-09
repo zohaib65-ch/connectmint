@@ -43,8 +43,13 @@ export function PasswordForm() {
     });
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" aria-labelledby="password-title">
-      <h2 id="password-title" className="text-lg">
+    <form
+      noValidate
+      onSubmit={form.handleSubmit(onSubmit)}
+      className="rounded-card border bg-card p-4 shadow-card sm:p-6 space-y-6"
+      aria-labelledby="password-title"
+    >
+      <h2 id="password-title" className="text-lg font-semibold text-primary">
         Change password
       </h2>
       <FormAlert messages={errors} />

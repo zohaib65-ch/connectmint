@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonPlaceholder } from "@/components/shared/media/InitialsAvatar";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -34,7 +35,7 @@ export type AccountMenuProps = {
   demoAccounts: DemoAccount[] | null;
 };
 
-export function AccountMenu({ name, email, initials, accountHref, currentEmail, demoAccounts }: AccountMenuProps) {
+export function AccountMenu({ name, email, accountHref, currentEmail, demoAccounts }: AccountMenuProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
@@ -42,7 +43,9 @@ export function AccountMenu({ name, email, initials, accountHref, currentEmail, 
       <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-11 rounded-full" />}>
         <span className="sr-only">Account menu for {name}</span>
         <Avatar aria-hidden className="size-9">
-          <AvatarFallback className="bg-secondary text-sm font-medium">{initials}</AvatarFallback>
+          <AvatarFallback className="bg-secondary text-sm font-medium">
+            <PersonPlaceholder className="text-primary" />
+          </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-64 shadow-popover">

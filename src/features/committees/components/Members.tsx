@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonPlaceholder } from "@/components/shared/media/InitialsAvatar";
 import { EllipsisVerticalIcon, InboxIcon, SearchIcon, UserPlusIcon, UsersIcon, WifiOffIcon } from "lucide-react";
 import { Pager } from "@/components/shared/data/Pager";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -26,28 +27,45 @@ import { Tabs, TabsList, TabsTrigger, tabsCountClassName } from "@/components/ui
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { useOnline } from "@/hooks/use-online";
-import type { AuditEntry, Committee, CommitteeRole, Member, MemberRole, MembershipRequest, PersonRef } from "@/lib/api/domains/committees/types";
+import type {
+  AuditEntry,
+  Committee,
+  CommitteeRole,
+  Member,
+  MemberRole,
+  MembershipRequest,
+  PersonRef,
+} from "@/lib/api/domains/committees/types";
 import { cn } from "@/lib/utils";
 import { useForm } from "react-hook-form";
-import { assignRoleAction, cancelInvitationAction, candidatesAction, decideRequestAction, inviteMembersAction, removeMemberAction } from "../actions";
+import {
+  assignRoleAction,
+  cancelInvitationAction,
+  candidatesAction,
+  decideRequestAction,
+  inviteMembersAction,
+  removeMemberAction,
+} from "../actions";
 import { auditActionLabels, roleLabels } from "../copy";
 import { LeaveDialog } from "./Dashboard";
 
 const PAGE = 25;
-const roleFilter = (manage: boolean): MemberRole[] => ["chair", "co_chair", "secretary", "treasurer", "member", ...(manage ? (["invited"] as const) : [])];
-const initials = (n: string) =>
-  n
-    .split(/\s+/)
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+const roleFilter = (manage: boolean): MemberRole[] => [
+  "chair",
+  "co_chair",
+  "secretary",
+  "treasurer",
+  "member",
+  ...(manage ? (["invited"] as const) : []),
+];
 
 function Person({ p }: { p: PersonRef }) {
   return (
     <span className="flex items-center gap-2">
       <Avatar className="size-8">
-        <AvatarFallback>{initials(p.name)}</AvatarFallback>
+        <AvatarFallback className="bg-muted">
+          <PersonPlaceholder />
+        </AvatarFallback>
       </Avatar>
       <span className="font-medium">{p.name}</span>
     </span>
@@ -134,7 +152,9 @@ export function Members({
     if (!manage && !mine) return null;
     return (
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-11" aria-label={`Actions for ${m.person.name}`} />}>
+        <DropdownMenuTrigger
+          render={<Button variant="ghost" size="icon" className="size-11" aria-label={`Actions for ${m.person.name}`} />}
+        >
           <EllipsisVerticalIcon aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
@@ -150,21 +170,32 @@ export function Members({
               Cancel invitation
             </DropdownMenuItem>
           ) : null}
-          {m.role !== "invited" && manage ? <DropdownMenuItem onClick={() => setDialog({ kind: "role", member: m })}>Assign role</DropdownMenuItem> : null}
+          {m.role !== "invited" && manage ? (
+            <DropdownMenuItem onClick={() => setDialog({ kind: "role", member: m })}>Assign role</DropdownMenuItem>
+          ) : null}
           {m.role !== "invited" && manage && !mine ? (
             <DropdownMenuItem variant="destructive" onClick={() => setDialog({ kind: "remove", member: m })}>
               Remove member
             </DropdownMenuItem>
           ) : null}
-          {mine && m.role !== "invited" ? <DropdownMenuItem onClick={() => setDialog({ kind: "leave" })}>Leave committee</DropdownMenuItem> : null}
+          {mine && m.role !== "invited" ? (
+            <DropdownMenuItem onClick={() => setDialog({ kind: "leave" })}>Leave committee</DropdownMenuItem>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
     );
   };
 
-  const roleBadge = (m: Member) => <Badge variant={m.role === "member" ? "outline" : m.role === "invited" ? "secondary" : "default"}>{roleLabels[m.role]}</Badge>;
+  const roleBadge = (m: Member) => (
+    <Badge variant={m.role === "member" ? "outline" : m.role === "invited" ? "secondary" : "default"}>{roleLabels[m.role]}</Badge>
+  );
   const nameCell = (m: Member) => (
-    <span className={cn("-mx-1 inline-block rounded-control px-1 transition-colors motion-reduce:transition-none", highlight === m.membershipId && "bg-highlight-soft")}>
+    <span
+      className={cn(
+        "-mx-1 inline-block rounded-control px-1 transition-colors motion-reduce:transition-none",
+        highlight === m.membershipId && "bg-highlight-soft",
+      )}
+    >
       <Person p={m.person} />
     </span>
   );
@@ -179,24 +210,25 @@ export function Members({
               <UserPlusIcon aria-hidden />
               Invite members
             </Button>
-            {paused ? <span className="text-[13px] text-muted-foreground">This committee is paused. Reactivate it to invite members.</span> : null}
+            {paused ? (
+              <span className="text-[13px] text-muted-foreground">This committee is paused. Reactivate it to invite members.</span>
+            ) : null}
           </span>
         ) : null}
       </div>
 
       {manage ? (
-        <Tabs value={tab} onValueChange={(t) => router.push(hrefWith(pathname, params, { tab: t === "members" ? null : String(t), page: null }))}>
+        <Tabs
+          value={tab}
+          onValueChange={(t) => router.push(hrefWith(pathname, params, { tab: t === "members" ? null : String(t), page: null }))}
+        >
           <TabsList>
-            <TabsTrigger value="members">
-              Members
-            </TabsTrigger>
+            <TabsTrigger value="members">Members</TabsTrigger>
             <TabsTrigger value="requests">
               Requests
               {requests.length ? <span className={tabsCountClassName}>{requests.length}</span> : null}
             </TabsTrigger>
-            <TabsTrigger value="history">
-              History
-            </TabsTrigger>
+            <TabsTrigger value="history">History</TabsTrigger>
           </TabsList>
         </Tabs>
       ) : null}
@@ -213,13 +245,10 @@ export function Members({
             <Select
               value={role}
               onValueChange={(r) => router.push(hrefWith(pathname, params, { role: r && r !== "all" ? String(r) : null, page: null }))}
-              items={[
-                { value: "all", label: "All roles" },
-                ...roleFilter(manage).map((r) => ({ value: r, label: roleLabels[r] })),
-              ]}
+              items={[{ value: "all", label: "All roles" }, ...roleFilter(manage).map((r) => ({ value: r, label: roleLabels[r] }))]}
             >
               <SelectTrigger className="h-11 w-full md:w-48" aria-label="Filter by role">
-                <SelectValue />
+                <SelectValue placeholder="Choose one" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All roles</SelectItem>
@@ -242,7 +271,11 @@ export function Members({
               { id: "name", header: "Name", cell: nameCell },
               { id: "house", header: "House", cell: (m) => (m.person.houseNumber ? <HouseChip number={m.person.houseNumber} /> : null) },
               { id: "role", header: "Role", cell: roleBadge },
-              { id: "joined", header: "Joined", cell: (m) => (m.joinedAt ? <DateText value={m.joinedAt} format="date" timeZone={timeZone} /> : "Invited") },
+              {
+                id: "joined",
+                header: "Joined",
+                cell: (m) => (m.joinedAt ? <DateText value={m.joinedAt} format="date" timeZone={timeZone} /> : "Invited"),
+              },
               { id: "actions", header: "Actions", align: "end", cell: (m) => menu(m) },
             ]}
             rows={rows}
@@ -282,7 +315,15 @@ export function Members({
         requests.length ? (
           <ItemGroup className="rounded-card border bg-card shadow-card">
             {requests.map((r) => (
-              <RequestRow key={r.id} r={r} campId={campId} committeeId={committee.id} timeZone={timeZone} onDecline={() => setDialog({ kind: "decline", request: r })} onDone={done} />
+              <RequestRow
+                key={r.id}
+                r={r}
+                campId={campId}
+                committeeId={committee.id}
+                timeZone={timeZone}
+                onDecline={() => setDialog({ kind: "decline", request: r })}
+                onDone={done}
+              />
             ))}
           </ItemGroup>
         ) : (
@@ -299,11 +340,24 @@ export function Members({
       ) : null}
 
       {dialog?.kind === "role" ? (
-        <RoleDialog campId={campId} committee={committee} member={dialog.member} members={members} onClose={() => setDialog(null)} onDone={done} />
+        <RoleDialog
+          campId={campId}
+          committee={committee}
+          member={dialog.member}
+          members={members}
+          onClose={() => setDialog(null)}
+          onDone={done}
+        />
       ) : null}
-      {dialog?.kind === "remove" ? <RemoveDialog campId={campId} committeeId={committee.id} member={dialog.member} onClose={() => setDialog(null)} onDone={done} /> : null}
-      {dialog?.kind === "decline" ? <DeclineDialog campId={campId} committeeId={committee.id} request={dialog.request} onClose={() => setDialog(null)} onDone={done} /> : null}
-      {dialog?.kind === "invite" ? <InviteDialog campId={campId} committeeId={committee.id} onClose={() => setDialog(null)} onDone={done} /> : null}
+      {dialog?.kind === "remove" ? (
+        <RemoveDialog campId={campId} committeeId={committee.id} member={dialog.member} onClose={() => setDialog(null)} onDone={done} />
+      ) : null}
+      {dialog?.kind === "decline" ? (
+        <DeclineDialog campId={campId} committeeId={committee.id} request={dialog.request} onClose={() => setDialog(null)} onDone={done} />
+      ) : null}
+      {dialog?.kind === "invite" ? (
+        <InviteDialog campId={campId} committeeId={committee.id} onClose={() => setDialog(null)} onDone={done} />
+      ) : null}
       <LeaveDialog campId={campId} committee={committee} open={dialog?.kind === "leave"} onOpenChange={(o) => !o && setDialog(null)} />
     </div>
   );
@@ -405,7 +459,13 @@ function RoleDialog({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [confirmHolder, setConfirmHolder] = useState<Member | null>(null);
-  const options: CommitteeRole[] = [...(committee.viewer.canAssignChair ? (["chair"] as const) : []), "co_chair", "secretary", "treasurer", "member"];
+  const options: CommitteeRole[] = [
+    ...(committee.viewer.canAssignChair ? (["chair"] as const) : []),
+    "co_chair",
+    "secretary",
+    "treasurer",
+    "member",
+  ];
   const send = (replaceExisting: boolean) =>
     start(async () => {
       if (!role) {
@@ -422,7 +482,8 @@ function RoleDialog({
     });
   const submit = () => {
     if (!role) return setError("Choose a role.");
-    const holder = role !== "member" && role !== "chair" ? members.find((m) => m.role === role && m.membershipId !== member.membershipId) : undefined;
+    const holder =
+      role !== "member" && role !== "chair" ? members.find((m) => m.role === role && m.membershipId !== member.membershipId) : undefined;
     if (holder) setConfirmHolder(holder);
     else send(false);
   };
@@ -447,8 +508,8 @@ function RoleDialog({
         <Alert>
           <AlertDescription className="space-y-3">
             <p>
-              {confirmHolder.person.name} is the {roleLabels[role || "member"].toLowerCase()} now. Make {member.person.name} {roleLabels[role || "member"].toLowerCase()} instead?{" "}
-              {confirmHolder.person.name.split(" ")[0]} becomes a member.
+              {confirmHolder.person.name} is the {roleLabels[role || "member"].toLowerCase()} now. Make {member.person.name}{" "}
+              {roleLabels[role || "member"].toLowerCase()} instead? {confirmHolder.person.name.split(" ")[0]} becomes a member.
             </p>
             <div className="flex gap-2">
               <Button size="sm" onClick={() => send(true)} disabled={pending}>
@@ -463,7 +524,11 @@ function RoleDialog({
       ) : (
         <Field data-invalid={!!error}>
           <FieldLabel htmlFor="role-select">Role</FieldLabel>
-          <Select value={role || null} onValueChange={(r) => setRole((r as CommitteeRole) ?? "")} items={options.map((o) => ({ value: o, label: roleLabels[o] }))}>
+          <Select
+            value={role || null}
+            onValueChange={(r) => setRole((r as CommitteeRole) ?? "")}
+            items={options.map((o) => ({ value: o, label: roleLabels[o] }))}
+          >
             <SelectTrigger id="role-select" className="h-11 w-full" aria-invalid={!!error}>
               <SelectValue placeholder="Choose a role" />
             </SelectTrigger>
@@ -475,7 +540,9 @@ function RoleDialog({
               ))}
             </SelectContent>
           </Select>
-          {!committee.viewer.canAssignChair ? <FieldDescription>Only a camp admin or coordinator in scope can change the chair.</FieldDescription> : null}
+          {!committee.viewer.canAssignChair ? (
+            <FieldDescription>Only a camp admin or coordinator in scope can change the chair.</FieldDescription>
+          ) : null}
           {error ? <FieldError>{error}</FieldError> : null}
         </Field>
       )}
@@ -541,14 +608,33 @@ function ReasonDialog({
     >
       <Field data-invalid={!!error}>
         <FieldLabel htmlFor="reason-text">{label}</FieldLabel>
-        <Textarea id="reason-text" rows={3} value={text} aria-invalid={!!error} onChange={(e) => setText(e.target.value)} />
+        <Textarea
+          placeholder="Add a reason"
+          id="reason-text"
+          rows={3}
+          value={text}
+          aria-invalid={!!error}
+          onChange={(e) => setText(e.target.value)}
+        />
         {error ? <FieldError>{error}</FieldError> : null}
       </Field>
     </ResponsiveDialog>
   );
 }
 
-function RemoveDialog({ campId, committeeId, member, onClose, onDone }: { campId: string; committeeId: string; member: Member; onClose: () => void; onDone: (t: string) => void }) {
+function RemoveDialog({
+  campId,
+  committeeId,
+  member,
+  onClose,
+  onDone,
+}: {
+  campId: string;
+  committeeId: string;
+  member: Member;
+  onClose: () => void;
+  onDone: (t: string) => void;
+}) {
   return (
     <ReasonDialog
       title={`Remove ${member.person.name}?`}
@@ -567,7 +653,9 @@ function RemoveDialog({ campId, committeeId, member, onClose, onDone }: { campId
           onDone("Member removed");
           return null;
         }
-        return r.problem.code === "last_chair" ? "Assign a new chair before removing this one." : (r.problem.errors?.[0]?.message ?? r.problem.detail ?? "We couldn't remove this member.");
+        return r.problem.code === "last_chair"
+          ? "Assign a new chair before removing this one."
+          : (r.problem.errors?.[0]?.message ?? r.problem.detail ?? "We couldn't remove this member.");
       }}
     />
   );
@@ -616,7 +704,17 @@ function DeclineDialog({
   );
 }
 
-function InviteDialog({ campId, committeeId, onClose, onDone }: { campId: string; committeeId: string; onClose: () => void; onDone: (t: string) => void }) {
+function InviteDialog({
+  campId,
+  committeeId,
+  onClose,
+  onDone,
+}: {
+  campId: string;
+  committeeId: string;
+  onClose: () => void;
+  onDone: (t: string) => void;
+}) {
   const form = useForm<{ personIds: string[] }>({ defaultValues: { personIds: [] } });
   const [people, setPeople] = useState<PersonRef[] | null>(null);
   const [message, setMessage] = useState("");
@@ -642,7 +740,11 @@ function InviteDialog({ campId, committeeId, onClose, onDone }: { campId: string
       const r = await inviteMembersAction(campId, committeeId, ids, message.trim());
       if (!r.ok) return setError(r.problem.detail ?? "We couldn't send the invitations. Try again.");
       if (r.data.skipped.length) {
-        const reason = { already_member: "is already a member", already_invited: "already has a pending invitation", not_eligible: "can't join committees" };
+        const reason = {
+          already_member: "is already a member",
+          already_invited: "already has a pending invitation",
+          not_eligible: "can't join committees",
+        };
         setSkipped(
           `${r.data.skipped.length} ${r.data.skipped.length === 1 ? "person wasn't" : "people weren't"} invited: ${r.data.skipped.map((s) => `${s.name} ${reason[s.reason]}`).join("; ")}.`,
         );
@@ -687,7 +789,14 @@ function InviteDialog({ campId, committeeId, onClose, onDone }: { campId: string
         )}
         <Field data-invalid={!!error}>
           <FieldLabel htmlFor="invite-msg">Invitation message (optional)</FieldLabel>
-          <Textarea id="invite-msg" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} aria-invalid={!!error} />
+          <Textarea
+            placeholder="Add a personal note"
+            id="invite-msg"
+            rows={3}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            aria-invalid={!!error}
+          />
           {error ? <FieldError>{error}</FieldError> : null}
         </Field>
         {skipped ? (
@@ -699,4 +808,3 @@ function InviteDialog({ campId, committeeId, onClose, onDone }: { campId: string
     </ResponsiveDialog>
   );
 }
-

@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonPlaceholder } from "@/components/shared/media/InitialsAvatar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
@@ -18,7 +19,7 @@ import type { Profile } from "@/lib/api/domains/account/types";
 import { makeUploader } from "@/lib/uploads/upload";
 import { removePhotoAction, saveProfileAction } from "../actions";
 import { profileSchema, type ProfileValues } from "../schemas";
-import { displayableAvatar, initialsOf } from "./avatar-url";
+import { displayableAvatar } from "./avatar-url";
 import { success } from "./toast";
 
 const OFFLINE = "You're offline. Connect to edit your profile.";
@@ -34,7 +35,6 @@ export function ProfileForm({ campId, profile }: { campId: string; profile: Prof
     defaultValues: { name: profile.name, phone: profile.phone ?? "", bio: profile.bio ?? "", photo: [] },
     mode: "onTouched",
   });
-  const name = useWatch({ control: form.control, name: "name" });
   const photo = useWatch({ control: form.control, name: "photo" });
   const uploading = photo.some((f) => f.status === "uploading");
   const avatar = displayableAvatar(profile.avatarUrl);
@@ -53,8 +53,13 @@ export function ProfileForm({ campId, profile }: { campId: string; profile: Prof
     });
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" aria-labelledby="profile-title">
-      <h2 id="profile-title" className="text-lg">
+    <form
+      noValidate
+      onSubmit={form.handleSubmit(onSubmit)}
+      className="space-y-6 rounded-card border bg-card p-4 shadow-card sm:p-6"
+      aria-labelledby="profile-title"
+    >
+      <h2 id="profile-title" className="text-lg font-semibold text-primary">
         Profile
       </h2>
       <p className="text-sm text-muted-foreground">Your profile is the same in all your communities.</p>
@@ -73,7 +78,9 @@ export function ProfileForm({ campId, profile }: { campId: string; profile: Prof
         <div className="flex items-center gap-4">
           <Avatar className="size-16">
             {avatar ? <AvatarImage src={avatar} alt="" /> : null}
-            <AvatarFallback className="bg-secondary text-lg font-medium">{initialsOf(name || profile.name)}</AvatarFallback>
+            <AvatarFallback className="bg-secondary text-lg font-medium">
+              <PersonPlaceholder className="text-primary" />
+            </AvatarFallback>
           </Avatar>
           <div className="space-y-1 text-sm">
             <p className="font-medium">{profile.avatarUrl ? "Your photo is set" : "No photo yet"}</p>
@@ -98,6 +105,7 @@ export function ProfileForm({ campId, profile }: { campId: string; profile: Prof
           </div>
         </div>
         <FieldGroup>
+          <div id="photo" className="scroll-mt-24" />
           <FileField
             name="photo"
             control={form.control}

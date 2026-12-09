@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { PendingScreen } from "@/components/layout/PendingScreen";
-import { SectionGate } from "@/components/layout/SectionGate";
-import { sectionById } from "@/lib/permissions/sections";
+import { MessagesSquareIcon } from "lucide-react";
+import { EmptyState } from "@/components/shared/states/EmptyState";
 
-export const metadata: Metadata = { title: sectionById("messages").title };
+export const metadata: Metadata = { title: "Messages" };
 
-export default function MessagesPage({ params }: { params: Promise<{ camp: string }> }) {
+/** MSG-01 right pane with no conversation selected (desktop). On mobile the layout shows the inbox instead. */
+export default function MessagesPage() {
   return (
-    <SectionGate params={params} section="messages">
-      {(ctx) => <PendingScreen section="messages" base={`/c/${ctx.camp.slug}`} />}
-    </SectionGate>
+    <div className="flex h-full items-center justify-center p-6">
+      <EmptyState icon={MessagesSquareIcon} title="No conversation open" description="Choose a conversation or start a new one." className="max-w-md" />
+    </div>
   );
 }

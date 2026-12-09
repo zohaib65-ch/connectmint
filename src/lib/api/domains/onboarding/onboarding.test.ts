@@ -22,7 +22,7 @@ describe("sign-in errors", () => {
     const err = await mockApi.signIn({ email: "sofia.marin@alder.example", password: "x" }).catch((e: ApiError) => e);
     expect((err as ApiError).status).toBe(429);
     expect((err as ApiError).problem.current).toEqual({ retryAfter: 120 });
-    const r = await mockApi.signIn({ email: "tariq.aziz@example.com", password: "connectmint-demo" });
+    const r = await mockApi.signIn({ email: "tariq.aziz@example.com", password: "collabmint-demo" });
     expect(r.requiresVerification).toBe(true);
   });
 });
@@ -64,7 +64,7 @@ describe("registration and verification", () => {
     expect((await mockApi.me(s)).verified).toBe(true);
   });
   it("expired code is 410 until a new code is sent", async () => {
-    const { token } = await mockApi.signIn({ email: "chen.wei@example.com", password: "connectmint-demo" });
+    const { token } = await mockApi.signIn({ email: "chen.wei@example.com", password: "collabmint-demo" });
     expect(await status(mockApi.verifyEmail({ token }, { code: "246810" }))).toBe(410);
     await mockApi.resendVerification({ token });
     expect(await status(mockApi.verifyEmail({ token }, { code: "246810" }))).toBe(200);

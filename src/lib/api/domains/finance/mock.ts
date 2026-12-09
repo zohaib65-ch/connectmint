@@ -1,4 +1,5 @@
 import "server-only";
+import { convertMinor, photoPlaceholder } from "@/lib/api/mock/demo-utils";
 import { featuresForPlan } from "@/lib/entitlements/plans";
 import { addDaysToLocalDate, localDateInZone } from "@/lib/format/date";
 import { formatMoney, minorDigits, type Money } from "@/lib/format/money";
@@ -10,22 +11,9 @@ import { store } from "../../mock/store";
 import { mockUploadUrl } from "../../mock/uploads";
 import { committeesForFinance } from "../committees/mock";
 import { eventsDb } from "../events/mock";
-import { photoPlaceholder } from "@/demo-data/maintenance";
 import type { FinanceApi } from "./contract";
-import {
-  buildFinanceSeed,
-  convertMinor,
-  fiscalYearsFor,
-  RATE_PATTERN,
-  type RateRef,
-  type StoredAllocation,
-  type StoredAudit,
-  type StoredExpense,
-  type StoredReceipt,
-  type StoredRequest,
-  type StoredRule,
-  type StoredYear,
-} from "@/demo-data/finance";
+import { type RateRef, type StoredAllocation, type StoredAudit, type StoredExpense, type StoredReceipt, type StoredRequest, type StoredRule, type StoredYear } from "@/demo-data/finance";
+import { buildFinanceSeed, fiscalYearsFor, RATE_PATTERN } from "../../mock/seeds/finance";
 import type {
   Allocation,
   ApprovalRule,
@@ -49,8 +37,7 @@ import type {
   RequestSummary,
   RequestType,
   RouteStep,
-  RuleGap,
-} from "./types";
+  RuleGap } from "./types";
 
 const RECEIPT_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/heic"];
 const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
@@ -67,8 +54,7 @@ export const financeDb = defineDomainStore("finance", () => ({
   /** Bumped by every money movement: reconciliation and rollover-preview versions. */
   ledgerVersion: 1,
   idempotency: new Map<string, unknown>(),
-  exports: new Map<string, { campId: string; polls: number; format: "csv" | "pdf" }>(),
-}));
+  exports: new Map<string, { campId: string; polls: number; format: "csv" | "pdf" }>() }));
 
 const db = () => financeDb();
 const nextId = (prefix: string) => `${prefix}_${Date.now().toString(36)}${(db().seq += 1).toString(36)}`;
@@ -98,8 +84,7 @@ const versionMismatch = (current: unknown) =>
     "Changed by someone else",
     "Someone else changed this while you were working. Check the latest figures.",
     {
-      current,
-    },
+      current },
   );
 const fyClosed = () => problem(409, "fiscal_year_closed", "Fiscal year closed", "This fiscal year is read-only. Choose the open year.");
 const rateMissing = (currency: string, date: string) =>
@@ -138,8 +123,7 @@ function ensureCamp(campId: string) {
     baseCurrency: base,
     enabledCurrencies: [base],
     policy: { prohibitSelfApproval: true, requireReceiptsForReimbursement: true },
-    version: 1,
-  });
+    version: 1 });
   const [open] = fiscalYearsFor(campId, Date.now(), camp?.timeZone ?? "UTC", base);
   if (open) db().years.push({ ...open, version: 1 });
   db().rules.push({
@@ -152,8 +136,7 @@ function ensureCamp(campId: string) {
     minAmount: { amountMinor: 0, currency: base },
     steps: [{ approverRole: "finance_officer", required: 1 }],
     version: 1,
-    archived: false,
-  });
+    archived: false });
 }
 
 const settingsOf = (campId: string) => {
@@ -199,8 +182,7 @@ function viewerIn(session: Session, campId: string) {
     delegation,
     lostDelegation,
     requestScopes,
-    viewScopes,
-  };
+    viewScopes };
 }
 type Viewer = ReturnType<typeof viewerIn>;
 
@@ -215,8 +197,7 @@ const sees = (v: Viewer, committeeId: string) => v.full || v.viewScopes.has(comm
 const personRef = (id: string): PersonRef => ({ id, name: store().people.find((p) => p.id === id)?.name ?? "Former member" });
 const committeeRef = (campId: string, id: string) => ({
   id,
-  name: committeesForFinance(campId).find((c) => c.id === id)?.name ?? "Committee",
-});
+  name: committeesForFinance(campId).find((c) => c.id === id)?.name ?? "Committee" });
 const eventRef = (campId: string, id: string) => {
   const e = eventsDb().events.find((x) => x.id === id && x.campId === campId);
   return e ? { id: e.id, title: e.title } : undefined;
@@ -254,8 +235,7 @@ const fyOut = (y: StoredYear): FiscalYear => ({
   endDate: y.endDate,
   status: y.status,
   baseCurrency: y.baseCurrency,
-  version: y.version,
-});
+  version: y.version });
 
 /** The rate for `currency` → base effective on `date` (latest on or before it). */
 function rateOn(campId: string, currency: string, date: string): RateRef | undefined {
@@ -316,8 +296,7 @@ function expenseFigures(e: StoredExpense) {
     outstandingBase,
     exchangeVariance,
     status,
-    releasedBase: e.cancellation ? atCommit(e.cancellation.releasedMinor) : 0,
-  };
+    releasedBase: e.cancellation ? atCommit(e.cancellation.releasedMinor) : 0 };
 }
 
 function balancesFor(campId: string, allocs: StoredAllocation[]): Balances {
@@ -336,8 +315,7 @@ function balancesFor(campId: string, allocs: StoredAllocation[]): Balances {
     allocated: money(allocated, base),
     committed: money(committed, base),
     actual: money(actual, base),
-    available: money(allocated - committed - actual, base),
-  };
+    available: money(allocated - committed - actual, base) };
 }
 
 const availableOf = (a: StoredAllocation) => balancesFor(a.campId, [a]).available.amountMinor;
@@ -355,8 +333,7 @@ function allocationOut(a: StoredAllocation): Allocation {
     balances,
     lowBalance: avail >= 0 && a.allocatedMinor > 0 && avail * 10 < a.allocatedMinor,
     overBudget: avail < 0,
-    version: a.version,
-  };
+    version: a.version };
 }
 
 function findAllocation(campId: string, id: string) {
@@ -406,8 +383,7 @@ function receiptSummary(r: StoredReceipt): ReceiptSummary {
     receiptDate: r.receiptDate,
     amount: money(r.amountMinor, r.currency),
     status: r.status,
-    ...(r.duplicate ? { duplicate: r.duplicate } : {}),
-  };
+    ...(r.duplicate ? { duplicate: r.duplicate } : {}) };
 }
 
 function linkReference(targetType: "request" | "expense", targetId: string) {
@@ -434,14 +410,11 @@ function receiptOut(r: StoredReceipt): Receipt {
             outcome: r.review.outcome,
             by: personRef(r.review.by),
             at: r.review.at,
-            ...(r.review.reason ? { reason: r.review.reason } : {}),
-          },
-        }
+            ...(r.review.reason ? { reason: r.review.reason } : {}) } }
       : {}),
     supportsPayment: supportsPayment(r),
     url: receiptUrl(r),
-    version: r.version,
-  };
+    version: r.version };
 }
 
 function possibleDuplicates(r: Pick<StoredReceipt, "id" | "campId" | "vendor" | "receiptDate" | "amountMinor" | "currency">) {
@@ -460,8 +433,7 @@ function possibleDuplicates(r: Pick<StoredReceipt, "id" | "campId" | "vendor" | 
       vendor: x.vendor,
       receiptDate: x.receiptDate,
       amount: money(x.amountMinor, x.currency),
-      ...(x.links[0] ? { linkedReference: linkReference(x.links[0].targetType, x.links[0].targetId) } : {}),
-    }));
+      ...(x.links[0] ? { linkedReference: linkReference(x.links[0].targetType, x.links[0].targetId) } : {}) }));
 }
 
 const withDuplicates = (r: StoredReceipt): ReceiptWithDuplicates => ({ ...receiptOut(r), possibleDuplicates: possibleDuplicates(r) });
@@ -505,10 +477,8 @@ function computeRoute(
       approverRole: s.approverRole,
       required: s.required,
       status: index === 0 ? "current" : "pending",
-      approvals: [],
-    })),
-    fallback: !rule,
-  };
+      approvals: [] })),
+    fallback: !rule };
 }
 
 function eligible(v: Viewer, role: ApproverRole, committeeId: string): boolean {
@@ -571,13 +541,11 @@ function decisionBlock(v: Viewer, r: StoredRequest, step: RouteStep): { code: st
   if (v.settings.policy.prohibitSelfApproval && r.submittedBy === v.person.id)
     return {
       code: "self_approval_prohibited",
-      reason: "You submitted this request, and camp policy doesn't allow approving your own requests.",
-    };
+      reason: "You submitted this request, and camp policy doesn't allow approving your own requests." };
   if (r.route.some((s) => s.index !== step.index && s.approvals.some((a) => a.by.id === v.person.id && a.decision === "approve")))
     return {
       code: "already_approved_step",
-      reason: "You already approved an earlier step of this request. Someone else must decide this step.",
-    };
+      reason: "You already approved an earlier step of this request. Someone else must decide this step." };
   if (step.approvals.some((a) => a.by.id === v.person.id))
     return { code: "already_decided", reason: "You already recorded a decision at this step." };
   if (
@@ -678,8 +646,7 @@ function requestOut(v: Viewer, r: StoredRequest): FinanceRequest {
     ...(expense && fig ? { paid: money(fig.paid, expense.currency), outstanding: money(fig.outstanding, expense.currency) } : {}),
     ...(r.latestChangeRequest ? { latestChangeRequest: r.latestChangeRequest } : {}),
     fiscalYearId: r.fiscalYearId,
-    version: r.version,
-  };
+    version: r.version };
 }
 
 function waitingSince(r: StoredRequest) {
@@ -709,8 +676,7 @@ function summaryOut(v: Viewer, r: StoredRequest): RequestSummary {
       ? { currentStep: { index: step.index, approverRole: step.approverRole }, waitingSince: waitingSince(r) }
       : {}),
     canDecide: !!live && !block,
-    ...(block ? { cannotDecideReason: block.reason } : {}),
-  };
+    ...(block ? { cannotDecideReason: block.reason } : {}) };
 }
 
 function paginate<T>(items: T[], cursor: string | null | undefined, limit = 25) {
@@ -751,8 +717,7 @@ function assertSubmittable(v: Viewer, r: StoredRequest) {
         "Above your spending limit",
         `Your remaining delegated limit is ${formatMoney(money(Math.max(remaining, 0), v.settings.baseCurrency))}.`,
         {
-          current: { remaining: money(Math.max(remaining, 0), v.settings.baseCurrency) },
-        },
+          current: { remaining: money(Math.max(remaining, 0), v.settings.baseCurrency) } },
       );
   }
 }
@@ -820,8 +785,7 @@ function submitInto(v: Viewer, r: StoredRequest) {
     entityType: "request",
     entityId: r.id,
     entityReference: r.reference,
-    amountChange: money(r.amountMinor, r.currency),
-  });
+    amountChange: money(r.amountMinor, r.currency) });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -855,12 +819,10 @@ function expenseSummary(e: StoredExpense): ExpenseSummary {
       committed: money(atCommit(e.committedMinor), f.base),
       paid: money(f.paidBase, f.base),
       refunded: money(f.refundedBase, f.base),
-      outstanding: money(f.outstandingBase, f.base),
-    },
+      outstanding: money(f.outstandingBase, f.base) },
     ...(e.rate ? { rate: applied(e.rate) } : {}),
     fiscalYearId: e.fiscalYearId,
-    version: e.version,
-  };
+    version: e.version };
 }
 
 function expenseOut(v: Viewer, e: StoredExpense): Expense {
@@ -878,8 +840,7 @@ function expenseOut(v: Viewer, e: StoredExpense): Expense {
       recordedBy: personRef(p.recordedBy),
       recordedAt: p.recordedAt,
       reversed: p.reversed,
-      ...(p.reversalEntryId ? { reversalEntryId: p.reversalEntryId } : {}),
-    })),
+      ...(p.reversalEntryId ? { reversalEntryId: p.reversalEntryId } : {}) })),
     refunds: e.refunds.map((r) => ({
       id: r.id,
       amount: money(r.amountMinor, e.currency),
@@ -890,8 +851,7 @@ function expenseOut(v: Viewer, e: StoredExpense): Expense {
       recordedBy: personRef(r.recordedBy),
       recordedAt: r.recordedAt,
       reversed: r.reversed,
-      ...(r.reversalEntryId ? { reversalEntryId: r.reversalEntryId } : {}),
-    })),
+      ...(r.reversalEntryId ? { reversalEntryId: r.reversalEntryId } : {}) })),
     receipts: receiptsFor("expense", e.id).map(receiptSummary),
     ...(e.cancellation
       ? {
@@ -899,12 +859,9 @@ function expenseOut(v: Viewer, e: StoredExpense): Expense {
             by: personRef(e.cancellation.by),
             reason: e.cancellation.reason,
             at: e.cancellation.at,
-            released: money(e.cancellation.releasedMinor, e.currency),
-          },
-        }
+            released: money(e.cancellation.releasedMinor, e.currency) } }
       : {}),
-    readOnly: !v.full || !writable(e.fiscalYearId),
-  };
+    readOnly: !v.full || !writable(e.fiscalYearId) };
 }
 
 function findExpense(v: Viewer, id: string) {
@@ -933,8 +890,7 @@ function newExpense(
     refunds: [],
     version: 1,
     createdAt: nowIso(),
-    ...fields,
-  };
+    ...fields };
   db().expenses.push(e);
   return e;
 }
@@ -987,8 +943,7 @@ function auditOut(v: Viewer, a: StoredAudit): AuditEntry {
     reversible,
     ...(blockedReason ? { reversalBlockedReason: blockedReason } : {}),
     ...(a.reversedBy ? { reversedBy: a.reversedBy } : {}),
-    ...(a.reversalOf ? { reversalOf: a.reversalOf } : {}),
-  };
+    ...(a.reversalOf ? { reversalOf: a.reversalOf } : {}) };
 }
 
 const dependent = (detail: string) => problem(409, "conflict", "Later entries depend on this", detail);
@@ -1013,8 +968,7 @@ function compensate(
     return {
       amountChange: money(-delta, settingsOf(a.campId).baseCurrency),
       before,
-      after: { allocated: money(alloc.allocatedMinor - (dryRun ? delta : 0), settingsOf(a.campId).baseCurrency) },
-    };
+      after: { allocated: money(alloc.allocatedMinor - (dryRun ? delta : 0), settingsOf(a.campId).baseCurrency) } };
   }
   if (a.entityType === "transfer" && m.fromAllocationId && m.toAllocationId && m.baseMinor !== undefined) {
     const from = db().allocations.find((x) => x.id === m.fromAllocationId);
@@ -1044,8 +998,7 @@ function compensate(
     return {
       amountChange: money(-p.amountMinor, e.currency),
       before: { paid: money(f.paid, e.currency) },
-      after: { paid: money(f.paid - p.amountMinor, e.currency) },
-    };
+      after: { paid: money(f.paid - p.amountMinor, e.currency) } };
   }
   if (a.entityType === "refund" && m.refundId) {
     const r = e.refunds.find((x) => x.id === m.refundId);
@@ -1057,8 +1010,7 @@ function compensate(
     return {
       amountChange: money(-r.amountMinor, e.currency),
       before: { refunded: money(f.refunded, e.currency) },
-      after: { refunded: money(f.refunded - r.amountMinor, e.currency) },
-    };
+      after: { refunded: money(f.refunded - r.amountMinor, e.currency) } };
   }
   if (a.entityType === "cancellation" && e.cancellation) {
     const alloc = db().allocations.find((x) => x.id === e.allocationId);
@@ -1143,8 +1095,7 @@ function reconciliationFor(v: Viewer, fy: StoredYear, scope: ReconciliationScope
         id: e.id,
         reference: e.reference,
         amount: money(f.outstanding, e.currency),
-        fix: "Record the remaining payment or cancel what is left of the commitment.",
-      });
+        fix: "Record the remaining payment or cancel what is left of the commitment." });
   }
   for (const r of requests)
     if (r.type === "reimbursement" && (derivedStatus(r) === "approved" || derivedStatus(r) === "partially_paid")) {
@@ -1155,8 +1106,7 @@ function reconciliationFor(v: Viewer, fy: StoredYear, scope: ReconciliationScope
         id: r.id,
         reference: r.reference,
         ...(e && f ? { amount: money(f.outstanding, e.currency) } : {}),
-        fix: "Pay the reimbursement in Reimbursements.",
-      });
+        fix: "Pay the reimbursement in Reimbursements." });
     }
   const receiptIds = new Set<string>();
   for (const e of expenses) for (const p of e.payments) if (!p.reversed && p.receiptId) receiptIds.add(p.receiptId);
@@ -1168,8 +1118,7 @@ function reconciliationFor(v: Viewer, fy: StoredYear, scope: ReconciliationScope
         id: rec.id,
         reference: rec.fileName,
         amount: money(rec.amountMinor, rec.currency),
-        fix: "Review the receipt in the Receipt center.",
-      });
+        fix: "Review the receipt in the Receipt center." });
   }
   const count = (t: string) => blocking.filter((b) => b.type === t).length;
   const key = `${fy.id}:${scope}:${scopeId ?? ""}`;
@@ -1184,30 +1133,26 @@ function reconciliationFor(v: Viewer, fy: StoredYear, scope: ReconciliationScope
         passed: count("commitment") === 0,
         detail: count("commitment")
           ? `${count("commitment")} commitment(s) still have an unpaid amount.`
-          : "Every commitment is paid or cancelled.",
-      },
+          : "Every commitment is paid or cancelled." },
       { key: "actuals_match", passed: true, detail: "Payments and refunds match the expense ledger." },
       {
         key: "reimbursements_paid",
         passed: count("reimbursement") === 0,
         detail: count("reimbursement")
           ? `${count("reimbursement")} approved reimbursement(s) not paid yet.`
-          : "Every approved reimbursement is paid.",
-      },
+          : "Every approved reimbursement is paid." },
       {
         key: "receipts_reviewed",
         passed: count("receipt") === 0,
         detail: count("receipt")
           ? `${count("receipt")} receipt(s) supporting payments need review.`
-          : "Every receipt behind a payment is reviewed.",
-      },
+          : "Every receipt behind a payment is reviewed." },
       {
         key: "exchange_variance",
         passed: true,
         detail: variance
           ? `Exchange variance of ${fmt(variance)} from rate changes between approval and payment.`
-          : "No exchange variance.",
-      },
+          : "No exchange variance." },
     ],
     totals: {
       committedAtApproval: money(committed, base),
@@ -1215,12 +1160,10 @@ function reconciliationFor(v: Viewer, fy: StoredYear, scope: ReconciliationScope
       refunded: money(refunded, base),
       cancelled: money(cancelled, base),
       outstanding: money(outstanding, base),
-      exchangeVariance: money(variance, base),
-    },
+      exchangeVariance: money(variance, base) },
     blockingItems: blocking,
     ...(so ? { signOff: { by: personRef(so.by), at: so.at, ...(so.note ? { note: so.note } : {}) } } : {}),
-    reconciliationVersion: db().ledgerVersion,
-  };
+    reconciliationVersion: db().ledgerVersion };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1236,8 +1179,7 @@ function ruleOut(r: StoredRule): ApprovalRule {
     minAmount: r.minAmount,
     ...(r.maxAmount ? { maxAmount: r.maxAmount } : {}),
     steps: r.steps,
-    version: r.version,
-  };
+    version: r.version };
 }
 
 const activeRules = (campId: string) =>
@@ -1353,9 +1295,7 @@ export const financeMock: FinanceApi = {
         balances: balancesFor(
           campId,
           allocs.filter((a) => a.committeeId === committeeId),
-        ),
-      })),
-    };
+        ) })) };
   },
 
   async financeMyLimits(session, campId) {
@@ -1376,14 +1316,11 @@ export const financeMock: FinanceApi = {
               remaining: money(Math.max(0, d.limitMinor - used), base),
               periodStart: d.periodStart,
               periodEnd: d.periodEnd,
-              delegationId: d.id,
-            },
-            ...(d.canApprove ? { approvalLimit: money(Math.max(0, d.limitMinor - used), base) } : {}),
-          }
+              delegationId: d.id },
+            ...(d.canApprove ? { approvalLimit: money(Math.max(0, d.limitMinor - used), base) } : {}) }
         : {}),
       prohibitSelfApproval: v.settings.policy.prohibitSelfApproval,
-      requireReceiptsForReimbursement: v.settings.policy.requireReceiptsForReimbursement,
-    };
+      requireReceiptsForReimbursement: v.settings.policy.requireReceiptsForReimbursement };
   },
 
   async financeAllocations(session, campId, query) {
@@ -1434,8 +1371,7 @@ export const financeMock: FinanceApi = {
         ...(input.notes ? { notes: input.notes } : {}),
         allocatedMinor: input.amount.amountMinor,
         version: 1,
-        createdAt: nowIso(),
-      };
+        createdAt: nowIso() };
       db().allocations.push(a);
       writeAudit(campId, fy.id, v.person.id, {
         action: "allocation.created",
@@ -1444,8 +1380,7 @@ export const financeMock: FinanceApi = {
         entityReference: a.name,
         amountChange: input.amount,
         after: { allocated: input.amount },
-        meta: { allocationId: a.id, baseMinor: a.allocatedMinor },
-      });
+        meta: { allocationId: a.id, baseMinor: a.allocatedMinor } });
       bump();
       return allocationOut(a);
     });
@@ -1471,8 +1406,7 @@ export const financeMock: FinanceApi = {
           "Below what's already spent",
           `You can decrease this line by at most ${formatMoney(money(Math.max(available, 0), v.settings.baseCurrency))}.`,
           {
-            current: { maxDecrease: money(Math.max(available, 0), v.settings.baseCurrency) },
-          },
+            current: { maxDecrease: money(Math.max(available, 0), v.settings.baseCurrency) } },
         );
       const delta = input.direction === "increase" ? input.amount.amountMinor : -input.amount.amountMinor;
       const before = money(a.allocatedMinor, v.settings.baseCurrency);
@@ -1487,8 +1421,7 @@ export const financeMock: FinanceApi = {
         before: { allocated: before },
         after: { allocated: money(a.allocatedMinor, v.settings.baseCurrency) },
         reason: input.reason.trim(),
-        meta: { allocationId: a.id, baseMinor: Math.abs(delta) },
-      });
+        meta: { allocationId: a.id, baseMinor: Math.abs(delta) } });
       bump();
       return { ...allocationOut(a), auditEntryId: entry.id };
     });
@@ -1518,8 +1451,7 @@ export const financeMock: FinanceApi = {
           "Not enough available",
           `${from.name} has ${formatMoney(money(available, v.settings.baseCurrency))} available.`,
           {
-            current: { available: money(available, v.settings.baseCurrency) },
-          },
+            current: { available: money(available, v.settings.baseCurrency) } },
         );
       const beforeFrom = from.allocatedMinor;
       const beforeTo = to.allocatedMinor;
@@ -1536,8 +1468,7 @@ export const financeMock: FinanceApi = {
         before: { from: money(beforeFrom, v.settings.baseCurrency), to: money(beforeTo, v.settings.baseCurrency) },
         after: { from: money(from.allocatedMinor, v.settings.baseCurrency), to: money(to.allocatedMinor, v.settings.baseCurrency) },
         reason: input.reason.trim(),
-        meta: { fromAllocationId: from.id, toAllocationId: to.id, baseMinor: input.amount.amountMinor },
-      });
+        meta: { fromAllocationId: from.id, toAllocationId: to.id, baseMinor: input.amount.amountMinor } });
       bump();
       return { from: allocationOut(from), to: allocationOut(to), auditEntryId: entry.id };
     });
@@ -1579,17 +1510,14 @@ export const financeMock: FinanceApi = {
         allocationId: a.id,
         committee: committeeRef(campId, a.committeeId),
         name: a.name,
-        balances: balancesFor(campId, [a]),
-      })),
+        balances: balancesFor(campId, [a]) })),
       movingCommitments: expenses.map((e) => ({
         expenseId: e.id,
         reference: e.reference,
-        outstanding: money(expenseFigures(e).outstanding, e.currency),
-      })),
+        outstanding: money(expenseFigures(e).outstanding, e.currency) })),
       movingRequests: requests.map((r) => ({ requestId: r.id, reference: r.reference, amount: money(r.amountMinor, r.currency) })),
       warnings,
-      previewVersion: db().ledgerVersion,
-    };
+      previewVersion: db().ledgerVersion };
   },
 
   async rolloverFinanceYear(session, campId, fiscalYearId, input, key) {
@@ -1604,8 +1532,7 @@ export const financeMock: FinanceApi = {
       if (input.previewVersion !== db().ledgerVersion)
         throw versionMismatch({
           previewVersion: db().ledgerVersion,
-          detail: "Figures changed since the preview. Preview the rollover again.",
-        });
+          detail: "Figures changed since the preview. Preview the rollover again." });
       if (input.confirmName.trim() !== fy.name) throw field("confirmName", "confirm_name_mismatch", `Type ${fy.name} exactly to confirm.`);
       const allocs = db().allocations.filter((a) => a.fiscalYearId === fy.id);
       const choices = new Map(input.allocations.map((c) => [c.allocationId, c]));
@@ -1619,8 +1546,7 @@ export const financeMock: FinanceApi = {
             {
               field: `allocations.${a.id}.carryOverAmount`,
               code: "carry_over_exceeds_available",
-              message: `Carry over at most the available balance of ${a.name}.`,
-            },
+              message: `Carry over at most the available balance of ${a.name}.` },
           ]);
         carry.set(a.id, amount);
       }
@@ -1636,8 +1562,7 @@ export const financeMock: FinanceApi = {
         endDate,
         status: "open",
         baseCurrency: v.settings.baseCurrency,
-        version: 1,
-      };
+        version: 1 };
       if (db().years.some((y) => y.id === next.id)) next.id = nextId("fy");
       db().years.push(next);
       const mapped = new Map<string, StoredAllocation>();
@@ -1651,8 +1576,7 @@ export const financeMock: FinanceApi = {
             fiscalYearId: next.id,
             allocatedMinor: (c?.copy ? a.allocatedMinor : 0) + (carry.get(a.id) ?? 0),
             version: 1,
-            createdAt: nowIso(),
-          };
+            createdAt: nowIso() };
           db().allocations.push(n);
           mapped.set(a.id, n);
         }
@@ -1676,8 +1600,7 @@ export const financeMock: FinanceApi = {
           committedMinor: f.outstanding,
           fiscalYearId: next.id,
           ...(e.rate ? { rate: e.rate } : {}),
-          ...(e.dueDate ? { dueDate: e.dueDate } : {}),
-        });
+          ...(e.dueDate ? { dueDate: e.dueDate } : {}) });
       }
       for (const r of db().requests.filter((x) => x.fiscalYearId === fy.id && UNDECIDED.includes(x.status))) {
         const src = allocs.find((a) => a.id === r.allocationId);
@@ -1692,8 +1615,7 @@ export const financeMock: FinanceApi = {
         action: "rollover.completed",
         entityType: "rollover",
         entityId: fy.id,
-        entityReference: `${fy.name} → ${next.name}`,
-      });
+        entityReference: `${fy.name} → ${next.name}` });
       bump();
       return { closedYear: fyOut(fy), openedYear: fyOut(next) };
     });
@@ -1769,8 +1691,7 @@ export const financeMock: FinanceApi = {
     if (availableNow - baseMinor < 0)
       warnings.push({
         code: "would_overdraw",
-        message: "This would overdraw the budget line. A finance officer must add funds before it can be approved.",
-      });
+        message: "This would overdraw the budget line. A finance officer must add funds before it can be approved." });
     if (fallback)
       warnings.push({ code: "no_rule_fallback", message: "No approval rule covers this amount, so a finance officer will decide." });
     if (v.settings.policy.prohibitSelfApproval && route.some((s) => eligible(v, s.approverRole, input.committeeId)))
@@ -1784,8 +1705,7 @@ export const financeMock: FinanceApi = {
       availableNow: money(availableNow, base),
       availableAfter: money(availableNow - baseMinor, base),
       ...(input.amount.currency !== base ? { baseAmount: money(baseMinor, base) } : {}),
-      warnings,
-    };
+      warnings };
   },
 
   async createFinanceRequest(session, campId, input, key) {
@@ -1817,8 +1737,7 @@ export const financeMock: FinanceApi = {
         submittedBy: v.person.id,
         createdAt: nowIso(),
         route: [],
-        version: 1,
-      };
+        version: 1 };
       db().requests.push(r);
       try {
         linkReceiptsToRequest(v, r, input.receiptIds);
@@ -1857,8 +1776,7 @@ export const financeMock: FinanceApi = {
         committeeId,
         amount,
         allocationId: input.allocationId ?? r.allocationId,
-        lineItems: input.lineItems ?? (input.amount ? r.lineItems : undefined),
-      });
+        lineItems: input.lineItems ?? (input.amount ? r.lineItems : undefined) });
       if (input.title !== undefined) r.title = input.title.trim();
       if (input.description !== undefined) r.description = input.description.trim();
       r.amountMinor = amount.amountMinor;
@@ -1915,8 +1833,7 @@ export const financeMock: FinanceApi = {
         action: "request.withdrawn",
         entityType: "request",
         entityId: r.id,
-        entityReference: r.reference,
-      });
+        entityReference: r.reference });
       return requestOut(v, r);
     });
   },
@@ -1937,8 +1854,7 @@ export const financeMock: FinanceApi = {
           "Already decided",
           last ? `${last.by.name} ${what[last.decision]} this request.` : "This request is no longer waiting for a decision.",
           {
-            current: requestOut(v, r),
-          },
+            current: requestOut(v, r) },
         );
       }
       checkVersion(r, version, () => requestOut(v, r));
@@ -1961,8 +1877,7 @@ export const financeMock: FinanceApi = {
         by: personRef(v.person.id),
         decision: input.decision,
         ...(input.comment?.trim() ? { comment: input.comment.trim() } : {}),
-        at,
-      };
+        at };
       const base = v.settings.baseCurrency;
       if (input.decision === "approve") {
         const finalStep = step.approvals.length + 1 >= step.required && step.index === r.route.length - 1;
@@ -1979,8 +1894,7 @@ export const financeMock: FinanceApi = {
               "Not enough in the budget line",
               `Approving would overdraw ${alloc.name} by ${formatMoney(money(baseMinor - available, base))}.`,
               {
-                current: { shortfall: money(baseMinor - available, base) },
-              },
+                current: { shortfall: money(baseMinor - available, base) } },
             );
           step.approvals.push(approval);
           step.status = "approved";
@@ -1996,8 +1910,7 @@ export const financeMock: FinanceApi = {
             committedMinor: r.amountMinor,
             fiscalYearId: r.fiscalYearId,
             ...(rate ? { rate } : {}),
-            ...(r.neededBy ? { dueDate: r.neededBy } : {}),
-          });
+            ...(r.neededBy ? { dueDate: r.neededBy } : {}) });
           r.expenseId = e.id;
           for (const rec of receiptsFor("request", r.id))
             if (!rec.links.some((l) => l.targetType === "expense" && l.targetId === e.id))
@@ -2009,8 +1922,7 @@ export const financeMock: FinanceApi = {
             entityReference: r.reference,
             amountChange: money(r.amountMinor, r.currency),
             after: { status: "approved", committed: money(baseMinor, base) },
-            meta: { expenseId: e.id },
-          });
+            meta: { expenseId: e.id } });
           bump();
         } else {
           step.approvals.push(approval);
@@ -2024,8 +1936,7 @@ export const financeMock: FinanceApi = {
             action: "request.step_approved",
             entityType: "request",
             entityId: r.id,
-            entityReference: r.reference,
-          });
+            entityReference: r.reference });
         }
       } else {
         step.approvals.push(approval);
@@ -2037,8 +1948,7 @@ export const financeMock: FinanceApi = {
           entityType: "request",
           entityId: r.id,
           entityReference: r.reference,
-          reason: approval.comment,
-        });
+          reason: approval.comment });
       }
       r.version += 1;
       return requestOut(v, r);
@@ -2121,8 +2031,7 @@ export const financeMock: FinanceApi = {
           "Possible duplicate",
           "This file matches a receipt that was already uploaded. Give a reason to keep it anyway.",
           {
-            current: { ofReceiptId: sameFile.id },
-          },
+            current: { ofReceiptId: sameFile.id } },
         );
       const r: StoredReceipt = {
         id: nextId("rcp"),
@@ -2143,16 +2052,14 @@ export const financeMock: FinanceApi = {
         uploadedBy: v.person.id,
         uploadedAt: nowIso(),
         links: [],
-        version: 1,
-      };
+        version: 1 };
       const details = possibleDuplicates(r);
       if (sameFile) r.duplicate = { ofReceiptId: sameFile.id, matchedOn: "file", reason: input.duplicateReason!.trim() };
       else if (details[0])
         r.duplicate = {
           ofReceiptId: details[0].receiptId,
           matchedOn: "details",
-          ...(input.duplicateReason ? { reason: input.duplicateReason } : {}),
-        };
+          ...(input.duplicateReason ? { reason: input.duplicateReason } : {}) };
       if (r.duplicate?.reason) r.duplicateReason = r.duplicate.reason;
       db().receipts.push(r);
       writeAudit(campId, openYear(campId)?.id ?? "", v.person.id, {
@@ -2160,8 +2067,7 @@ export const financeMock: FinanceApi = {
         entityType: "receipt",
         entityId: r.id,
         entityReference: r.fileName,
-        amountChange: input.amount,
-      });
+        amountChange: input.amount });
       return { ...receiptOut(r), possibleDuplicates: details };
     });
   },
@@ -2238,16 +2144,14 @@ export const financeMock: FinanceApi = {
         outcome: input.outcome,
         by: v.person.id,
         at: nowIso(),
-        ...(input.reason?.trim() ? { reason: input.reason.trim() } : {}),
-      };
+        ...(input.reason?.trim() ? { reason: input.reason.trim() } : {}) };
       r.version += 1;
       writeAudit(campId, openYear(campId)?.id ?? "", v.person.id, {
         action: input.outcome === "reviewed" ? "receipt.reviewed" : "receipt.rejected",
         entityType: "receipt",
         entityId: r.id,
         entityReference: r.fileName,
-        ...(input.reason ? { reason: input.reason } : {}),
-      });
+        ...(input.reason ? { reason: input.reason } : {}) });
       bump();
       return receiptOut(r);
     });
@@ -2328,8 +2232,7 @@ export const financeMock: FinanceApi = {
       (t, e) => ({
         committed: t.committed + e.baseAmounts.committed.amountMinor,
         paid: t.paid + e.baseAmounts.paid.amountMinor,
-        outstanding: t.outstanding + e.baseAmounts.outstanding.amountMinor,
-      }),
+        outstanding: t.outstanding + e.baseAmounts.outstanding.amountMinor }),
       { committed: 0, paid: 0, outstanding: 0 },
     );
     const page = paginate(rows, query.cursor, query.limit);
@@ -2337,8 +2240,7 @@ export const financeMock: FinanceApi = {
       items: page.items.map(expenseSummary),
       nextCursor: page.nextCursor,
       total: rows.length,
-      totals: { committed: money(sums.committed, base), paid: money(sums.paid, base), outstanding: money(sums.outstanding, base) },
-    };
+      totals: { committed: money(sums.committed, base), paid: money(sums.paid, base), outstanding: money(sums.outstanding, base) } };
   },
 
   async createFinanceExpense(session, campId, input, key) {
@@ -2362,8 +2264,7 @@ export const financeMock: FinanceApi = {
           "Not enough in the budget line",
           `This would overdraw ${alloc.name} by ${formatMoney(money(baseMinor - available, v.settings.baseCurrency))}.`,
           {
-            current: { shortfall: money(baseMinor - available, v.settings.baseCurrency) },
-          },
+            current: { shortfall: money(baseMinor - available, v.settings.baseCurrency) } },
         );
       const e = newExpense(campId, {
         description: input.description.trim(),
@@ -2375,8 +2276,7 @@ export const financeMock: FinanceApi = {
         committedMinor: input.amount.amountMinor,
         fiscalYearId: alloc.fiscalYearId,
         ...(rate ? { rate } : {}),
-        ...(input.dueDate ? { dueDate: input.dueDate } : {}),
-      });
+        ...(input.dueDate ? { dueDate: input.dueDate } : {}) });
       for (const id of input.receiptIds ?? []) {
         const rec = findReceipt(v, id);
         rec.links.push({ id: nextId("rln"), targetType: "expense", targetId: e.id });
@@ -2387,8 +2287,7 @@ export const financeMock: FinanceApi = {
         entityId: e.id,
         entityReference: e.reference,
         amountChange: input.amount,
-        meta: { expenseId: e.id },
-      });
+        meta: { expenseId: e.id } });
       bump();
       return expenseOut(v, e);
     });
@@ -2437,8 +2336,7 @@ export const financeMock: FinanceApi = {
           "More than outstanding",
           `The outstanding amount is ${formatMoney(money(f.outstanding, e.currency))}.`,
           {
-            current: { outstanding: money(f.outstanding, e.currency) },
-          },
+            current: { outstanding: money(f.outstanding, e.currency) } },
         );
       const rate = requireRate(campId, e.currency, input.paidOn);
       if (input.receiptId) {
@@ -2457,8 +2355,7 @@ export const financeMock: FinanceApi = {
         ...(input.receiptId ? { receiptId: input.receiptId } : {}),
         recordedBy: v.person.id,
         recordedAt: nowIso(),
-        reversed: false,
-      };
+        reversed: false };
       e.payments.push(p);
       e.version += 1;
       const entry = writeAudit(campId, e.fiscalYearId, v.person.id, {
@@ -2469,8 +2366,7 @@ export const financeMock: FinanceApi = {
         amountChange: input.amount,
         before: { paid: money(f.paid, e.currency) },
         after: { paid: money(f.paid + p.amountMinor, e.currency) },
-        meta: { expenseId: e.id, paymentId: p.id },
-      });
+        meta: { expenseId: e.id, paymentId: p.id } });
       bump();
       const out = expenseOut(v, e);
       return { payment: out.payments.find((x) => x.id === p.id)!, expense: out, auditEntryId: entry.id };
@@ -2497,8 +2393,7 @@ export const financeMock: FinanceApi = {
           "More than paid",
           `At most ${formatMoney(money(f.paid - f.refunded, e.currency))} can be refunded.`,
           {
-            current: { refundable: money(f.paid - f.refunded, e.currency) },
-          },
+            current: { refundable: money(f.paid - f.refunded, e.currency) } },
         );
       const rate = requireRate(campId, e.currency, input.refundedOn);
       const r = {
@@ -2510,8 +2405,7 @@ export const financeMock: FinanceApi = {
         reason: input.reason.trim(),
         recordedBy: v.person.id,
         recordedAt: nowIso(),
-        reversed: false,
-      };
+        reversed: false };
       e.refunds.push(r);
       e.version += 1;
       const entry = writeAudit(campId, e.fiscalYearId, v.person.id, {
@@ -2521,8 +2415,7 @@ export const financeMock: FinanceApi = {
         entityReference: e.reference,
         amountChange: input.amount,
         reason: r.reason,
-        meta: { expenseId: e.id, refundId: r.id },
-      });
+        meta: { expenseId: e.id, refundId: r.id } });
       bump();
       const out = expenseOut(v, e);
       return { refund: out.refunds.find((x) => x.id === r.id)!, expense: out, auditEntryId: entry.id };
@@ -2558,8 +2451,7 @@ export const financeMock: FinanceApi = {
         entityReference: e.reference,
         amountChange: money(-f.outstandingBase, v.settings.baseCurrency),
         reason: reason.trim(),
-        meta: { expenseId: e.id },
-      });
+        meta: { expenseId: e.id } });
       bump();
       return { expense: expenseOut(v, e), released: money(f.outstanding, e.currency), auditEntryId: entry.id };
     });
@@ -2596,9 +2488,7 @@ export const financeMock: FinanceApi = {
             status,
             ...(r.expenseId ? { expenseId: r.expenseId } : {}),
             canPay: ready && !why,
-            ...(why && v.full ? { cannotPayReason: why } : {}),
-          },
-        };
+            ...(why && v.full ? { cannotPayReason: why } : {}) } };
       })
       .filter((x) =>
         filter === "all"
@@ -2684,8 +2574,7 @@ export const financeMock: FinanceApi = {
         ...(change.after ? { after: change.after } : {}),
         reason: text,
         reversalOf: a.id,
-        meta: a.meta,
-      });
+        meta: a.meta });
       a.reversedBy = { entryId: reversal.id, at: reversal.occurredAt };
       if (a.entityType === "payment" || a.entityType === "refund") {
         const e = db().expenses.find((x) => x.id === a.meta.expenseId);
@@ -2723,8 +2612,7 @@ export const financeMock: FinanceApi = {
         label: groupBy === "committee" ? committeeRef(campId, key).name : key,
         balances,
         variance: money(balances.allocated.amountMinor - balances.actual.amountMinor, base),
-        percentUsed: balances.allocated.amountMinor > 0 ? Math.floor((used * 10_000) / balances.allocated.amountMinor) : 0,
-      };
+        percentUsed: balances.allocated.amountMinor > 0 ? Math.floor((used * 10_000) / balances.allocated.amountMinor) : 0 };
     });
     return { rows, totals: balancesFor(campId, allocs) };
   },
@@ -2757,9 +2645,7 @@ export const financeMock: FinanceApi = {
             for (const r of e.refunds) if (!r.reversed && r.refundedOn.startsWith(month)) actual -= r.baseMinor;
           }
           return { committeeId, label: committeeRef(campId, committeeId).name, actual: money(actual, base) };
-        }),
-      })),
-    };
+        }) })) };
   },
 
   async financeReconciliation(session, campId, query) {
@@ -2786,16 +2672,14 @@ export const financeMock: FinanceApi = {
             ? `${before.blockingItems.length} item(s) still need attention.`
             : "Figures changed since you loaded the report. Check them again.",
           {
-            current: before,
-          },
+            current: before },
         );
       const so = {
         key: `${fy.id}:${input.scope}:${input.scopeId ?? ""}`,
         campId,
         by: v.person.id,
         at: nowIso(),
-        ...(input.note ? { note: input.note } : {}),
-      };
+        ...(input.note ? { note: input.note } : {}) };
       db().signOffs.push(so);
       if (input.scope === "event" && input.scopeId) {
         const ev = eventsDb().events.find((e) => e.id === input.scopeId && e.campId === campId);
@@ -2807,12 +2691,10 @@ export const financeMock: FinanceApi = {
         entityId: input.scopeId ?? fy.id,
         entityReference: before.scope.label,
         after: { scope: input.scope, ...(input.scopeId ? { scopeId: input.scopeId } : {}) },
-        ...(input.note ? { reason: input.note } : {}),
-      });
+        ...(input.note ? { reason: input.note } : {}) });
       return {
         signOff: { by: personRef(so.by), at: so.at, ...(so.note ? { note: so.note } : {}) },
-        reconciliation: reconciliationFor(v, fy, input.scope, input.scopeId),
-      };
+        reconciliation: reconciliationFor(v, fy, input.scope, input.scopeId) };
     });
   },
 
@@ -2843,8 +2725,7 @@ export const financeMock: FinanceApi = {
       exportId,
       status: "ready",
       url: `mock-export:${exportId}.${job.format}`,
-      expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
-    };
+      expiresAt: new Date(Date.now() + 3_600_000).toISOString() };
   },
 
   // ---- Currencies, rates, rules ----
@@ -2911,8 +2792,7 @@ export const financeMock: FinanceApi = {
         const inUse = currenciesInUse(campId).filter((c) => removed.includes(c));
         if (inUse.length)
           throw problem(409, "currency_in_use", "Currency in use", `${inUse.join(", ")} is used by open requests or unpaid expenses.`, {
-            current: { currencies: inUse },
-          });
+            current: { currencies: inUse } });
         s.enabledCurrencies = list;
       }
       if (input.policy) s.policy = { ...s.policy, ...input.policy };
@@ -2922,8 +2802,7 @@ export const financeMock: FinanceApi = {
         entityType: "settings",
         entityId: "settings",
         before,
-        after: { enabledCurrencies: s.enabledCurrencies, policy: s.policy },
-      });
+        after: { enabledCurrencies: s.enabledCurrencies, policy: s.policy } });
       return settingsOut(campId, s);
     });
   },
@@ -2951,8 +2830,7 @@ export const financeMock: FinanceApi = {
           addedBy: personRef(r.addedBy),
           addedAt: r.addedAt,
           used: used.has(r.id),
-          ...(newer ? { supersededBy: newer.id } : {}),
-        };
+          ...(newer ? { supersededBy: newer.id } : {}) };
       });
     return paginate(rows, query.cursor, query.limit ?? 50);
   },
@@ -2986,15 +2864,13 @@ export const financeMock: FinanceApi = {
         effectiveOn: input.effectiveOn,
         ...(input.source ? { source: input.source } : {}),
         addedBy: v.person.id,
-        addedAt: nowIso(),
-      };
+        addedAt: nowIso() };
       db().rates.push(r);
       writeAudit(campId, openYear(campId)?.id ?? "", v.person.id, {
         action: "rate.added",
         entityType: "settings",
         entityId: r.id,
-        entityReference: `${currency} ${r.rate}`,
-      });
+        entityReference: `${currency} ${r.rate}` });
       return {
         id: r.id,
         currency,
@@ -3004,8 +2880,7 @@ export const financeMock: FinanceApi = {
         ...(r.source ? { source: r.source } : {}),
         addedBy: personRef(r.addedBy),
         addedAt: r.addedAt,
-        used: false,
-      };
+        used: false };
     });
   },
 
@@ -3043,15 +2918,13 @@ export const financeMock: FinanceApi = {
         ...(input.maxAmount ? { maxAmount: input.maxAmount } : {}),
         steps: input.steps,
         version: 1,
-        archived: false,
-      };
+        archived: false };
       db().rules.push(rule);
       writeAudit(campId, openYear(campId)?.id ?? "", v.person.id, {
         action: "rule.created",
         entityType: "rule",
         entityId: rule.id,
-        entityReference: rule.name,
-      });
+        entityReference: rule.name });
       return ruleOut(rule);
     });
   },
@@ -3093,8 +2966,7 @@ export const financeMock: FinanceApi = {
         entityId: rule.id,
         entityReference: rule.name,
         before,
-        after: ruleOut(rule),
-      });
+        after: ruleOut(rule) });
       return ruleOut(rule);
     });
   },
@@ -3112,10 +2984,8 @@ export const financeMock: FinanceApi = {
       action: "rule.archived",
       entityType: "rule",
       entityId: rule.id,
-      entityReference: rule.name,
-    });
-  },
-};
+      entityReference: rule.name });
+  } };
 
 // ---------------------------------------------------------------------------------------------------------------
 // Settings helpers
@@ -3145,6 +3015,8 @@ function settingsOut(campId: string, s: ReturnType<typeof settingsOf>) {
     enabledCurrencies: s.enabledCurrencies,
     currenciesInUse: currenciesInUse(campId),
     policy: s.policy,
-    version: s.version,
-  };
+    version: s.version };
 }
+
+// Batch 10: live "used" figure for a coordinator delegation linked to the finance seed (ADM-15, COO-02 meter).
+export const financeDelegationUsed = (personId: string, campId: string) => delegationUsed(personId, campId);

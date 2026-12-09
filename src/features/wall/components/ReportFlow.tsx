@@ -8,10 +8,12 @@ import { reportContentAction } from "../actions";
 const subjects: Record<ReportTargetType, string> = {
   wall_post: "post",
   wall_comment: "comment",
+  message: "message",
   group_message: "message",
   feedback_idea: "idea",
   feedback_comment: "comment",
   profile: "profile",
+  marketplace_listing: "listing",
 };
 
 /** ReportDialog wired to POST /camps/{campId}/reports for any target type. */

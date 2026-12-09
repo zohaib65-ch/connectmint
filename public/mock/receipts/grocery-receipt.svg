@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="480" viewBox="0 0 320 480" role="img" aria-label="Sample grocery receipt">
+  <rect width="320" height="480" fill="#ffffff"/>
+  <rect x="0.5" y="0.5" width="319" height="479" fill="none" stroke="#e4dbef"/>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#2b2140">
+    <text x="160" y="44" text-anchor="middle" font-size="18" font-weight="700">SAMPLE RECEIPT</text>
+    <text x="160" y="68" text-anchor="middle" fill="#655478">Demo data only</text>
+    <line x1="24" y1="88" x2="296" y2="88" stroke="#857499" stroke-dasharray="4 4"/>
+    <text x="24" y="118">Groceries</text><text x="296" y="118" text-anchor="end">x items</text>
+    <text x="24" y="146">Household items</text><text x="296" y="146" text-anchor="end">x items</text>
+    <line x1="24" y1="176" x2="296" y2="176" stroke="#857499" stroke-dasharray="4 4"/>
+    <text x="24" y="206" font-weight="700">TOTAL</text><text x="296" y="206" text-anchor="end" font-weight="700">see list</text>
+    <text x="160" y="440" text-anchor="middle" fill="#655478">Thank you</text>
+  </g>
+</svg>

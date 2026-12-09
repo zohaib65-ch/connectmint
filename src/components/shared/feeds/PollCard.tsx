@@ -61,7 +61,7 @@ export function PollCard({ poll, timeZone, onVote, onClose }: PollCardProps) {
         {poll.closed ? <StatusBadge status="closed" size="sm" /> : null}
       </header>
       <p className="text-[13px] text-muted-foreground">
-        {poll.multiple ? "Choose one or more." : "Choose one."} {poll.anonymous ? "Votes are anonymous." : "Others can see how you voted."}
+        {poll.multiple ? (poll.maxChoices ? `Choose up to ${poll.maxChoices}.` : "Choose one or more.") : "Choose one."} {poll.anonymous ? "Votes are anonymous." : "Others can see how you voted."}
       </p>
 
       {poll.multiple ? (
@@ -72,7 +72,7 @@ export function PollCard({ poll, timeZone, onVote, onClose }: PollCardProps) {
                 id={`${groupId}-${option.id}`}
                 checked={selected.includes(option.id)}
                 onCheckedChange={(checked) => toggle(option.id, Boolean(checked))}
-                disabled={Boolean(blocked)}
+                disabled={Boolean(blocked) || (!selected.includes(option.id) && poll.maxChoices !== undefined && selected.length >= poll.maxChoices)}
                 aria-labelledby={`${groupId}-${option.id}-label`}
               />
               <FieldLabel id={`${groupId}-${option.id}-label`} htmlFor={`${groupId}-${option.id}`} className="font-normal">

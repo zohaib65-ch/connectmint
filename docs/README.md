@@ -1,6 +1,6 @@
-# ConnectMint frontend
+# CollabMint frontend
 
-ConnectMint is a multi-tenant community platform for residential camps: gated communities of families living in
+CollabMint is a multi-tenant community platform for residential camps: gated communities of families living in
 numbered houses. This repository is the Milestone 2 web frontend (Next.js 16, React 19, shadcn/ui).
 
 ## Docs
@@ -98,12 +98,15 @@ src/
     components/ hooks/ api.ts actions.ts schemas.ts types.ts copy.ts index.ts
   lib/
     api/                    service layer: index.ts (adapter switch), types.ts, errors.ts
-      mock/                 mock adapter: in-memory store, delay, rules, realtime timers
+      mock/                 mock adapter: in-memory store, delay, rules, realtime timers; demo-utils.ts
+                            (hashes, money conversion, placeholder images used to build demo records)
       domains/<area>/       types, contract, mock adapter, http client per area
       http/                 http adapter (built from api-contract.md when the backend ships)
     auth/ tenant/ permissions/ entitlements/ realtime/ offline/ notifications/ uploads/ format/
   demo-data/                demo (mock) data, one file per area: people (camps, accounts), finance, events,
-                            committees, maintenance, wall, directory, ... Read only by the mock adapters.
+                            committees, maintenance, wall, directory, messaging, groups, ... Read only by the mock adapters.
+public/mock/                demo binary assets (camp map SVGs). They stay in public/ because Next serves static
+                            files only from there; the demo-data records point at them by URL.
   hooks/
   proxy.ts                  optimistic auth redirect and security headers (Next 16 "Proxy", formerly middleware)
 public/sw.js                our service worker
@@ -259,8 +262,9 @@ open questions).
   volunteer's manifest, recent messages, household and staff checklists, the map. Network-first with a 3 second
   timeout, in a cache named per user and camp.
 - Queued writes, each with an idempotency key, shown with a "Waiting to sync" badge: messages, wall posts, task and
-  checklist ticks, Not riding before cutoff, staff check-in and check-out.
-- Never queued: approvals, shift claims and swaps, bookings, payments, publishing, live bus alerts and boarding.
+  checklist ticks, Not riding before cutoff, staff check-in and check-out, and manifest boarding marks by a
+  volunteer checked in on that run (they fail if the roster changed; D-074).
+- Never queued: approvals, shift claims and swaps, bookings, payments, publishing and live bus alerts.
   These controls are disabled offline with a reason.
 
 ### Notifications and uploads
@@ -299,8 +303,14 @@ Phase status:
 - [x] Phase 2: service layer (mock and http), sign-in with "Sign in as" test accounts, tenant isolation, permissions and plan gating via the sections registry, a real route for every nav item (`/c/[camp]/<section>`), Home at `/c/[camp]/home`, simulated real-time, offline (service worker and outbox), notifications, uploads, remaining shared components
 - [ ] Phase 2: plumbing (service layer and mock adapter, tenant, auth, permissions, plan gating, real-time,
       offline, notifications, uploads, formatting)
-- [ ] Phase 3: screens, module by module (batch 1 done: auth, setup, onboarding, Home, Explore, Calendar, Notifications, My Account, Camp Guide, Directory; batch 2 done: camp map, maintenance, social wall; batch 3 done: committees, meetings, events; batch 4 done: finance)
+- [x] Phase 3: screens, module by module (batch 1 done: auth, setup, onboarding, Home, Explore, Calendar, Notifications, My Account, Camp Guide, Directory; batch 2 done: camp map, maintenance, social wall; batch 3 done: committees, meetings, events; batch 4 done: finance; batch 5: messaging and groups; batch 6: bus duty; batch 7: HomeConnect and staff; batch 8: facilities, school, documents, rewards, marketplace, feedback, maintenance reports; batch 9: Connect AI; batch 10: admin, coordinators, billing, platform console)
 - [ ] Phase 4: hardening (all 41 tests, responsive, axe and keyboard, performance, copy)
+  - [x] Code review at 390px: no fixed widths wider than the screen (only `max-w-*`, or `min-w-*` inside a scroll area or desktop-only); tables become rows on phones (DataTable `items`; the BUS-12 seat grid now has a phone card list); dialogs become drawers (every dialog goes through ResponsiveDialog); 16px text inputs below 768px; 44px touch targets on touch screens (global `pointer: coarse` rule)
+  - [x] Code review for accessibility: every icon-only button has an `aria-label` or screen-reader text; form controls have a label, a wrapping label, or a legend (one radio group fixed on ADM-14); images have `alt`; focus returns after dialogs (Base UI default); skip link; reduced motion honoured globally
+  - [ ] Sticky actions and focus order checked screen by screen in a browser
+  - [ ] Colour contrast measured with axe in a browser (tokens were checked at design time only)
+  - [ ] All 41 acceptance tests automated (planned after real API integration; demonstrated by hand today)
+  - [ ] Performance and copy review
 - [ ] Switch to the real API and tag the audit build
 
 One checkbox per screen (IDs match [screens.md](screens.md)). A screen is checked when it has all six states plus
@@ -325,7 +335,7 @@ server error, its mobile layout and its tests.
 - [x] ONB-03 Interests (`/c/[camp]/welcome/interests`)
 - [x] ONB-04 Welcome checklist (`/c/[camp]/welcome/checklist`)
 - [x] MNT-08 Maintenance email deep-link landing (`/m/[token]`)
-- [ ] SYS-01 Offline fallback (service worker) (`/offline`)
+- [x] SYS-01 Offline fallback (service worker) (`/offline`)
 - [x] SYS-03 Page not found (any unmatched URL)
 - [ ] ~~SYS-02 Component kitchen sink~~ (retired in Phase 2)
 - [x] HOME-01 Home (`/c/[camp]/home`, with the wall preview and welcome card)
@@ -383,117 +393,118 @@ server error, its mobile layout and its tests.
 - [x] FIN-10 Finance audit history and reversals (`/c/[camp]/finance/audit`)
 - [x] FIN-11 Reports and closeout reconciliation (`/c/[camp]/finance/reports`)
 - [x] FIN-12 Currencies, exchange rates, approval rules (`/c/[camp]/finance/settings`)
-- [ ] MSG-01 Inbox (direct, groups, channels) (`/c/[camp]/messages`)
-- [ ] MSG-02 Conversation thread (`/c/[camp]/messages/[conversationId]`)
-- [ ] MSG-03 New message (`/c/[camp]/messages/new`)
-- [ ] MSG-04 Channels and announcements (`/c/[camp]/messages/channels`)
-- [ ] GRP-01 Discover groups (`/c/[camp]/groups`)
-- [ ] GRP-02 Create group (`/c/[camp]/groups/new`)
-- [ ] GRP-03 Group chat (`/c/[camp]/groups/[groupId]`)
-- [ ] GRP-04 Group coordination: events, sign-ups, to-dos, lists (`/c/[camp]/groups/[groupId]/plan`)
-- [ ] GRP-05 Media gallery and links (`/c/[camp]/groups/[groupId]/media`)
-- [ ] GRP-06 Group admin: members, roles, posting, join requests (`/c/[camp]/groups/[groupId]/settings`)
-- [ ] GRP-07 Join group by invite link / QR (`/c/[camp]/groups/join/[inviteCode]`)
-- [ ] FAC-01 Facility directory (`/c/[camp]/facilities`)
-- [ ] FAC-02 Facility detail and booking calendar (`/c/[camp]/facilities/[facilityId]`)
-- [ ] FAC-03 My bookings (`/c/[camp]/facilities/bookings`)
-- [ ] FAC-04 Facility management: hours, blocks, approvals (`/c/[camp]/facilities/manage`)
-- [ ] FAC-05 Facility settings: details, hours, rules, equipment (`/c/[camp]/facilities/manage/[facilityId]`)
-- [ ] SCH-01 School hub (`/c/[camp]/school`)
-- [ ] SCH-02 School notice (`/c/[camp]/school/notices/[noticeId]`)
-- [ ] DOC-01 Document library (folder root) (`/c/[camp]/documents`)
-- [ ] DOC-02 Folder (`/c/[camp]/documents/folders/[folderId]`)
-- [ ] DOC-03 Document detail, versions, sharing (`/c/[camp]/documents/files/[documentId]`)
-- [ ] RWD-01 Rewards center (`/c/[camp]/rewards`)
-- [ ] RWD-02 Rewards admin: redemptions, catalogue, ledger, earning rules (`/c/[camp]/rewards/manage`)
-- [ ] MKT-01 Staff marketplace (verified listings) (`/c/[camp]/marketplace`)
-- [ ] MKT-02 Listing profile and contact (`/c/[camp]/marketplace/[listingId]`)
-- [ ] MKT-03 Staff directory (`/c/[camp]/marketplace/staff-directory`)
-- [ ] FBK-01 Feedback: ideas, polls, surveys (`/c/[camp]/feedback`)
-- [ ] FBK-02 Idea detail, votes, comments (`/c/[camp]/feedback/ideas/[ideaId]`)
-- [ ] FBK-03 Survey (Questionnaire) (`/c/[camp]/feedback/surveys/[surveyId]`)
-- [ ] FBK-04 Feedback settings and survey builder (`/c/[camp]/feedback/manage`)
-- [ ] FBK-05 Survey builder and results (`/c/[camp]/feedback/manage/surveys/[surveyId]`)
-- [ ] BUS-01 Parent bus dashboard (`/c/[camp]/bus`)
-- [ ] BUS-02 Term enrollment / decline (`/c/[camp]/bus/enroll`)
-- [ ] BUS-03 Change request / late enrollment (`/c/[camp]/bus/enrollment/change`)
-- [ ] BUS-04 Duty calendar: claim, release, swap (`/c/[camp]/bus/duty`)
-- [ ] BUS-05 Shift detail: check in, complete, report (`/c/[camp]/bus/shifts/[shiftId]`)
-- [ ] BUS-06 Daily manifest (`/c/[camp]/bus/manifest/[busId]/[date]/[direction]`)
-- [ ] BUS-07 Live status and timeline (`/c/[camp]/bus/live/[busId]`)
-- [ ] BUS-08 Bus participant channel (`/c/[camp]/bus/channel/[busId]`)
-- [ ] BUS-09 Coordinator dashboard (`/c/[camp]/bus/coordinator`)
-- [ ] BUS-10 Term planner (`/c/[camp]/bus/coordinator/term`)
-- [ ] BUS-11 Duty rules and exemptions (`/c/[camp]/bus/coordinator/rules`)
-- [ ] BUS-12 Routes, stops, vehicles, assignment (`/c/[camp]/bus/coordinator/routes`)
-- [ ] BUS-13 Shift release settings (`/c/[camp]/bus/coordinator/release`)
-- [ ] BUS-14 Roster generation (`/c/[camp]/bus/coordinator/roster`)
-- [ ] BUS-15 Approval queue (`/c/[camp]/bus/coordinator/approvals`)
-- [ ] BUS-16 Targeted notices (`/c/[camp]/bus/coordinator/notices`)
-- [ ] HCL-01 Household dashboard (`/c/[camp]/home-connect`)
-- [ ] HCL-02 Member or staff profile (`/c/[camp]/home-connect/people/[personId]`)
-- [ ] HCL-03 Add staff (`/c/[camp]/home-connect/staff/new`)
-- [ ] HCL-04 Tasks (list and recurrence) (`/c/[camp]/home-connect/tasks`)
-- [ ] HCL-05 Task detail and lifecycle (`/c/[camp]/home-connect/tasks/[taskId]`)
-- [ ] HCL-06 Checklist builder and templates (`/c/[camp]/home-connect/checklists`)
-- [ ] HCL-07 Grocery manager (`/c/[camp]/home-connect/groceries`)
-- [ ] HCL-08 Weekly meal plan (`/c/[camp]/home-connect/meals`)
-- [ ] HCL-09 Staff check-ins and leave requests (`/c/[camp]/home-connect/attendance`)
-- [ ] HCL-10 Recognition (`/c/[camp]/home-connect/recognition`)
-- [ ] STF-01 Staff workspace: my checklist and check in/out (`/c/[camp]/staff`)
-- [ ] STF-02 Work calendar (`/c/[camp]/staff/calendar`)
-- [ ] STF-03 Groceries (shopper view) (`/c/[camp]/staff/groceries`)
-- [ ] STF-04 Leave requests (`/c/[camp]/staff/leave`)
-- [ ] STF-05 My tasks (`/c/[camp]/staff/tasks`)
-- [ ] STF-06 Recognition received (`/c/[camp]/staff/recognition`)
+- [x] MSG-01 Inbox (direct, groups, channels) (`/c/[camp]/messages`)
+- [x] MSG-02 Conversation thread (`/c/[camp]/messages/[conversationId]`)
+- [x] MSG-03 New message (`/c/[camp]/messages/new`)
+- [x] MSG-04 Channels and announcements (`/c/[camp]/messages/channels`)
+- [x] GRP-01 Discover groups (`/c/[camp]/groups`)
+- [x] GRP-02 Create group (`/c/[camp]/groups/new`)
+- [x] GRP-03 Group chat (`/c/[camp]/groups/[groupId]`)
+- [x] GRP-04 Group coordination: events, sign-ups, to-dos, lists (`/c/[camp]/groups/[groupId]/plan`)
+- [x] GRP-05 Media gallery and links (`/c/[camp]/groups/[groupId]/media`)
+- [x] GRP-06 Group admin: members, roles, posting, join requests (`/c/[camp]/groups/[groupId]/settings`)
+- [x] GRP-07 Join group by invite link / QR (`/c/[camp]/groups/join/[inviteCode]`)
+- [x] FAC-01 Facility directory (`/c/[camp]/facilities`)
+- [x] FAC-02 Facility detail and booking calendar (`/c/[camp]/facilities/[facilityId]`)
+- [x] FAC-03 My bookings (`/c/[camp]/facilities/bookings`)
+- [x] FAC-04 Facility management: hours, blocks, approvals (`/c/[camp]/facilities/manage`)
+- [x] FAC-05 Facility settings: details, hours, rules, equipment — **Extra**, folded into FAC-04 (`/c/[camp]/facilities/manage?tab=facilities&facility=[facilityId]`)
+- [x] SCH-01 School hub (`/c/[camp]/school`)
+- [x] SCH-02 School notice (`/c/[camp]/school/notices/[noticeId]`)
+- [x] DOC-01 Document library (folder root) (`/c/[camp]/documents`)
+- [x] DOC-02 Folder (`/c/[camp]/documents/folders/[folderId]`)
+- [x] DOC-03 Document detail, versions, sharing (`/c/[camp]/documents/files/[documentId]`)
+- [x] RWD-01 Rewards center (`/c/[camp]/rewards`)
+- [x] RWD-02 Rewards admin. Extra: not in scope; redemption handling folded into RWD-01, no page
+- [x] MKT-01 Staff marketplace (verified listings) (`/c/[camp]/marketplace`)
+- [x] MKT-02 Listing profile and contact (`/c/[camp]/marketplace/[listingId]`)
+- [x] MKT-03 Staff directory (`/c/[camp]/marketplace/staff-directory`)
+- [x] FBK-01 Feedback: ideas, polls, surveys (`/c/[camp]/feedback`)
+- [x] FBK-02 Idea detail, votes, comments (`/c/[camp]/feedback/ideas/[ideaId]`)
+- [x] FBK-03 Survey (Questionnaire) (`/c/[camp]/feedback/surveys/[surveyId]`)
+- [x] FBK-04 Feedback settings and survey builder (`/c/[camp]/feedback/manage`)
+- [x] FBK-05 Survey builder and results. Extra: not in scope; folded into the FBK-04 Surveys tab, no page
+- [x] BUS-01 Parent bus dashboard (`/c/[camp]/bus`)
+- [x] BUS-02 Term enrollment / decline (`/c/[camp]/bus/enroll`)
+- [x] BUS-03 Change request / late enrollment (`/c/[camp]/bus/enrollment/change`)
+- [x] BUS-04 Duty calendar: claim, release, swap (`/c/[camp]/bus/duty`)
+- [x] BUS-05 Shift detail: check in, complete, report (`/c/[camp]/bus/shifts/[shiftId]`)
+- [x] BUS-06 Daily manifest (`/c/[camp]/bus/manifest/[busId]/[date]/[direction]`)
+- [x] BUS-07 Live status and timeline (`/c/[camp]/bus/live/[busId]`)
+- [x] BUS-08 Bus participant channel (`/c/[camp]/bus/channel/[busId]`)
+- [x] BUS-09 Coordinator dashboard (`/c/[camp]/bus/coordinator`)
+- [x] BUS-10 Term planner (`/c/[camp]/bus/coordinator/term`)
+- [x] BUS-11 Duty rules and exemptions (`/c/[camp]/bus/coordinator/rules`)
+- [x] BUS-12 Routes, stops, vehicles, assignment (`/c/[camp]/bus/coordinator/routes`)
+- [x] BUS-13 Shift release settings (`/c/[camp]/bus/coordinator/release`)
+- [x] BUS-14 Roster generation (`/c/[camp]/bus/coordinator/roster`)
+- [x] BUS-15 Approval queue (`/c/[camp]/bus/coordinator/approvals`)
+- [x] BUS-16 Targeted notices (`/c/[camp]/bus/coordinator/notices`)
+- [x] HCL-01 Household dashboard (`/c/[camp]/home-connect`)
+- [x] HCL-02 Member or staff profile (`/c/[camp]/home-connect/people/[personId]`)
+- [x] HCL-03 Add staff (`/c/[camp]/home-connect/staff/new`)
+- [x] HCL-04 Tasks (list and recurrence) (`/c/[camp]/home-connect/tasks`)
+- [x] HCL-05 Task detail and lifecycle (`/c/[camp]/home-connect/tasks/[taskId]`)
+- [x] HCL-06 Checklist builder and templates (`/c/[camp]/home-connect/checklists`)
+- [x] HCL-07 Grocery manager (`/c/[camp]/home-connect/groceries`)
+- [x] HCL-08 Weekly meal plan (`/c/[camp]/home-connect/meals`)
+- [x] HCL-09 Staff check-ins and leave requests (`/c/[camp]/home-connect/attendance`)
+- [x] HCL-10 Recognition (`/c/[camp]/home-connect/recognition`)
+- [x] STF-01 Staff workspace: my checklist and check in/out (`/c/[camp]/staff`)
+- [x] STF-02 Work calendar (`/c/[camp]/staff/calendar`)
+- [x] STF-03 Groceries (shopper view) (`/c/[camp]/staff/groceries`)
+- [x] STF-04 Leave requests (`/c/[camp]/staff/leave`)
+- [x] STF-05 My tasks (`/c/[camp]/staff/tasks`)
+- [x] STF-06 Recognition received (`/c/[camp]/staff/recognition`)
 - [x] MNT-01 My maintenance requests (`/c/[camp]/maintenance`)
 - [x] MNT-02 New request (`/c/[camp]/maintenance/new`)
 - [x] MNT-03 Request detail, thread, timeline (`/c/[camp]/maintenance/[requestId]`)
 - [x] MNT-04 Coordinator console (`/c/[camp]/maintenance/console`)
 - [x] MNT-05 Crew dashboard (`/c/[camp]/crew`)
 - [x] MNT-06 Email routing settings and delivery log (`/c/[camp]/admin/maintenance-routing`)
-- [ ] MNT-07 Maintenance reports (`/c/[camp]/maintenance/reports`)
-- [ ] AI-01 Assistant home (agent picker) (`/c/[camp]/assistant`)
-- [ ] AI-02 Agent chat (`/c/[camp]/assistant/[agent]`)
-- [ ] COO-01 Coordinator dashboard (all my delegations) (`/c/[camp]/coordinator`)
-- [ ] COO-02 Delegation workspace (in-scope functions only) (`/c/[camp]/coordinator/[delegationId]`)
-- [ ] ADM-01 Admin overview and live headcount (`/c/[camp]/admin`)
-- [ ] ADM-02 Users and roles (`/c/[camp]/admin/users`)
-- [ ] ADM-03 Invitations and enrollment codes (`/c/[camp]/admin/invitations`)
-- [ ] ADM-04 Residents and households (`/c/[camp]/admin/residents`)
-- [ ] ADM-05 CSV import with preview (`/c/[camp]/admin/residents/import`)
-- [ ] ADM-06 Correction requests (`/c/[camp]/admin/residents/corrections`)
-- [ ] ADM-07 Branding with live preview (`/c/[camp]/admin/branding`)
-- [ ] ADM-08 Camp Guide and school content (`/c/[camp]/admin/content`)
-- [ ] ADM-22 New guide article or policy (`/c/[camp]/admin/content/new`)
-- [ ] ADM-23 Edit article and revisions (`/c/[camp]/admin/content/[articleId]`)
+- [x] MNT-07 Maintenance reports (`/c/[camp]/maintenance/reports`)
+- [x] AI-01 Assistant home (agent picker) (`/c/[camp]/assistant`)
+- [x] AI-02 Agent chat (`/c/[camp]/assistant/[agent]`)
+- [x] COO-01 Coordinator dashboard (all my delegations) (`/c/[camp]/coordinator`)
+- [x] COO-02 Delegation workspace (in-scope functions only) (`/c/[camp]/coordinator/[delegationId]`)
+- [x] ADM-01 Admin overview and live headcount (`/c/[camp]/admin`)
+- [x] ADM-02 Users and roles (`/c/[camp]/admin/users`)
+- [x] ADM-03 Invitations and enrollment codes (`/c/[camp]/admin/invitations`)
+- [x] ADM-04 Residents and households (`/c/[camp]/admin/residents`)
+- [x] ADM-05 CSV import with preview (`/c/[camp]/admin/residents/import`)
+- [x] ADM-06 Correction requests (`/c/[camp]/admin/residents/corrections`)
+- [x] ADM-07 Branding with live preview (`/c/[camp]/admin/branding`)
+- [x] ADM-08 Camp Guide and school content (`/c/[camp]/admin/content`)
+- [x] ADM-22 New guide article or policy. Extra: not in scope; folded into the ADM-08 and ADM-11 dialogs, no page
+- [x] ADM-23 Edit article and revisions. Extra: not in scope; folded into the ADM-08 and ADM-11 dialogs, no page
 - [x] ADM-09 Camp map upload, versions, publish (`/c/[camp]/admin/map`)
-- [ ] ADM-10 Committees admin (`/c/[camp]/admin/committees`)
-- [ ] ADM-11 Policies (custom policies: E) (`/c/[camp]/admin/policies`)
-- [ ] ADM-12 Role permissions matrix (`/c/[camp]/admin/permissions`)
-- [ ] ADM-13 Coordinators and delegations (`/c/[camp]/admin/delegations`)
-- [ ] ADM-14 Appoint coordinator (`/c/[camp]/admin/delegations/new`)
-- [ ] ADM-15 Delegation detail: revoke, transfer, narrow, audit (`/c/[camp]/admin/delegations/[delegationId]`)
-- [ ] ADM-16 Staff directory verification (`/c/[camp]/admin/staff-verification`)
-- [ ] ADM-17 AI knowledge sources (`/c/[camp]/admin/ai-sources`)
-- [ ] ADM-18 Data exports (`/c/[camp]/admin/exports`)
-- [ ] ADM-19 Audit log (`/c/[camp]/admin/audit`)
-- [ ] ADM-20 Security settings (SSO: E) (`/c/[camp]/admin/security`)
-- [ ] ADM-21 Camp settings (time zone, currency, locale, features) (`/c/[camp]/admin/settings`)
-- [ ] BIL-01 Subscription, usage, payment status (`/c/[camp]/admin/billing`)
-- [ ] BIL-02 Change plan with impact preview (`/c/[camp]/admin/billing/plans`)
-- [ ] BIL-03 Invoices (`/c/[camp]/admin/billing/invoices`)
-- [ ] PLT-01 Platform overview (`/platform`)
-- [ ] PLT-02 Tenants (`/platform/tenants`)
-- [ ] PLT-03 Tenant detail, onboarding, support actions (`/platform/tenants/[tenantId]`)
-- [ ] PLT-04 Plans and feature entitlements (`/platform/plans`)
-- [ ] PLT-05 Subscription invoices (`/platform/invoices`)
-- [ ] PLT-06 Support operations (`/platform/support`)
+- [x] ADM-10 Committees admin (`/c/[camp]/admin/committees`)
+- [x] ADM-11 Policies (custom policies: E) (`/c/[camp]/admin/policies`)
+- [x] ADM-12 Role permissions matrix (`/c/[camp]/admin/permissions`)
+- [x] ADM-13 Coordinators and delegations (`/c/[camp]/admin/delegations`)
+- [x] ADM-14 Appoint coordinator (`/c/[camp]/admin/delegations/new`)
+- [x] ADM-15 Delegation detail: revoke, transfer, narrow, audit (`/c/[camp]/admin/delegations/[delegationId]`)
+- [x] ADM-16 Staff directory verification (`/c/[camp]/admin/staff-verification`)
+- [x] ADM-17 AI knowledge sources (`/c/[camp]/admin/ai-sources`)
+- [x] ADM-18 Data exports (`/c/[camp]/admin/exports`)
+- [x] ADM-19 Audit log (`/c/[camp]/admin/audit`)
+- [x] ADM-20 Security settings (SSO: E) (`/c/[camp]/admin/security`)
+- [x] ADM-21 Camp settings (time zone, currency, locale, features) (`/c/[camp]/admin/settings`)
+- [x] ADM-24 Consolidated report across camps (Enterprise) (`/c/[camp]/admin/consolidated`)
+- [x] BIL-01 Subscription, usage, payment status (`/c/[camp]/admin/billing`)
+- [x] BIL-02 Change plan with impact preview (`/c/[camp]/admin/billing/plans`)
+- [x] BIL-03 Invoices (`/c/[camp]/admin/billing/invoices`)
+- [x] PLT-01 Platform overview (`/platform`) (awaiting client confirmation)
+- [x] PLT-02 Tenants (`/platform/tenants`) (awaiting client confirmation)
+- [x] PLT-03 Tenant detail, onboarding, support actions (`/platform/tenants/[tenantId]`) (awaiting client confirmation)
+- [x] PLT-04 Plans and feature entitlements (`/platform/plans`) (awaiting client confirmation)
+- [x] PLT-05 Subscription invoices (`/platform/invoices`) (awaiting client confirmation)
+- [x] PLT-06 Support operations (`/platform/support`) (awaiting client confirmation)
 <!-- PROGRESS:END -->
 
 ## Mock test data (mock mode only)
 
-Sign in on `/login` with "Sign in as", or with any seeded email and the password `connectmint-demo`.
+Sign in on `/login` with "Sign in as", or with any seeded email and the password `collabmint-demo`.
 `newAdmin` (Leila Rahimi) is a verified user with no camp, for the setup wizard.
 
 | Flow | Value | Result |
@@ -522,7 +533,16 @@ Sign in on `/login` with "Sign in as", or with any seeded email and the password
 | Committees | `multiRole` (Daniel, Social chair), `committeeSecretary` (Grace Okafor), `committeeRequester` (Arjun), `privateNonMember` (Priya), `socialCoord` (Samir), `chair` (Marta, Children's) | roles, requests, private summary; the secretary drafts minutes, the chair approves (D-064) |
 | Meetings | Social: a meeting today with attendance open, draft minutes waiting for approval, a cancelled meeting; `mtg_soc_planning` answers 409 `minutes_approved` to anyone but Daniel; `cmt_sports` is paused | COM-08..12 states |
 | Volunteers | Lantern making fills on the next sign-up (409); Craft stall helper clashes for Priya or Karim (409 `time_conflict`) | COM-10 |
+| Bus duty | `resident` (Noor, two children on Bus 2 and Bus 5), `finance` (Fatima, declined), `privateTransport` (Elena), `residentNoBus` (Priya, hidden), `volunteerA` (Karim, quota reached), `volunteerB` (Grace, Tier 1, swap waiting), `busCoord` (Lucas), `busAssistant` (Sana), `busPersonnel` (Joseph, Bus 2), `adminPremium` (Elm Crossing, Bus Duty Assistant), `busVolunteerB` (Tom, Birch Hollow) | Bus 2 PM today has one place left; release inside the deadline goes to approvals; blackout with claimed shifts asks to confirm (D-074) |
 | Events | `facilityReviewer` (Reem Saadi), `eventPlanner` (Olu Adeyemi), `waitlistResident` (Sofia Rossi), `finance` (Fatima) | approvals, revision, closeout, check-in on Pool party (in progress), waitlist on Quiz night, consent on Kids' art workshop |
+| HomeConnect Lite | `householdOwner` (Noor, Manager, House 214), `householdContributor` (Karim, Contributor), `householdB` (Priya, House 305), `staff` (Rosa, checked in), `staffTwoHouseholds` (Maribel, on leave from House 214, shops for House 305), `staffNoHousehold` (Joy), `staffEnded` (Amira), `residentPremium` (Ingrid, Elm Crossing) with `staffPremium` (Divya) | Maribel’s House 214 tasks today are flagged "Reassign" (Rosa’s leave next week is pending); Priya opening a House 214 URL gets the neutral denial; admins without a household role get the private-household denial; Ingrid sees Household Assistant suggestions (D-075) |
+| Facilities | `facilityManager` (Tariq, facility.manage, not a resident) for FAC-04/05; `householdOwner` (Noor) books; `facilityReviewer` (Reem) approves | The function room needs approval ("Pending approval"); booking a slot that overlaps a confirmed booking is refused with the conflicting time (D-076) |
+| School hub | `householdOwner` (Noor, guardian) sees the parents-only and Grade 4 notices; `householdContributor`-style non-guardians (Priya) don't | One attachment link is expired on first open and refetched once; Cedar and Elm have no school content (empty state) |
+| Document vault | `admin` (Aiko) manages everything; `householdOwner` (Noor) sees "Shared with you: Security plan" from the admin-only folder | Uploads named `virus…` or `eicar…` are rejected; re-uploading the same file asks "Upload anyway"; the handbook's next version races Daniel's once (412) |
+| Rewards | `householdOwner` (Noor, 1,250 points, 550 held) | One redemption in each status (Pending, Approved, Fulfilled, Declined, Cancelled); a reversed movie-night award; a bus shift recorded twice earns once; the T-shirt runs out on first confirm, the BBQ kit's price changes on first confirm; Priya has no history |
+| Staff marketplace | `householdOwner` (Noor) and `householdContributor` (Karim), House 214 | 27 verified listings (two pages); `lst_unverified` never shows; `lst_expiring` disappears 5 minutes after the server starts; Ana's request (sent by Karim) disables Contact; contacting listing 6 returns 429 once, listing 7 races another adult (409 duplicate) |
+| Feedback | `householdOwner` (Noor, 7 of 10 household votes left) | "Shade sails" has a merged duplicate; posting a title with "shade" returns 409 duplicate; Noor sees her pending and hidden ideas; editing "Bike racks" races a status change; the gym poll closes as you vote; the gym survey closes as you submit; the Children's committee survey is outside Noor's audience |
+| Maintenance reports | `maintenanceCoord` (Hana) or `admin` (Aiko) | Default last 90 days; a range over 24 months returns 422 |
 | Page not found | any unknown URL | SYS-03 |
 
 All phone numbers in the seed are fictional (`+971 … 555` for Alder, Ofcom drama ranges for Birch).

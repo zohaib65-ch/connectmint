@@ -38,7 +38,7 @@ export function SetupFooter({
   const busy = primaryPending || Boolean(skipPending);
   const reason = !online ? `You're offline. ${offlineReason}` : primaryDisabledReason;
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:mx-0 md:border-t md:bg-transparent md:px-0 md:backdrop-blur-none">
+    <div className="sticky -bottom-4 z-10 -mx-4 -mb-4 border-t bg-card/95 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur md:-bottom-6 md:-mx-6 md:-mb-6 md:px-6 md:pb-6">
       {reason ? <p className="mb-2 text-[13px] text-muted-foreground">{reason}</p> : null}
       <div className="flex flex-wrap items-center gap-2">
         {backHref && !backDisabled ? (

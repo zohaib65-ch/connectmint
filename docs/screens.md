@@ -13,7 +13,10 @@ scenarios the demo data must contain.
 Every screen traces to a line of the client brief, its Exhibit B additions or the M2 scope. Six screens were
 added while writing specs to split large management pages; they are marked **Extra: not in scope**, are not built
 without client approval, and their content folds into the parent screen (FAC-05 into FAC-04, RWD-02 into RWD-01,
-FBK-05 into FBK-04, MNT-07 into MNT-04, ADM-22 and ADM-23 into ADM-08).
+FBK-05 into FBK-04, ADM-22 and ADM-23 into ADM-08). Built folds: RWD-02 redemption handling
+(approve, fulfil, decline) is a "Redemptions to handle" card on RWD-01 for `rewards.manage`; FBK-05 building,
+publishing, closing and results open as dialogs from the FBK-04 Surveys tab. FBK-04 traces to the routes table
+(feedback settings and survey builder) and is in scope.
 
 ## Modules
 
@@ -73,7 +76,7 @@ Roles are per camp. A user can hold several at once; the UI shows the union of t
 | `GAD` | Group admin / moderator | group | |
 | `STF` | Household staff | household | Employed by one or more households |
 | `CRW` | Maintenance crew | camp | Individual login; no household, finance or bus data |
-| `PLT` | Platform admin | platform | ConnectMint staff; outside any camp |
+| `PLT` | Platform admin | platform | CollabMint staff; outside any camp |
 
 #### Plans
 
@@ -230,7 +233,7 @@ page's offline state).
 | FAC-02 | `/c/[camp]/facilities/[facilityId]` | Facility detail and booking calendar | RES, ADM, COO | P | — |
 | FAC-03 | `/c/[camp]/facilities/bookings` | My bookings | RES | P | R |
 | FAC-04 | `/c/[camp]/facilities/manage` | Facility management: hours, blocks, approvals | ADM, COO with `facility.manage` | P | — |
-| FAC-05 | `/c/[camp]/facilities/manage/[facilityId]` | Facility settings: details, hours, rules, equipment **Extra: not in scope** | ADM, COO with `facility.manage` | P | — |
+| FAC-05 | `/c/[camp]/facilities/manage?tab=facilities&facility=[facilityId]` (folded into FAC-04) | Facility settings: details, hours, rules, equipment **Extra: folded into FAC-04** | ADM, COO with `facility.manage` | P | — |
 | SCH-01 | `/c/[camp]/school` | School hub | RES (GRD for child-specific notices), ADM, COO | P | R |
 | SCH-02 | `/c/[camp]/school/notices/[noticeId]` | School notice | Audience match | P | R |
 | DOC-01 | `/c/[camp]/documents` | Document library (folder root) | ANY with folder access | S | — |
@@ -285,12 +288,15 @@ private transport, or have no school-age children. Direct URL access renders `Pe
 | HCL-08 | `/c/[camp]/home-connect/meals` | Weekly meal plan | HHA, STF (read) | P | R |
 | HCL-09 | `/c/[camp]/home-connect/attendance` | Staff check-ins and leave requests | HHA | P | — |
 | HCL-10 | `/c/[camp]/home-connect/recognition` | Recognition | HHA | P | — |
+| HCL-02 (part) | `/c/[camp]/home-connect/people` | Household people list (adults and staff), part of HCL-02 | HHA | P | — |
+| HCL-09 (part) | `/c/[camp]/home-connect/maintenance` | House repairs, part of HCL-09 | HHA | P | — |
 | STF-01 | `/c/[camp]/staff` | Staff workspace: my checklist and check in/out | STF | P | Q (ticks, check-in) |
 | STF-02 | `/c/[camp]/staff/calendar` | Work calendar | STF | P | R |
 | STF-03 | `/c/[camp]/staff/groceries` | Groceries (shopper view) | STF | P | Q (ticks) |
 | STF-04 | `/c/[camp]/staff/leave` | Leave requests | STF | P | — |
 | STF-05 | `/c/[camp]/staff/tasks` | My tasks | STF | P | Q (ticks) |
 | STF-06 | `/c/[camp]/staff/recognition` | Recognition received | STF | P | — |
+| STF (part) | `/c/[camp]/staff/meals` | Read-only meal plan for staff with "See the meal plan", part of STF | STF | P | R |
 
 ### Maintenance
 
@@ -302,7 +308,7 @@ private transport, or have no school-age children. Direct URL access renders `Pe
 | MNT-04 | `/c/[camp]/maintenance/console` | Coordinator console | ADM, COO with `maintenance.manage` | S | — |
 | MNT-05 | `/c/[camp]/crew` | Crew dashboard | CRW | S | R |
 | MNT-06 | `/c/[camp]/admin/maintenance-routing` | Email routing settings and delivery log | ADM, COO with `maintenance.manage` | S | — |
-| MNT-07 | `/c/[camp]/maintenance/reports` | Maintenance reports **Extra: not in scope** | ADM, COO with `maintenance.manage` | S | — |
+| MNT-07 | `/c/[camp]/maintenance/reports` | Maintenance reports (Exhibit B §3, "report on requests") | ADM, COO with `maintenance.manage` | S | — |
 
 ### Connect AI (Premium)
 
@@ -340,6 +346,7 @@ private transport, or have no school-age children. Direct URL access renders `Pe
 | ADM-19 | `/c/[camp]/admin/audit` | Audit log | ADM | S | — |
 | ADM-20 | `/c/[camp]/admin/security` | Security settings (SSO: E) | ADM | S | — |
 | ADM-21 | `/c/[camp]/admin/settings` | Camp settings (time zone, currency, locale, features) | ADM | S | — |
+| ADM-24 | `/c/[camp]/admin/consolidated` | Consolidated report across camps | ADM | E | — |
 | BIL-01 | `/c/[camp]/admin/billing` | Subscription, usage, payment status | ADM | S | — |
 | BIL-02 | `/c/[camp]/admin/billing/plans` | Change plan with impact preview | ADM | S | — |
 | BIL-03 | `/c/[camp]/admin/billing/invoices` | Invoices | ADM | S | — |
@@ -465,7 +472,7 @@ development-only component kitchen sink. Public screens use the auth layout (no 
 Module components:
 
 - `features/auth/components`
-  - `AuthCard` — centred single-column card (max 400px) with the ConnectMint or camp lockup, title and body slot.
+  - `AuthCard` — centred single-column card (max 400px) with the CollabMint or camp lockup, title and body slot.
   - `PasswordField` — `InputGroup` with a show/hide icon `Button` (`aria-label` "Show password"/"Hide password")
     and the policy hint as `FieldDescription`.
   - `RegisterForm` — name, email, password and terms consent; used by AUTH-06 and inline on AUTH-05.
@@ -493,7 +500,7 @@ Module components:
 - **Route:** `/login?next=`  **Roles:** PUB  **Plan:** —  **Offline:** —
 - **Purpose:** Let a person sign in with email and password and continue where they were going.
 - **Content:**
-  1. `AuthCard` with the ConnectMint lockup and the title "Sign in to ConnectMint".
+  1. `AuthCard` with the CollabMint lockup and the title "Sign in to CollabMint".
   2. If `next` was set by a 401 redirect, an info `Alert`: "Your session ended. Sign in to continue."
   3. The form: Email, Password (`PasswordField`), "Keep me signed in on this device" (`SwitchField`), and
      `Forgot password?` link (AUTH-02) beside the password label.
@@ -624,12 +631,12 @@ Module components:
   1. `GET /invitations/{token}` loads `InvitationSummary`: camp logo and name, "You're invited to join [camp] as
      [role]", `HouseChip` when set, "Sent to [masked email]", "Expires [date]".
   2. Not signed in: `RegisterForm` without the email field (the invited email is used), titled "Create your
-     account", plus "Already have a ConnectMint account? Sign in to accept" linking to `/login?next=/invite/[token]`.
+     account", plus "Already have a CollabMint account? Sign in to accept" linking to `/login?next=/invite/[token]`.
   3. Signed in: "You're signed in as [email]." and `Accept invitation`.
 - **Actions:**
   - `Create account and join` — PUB — `POST /invitations/{token}/accept` with `{ name, password }`. On success the
     session is set and the user goes to `/c/[campSlug]` (resident onboarding redirects from there). Toast
-    "Welcome to [camp]". 409 `account_exists`: `Alert` "You already have a ConnectMint account with this email. Sign
+    "Welcome to [camp]". 409 `account_exists`: `Alert` "You already have a CollabMint account with this email. Sign
     in to accept the invitation." with `Sign in`.
   - `Accept invitation` — signed-in user — `POST /invitations/{token}/accept` with `{}`. Same success. 409
     `email_mismatch`: `Alert` "This invitation was sent to [masked email], but you're signed in as [email]. Sign out,
@@ -726,7 +733,7 @@ Module components:
 - **Purpose:** Create the account of the person who will set up a new camp (wizard step 1).
 - **Content:**
   1. `WizardShell` with `StepperHeader` at "Step 1 of 6: Create your account".
-  2. Heading "Set up ConnectMint for your camp" and "Create your account first. You'll name your camp and choose a
+  2. Heading "Set up CollabMint for your camp" and "Create your account first. You'll name your camp and choose a
      plan after you verify your email."
   3. `RegisterForm`: Full name, Email, Password, terms consent.
   4. `Create account`; link "Already have an account? Sign in".
@@ -853,7 +860,7 @@ Module components:
   3. `PLT` only: First camp admin email (an admin invitation is sent on creation).
   4. "Choose a plan" `FieldSet`: billing cycle `ToggleGroupField` (Monthly, Annual) above `PlanPicker` from
      `GET /plans`. Each card: plan name, price per cycle (`MoneyText`), "Free for [n] days, no card needed", and 3–5
-     highlights. Enterprise: radio disabled with "Enterprise is set up with ConnectMint." and a `Contact us` link
+     highlights. Enterprise: radio disabled with "Enterprise is set up with CollabMint." and a `Contact us` link
      (`contactUrl`).
   5. `SetupFooter` with `Create camp`.
 - **Actions:**
@@ -886,7 +893,7 @@ Module components:
   - Success: toast and navigation to SET-02.
   - Validation error: `FieldError` per field; focus to the first invalid field; plan error under the plan group.
   - Permission denied: user already in a camp — "You already belong to a community. Creating another camp needs an
-    Enterprise plan. Contact ConnectMint to add one." with `Go to my communities`; unverified — redirect to
+    Enterprise plan. Contact CollabMint to add one." with `Go to my communities`; unverified — redirect to
     AUTH-07; signed out — redirect to sign in.
   - Offline: `OfflineBanner`; `Create camp` disabled with "You're offline. Connect to create your camp."
   - Server error: plans failed — `ErrorState` "We couldn't load the plans. Try again." with `Try again`; create
@@ -1290,7 +1297,7 @@ Module components:
 - **Route:** `/offline`  **Roles:** Any  **Plan:** —  **Offline:** R
 - **Purpose:** Explain, when the service worker can't serve an uncached page offline, what still works.
 - **Content:**
-  1. Precached static page (no API calls), outside AppShell, with the ConnectMint lockup.
+  1. Precached static page (no API calls), outside AppShell, with the CollabMint lockup.
   2. `EmptyState` with the `WifiOff` icon: "You're offline. This page isn't saved for offline use."
   3. "Pages you can open offline" — `Item` links built from the offline cache index (our service worker's IndexedDB store) for the last camp
      used: Home, Calendar, Camp Guide, Directory, Map, Messages, Bus dashboard and household checklists, only those
@@ -1669,7 +1676,7 @@ Module components:
 - **Content:**
   1. `PageHeader` "Notifications" with `Mark all as read` and `Preferences` (ACC-04).
   2. `PushPrompt` `Alert` when push is supported, permission is "default" and the user hasn't dismissed it: "Get
-     urgent notices on this device, even when ConnectMint is closed." with `Turn on push notifications` (ACC-04)
+     urgent notices on this device, even when CollabMint is closed." with `Turn on push notifications` (ACC-04)
      and `Not now`.
   3. `Tabs`: All, Unread ([count]), Urgent — `filter=all|unread|urgent`.
   4. `NotificationList` from `GET …/notifications`, grouped under "Today", "Yesterday" and dates. `NotificationRow`:
@@ -1793,7 +1800,7 @@ Module components (`features/account/components`):
   1. `PageHeader` "My account".
   2. Mobile only: `AccountNav` hub — `Item` rows to Privacy (RES, GRD), Interests (RES), Notifications, My household
      (RES), Password and sessions, My communities, Welcome checklist (residents, while not complete), and "Install
-     ConnectMint" when the browser offers installation.
+     CollabMint" when the browser offers installation.
   3. Profile form from `GET /me`: Photo, Full name, Email (read-only, "Your email is used to sign in."), Phone, Bio.
      Note "Your profile is the same in all your communities."
   4. "Your roles in [camp]" from `GET …/me/access`: one `Badge` per role with its scope ("Committee chair, Social
@@ -1803,7 +1810,7 @@ Module components (`features/account/components`):
   - `Save profile` — the member — photo upload (purpose `avatar`) then `PATCH /me`. Toast "Profile saved".
   - `Sign out` — `DELETE /auth/sessions/current`, clear caches and outbox, go to `/login`. With queued items:
     `ConfirmDialog` "Sign out and delete [n] unsynced changes? They haven't reached the server yet."
-  - `Install ConnectMint` — shows the browser install prompt.
+  - `Install CollabMint` — shows the browser install prompt.
 - **Form fields and validation:**
 
   | Field | Wrapper | Rules | Error message |
@@ -1924,7 +1931,7 @@ Module components (`features/account/components`):
 - **Content:**
   1. `PageHeader` "Notifications".
   2. `PushDeviceCard`: state of this device ("Push is on for this device", "Push is off", "Blocked in your browser
-     settings", "Not supported in this browser"; on iPhone without installation: "Add ConnectMint to your home screen
+     settings", "Not supported in this browser"; on iPhone without installation: "Add CollabMint to your home screen
      to get push notifications.").
   3. `NotificationMatrix` from `GET …/me/notification-preferences`: one row per category the server returns
      (Announcements and notices, Urgent and safety, Events, Messages, Groups, Social wall, Committees, Bus duty,
@@ -7241,7 +7248,10 @@ Module components in `src/features/facilities/components`:
   `POST /camps/{campId}/facility-blocks/preview`, `POST /camps/{campId}/facility-blocks`,
   `DELETE /camps/{campId}/facility-blocks/{blockId}`
 
-#### FAC-05 — Facility settings: details, hours, rules, equipment (Extra: not in scope)
+#### FAC-05 — Facility settings: details, hours, rules, equipment (Extra: folded into FAC-04)
+
+No separate page since D-081: this view opens inside FAC-04's Facilities tab at
+`/c/[camp]/facilities/manage?tab=facilities&facility=[facilityId]&section=details|hours|rules|equipment`.
 
 - **Route:** `/c/[camp]/facilities/manage/[facilityId]`  **Roles:** ADM, COO with `facility.manage`
   **Plan:** P  **Offline:** — (new route, see Routes to add)
@@ -10515,11 +10525,11 @@ Module components (`features/home-connect/components` unless marked `staff`):
 #### HCL-03 — Add staff
 
 - **Route:** `/c/[camp]/home-connect/staff/new`  **Roles:** HHA (Manager)  **Plan:** Plus  **Offline:** —
-- **Purpose:** Add a staff member to the household by finding an existing ConnectMint staff profile or inviting
+- **Purpose:** Add a staff member to the household by finding an existing CollabMint staff profile or inviting
   someone new, with their employment details and schedule.
 - **Content:**
   1. `PageHeader` "Add staff", back to HCL-01.
-  2. Section "Who" — `RadioCardField`: "Find someone on ConnectMint" (staff accounts and verified marketplace
+  2. Section "Who" — `RadioCardField`: "Find someone on CollabMint" (staff accounts and verified marketplace
      listings in this camp) or "Invite someone new" (email or phone).
   3. Find: `ComboboxField` searching `GET /home-connect/staff/candidates?q=`; each option shows `Avatar`, name,
      job roles and a "Verified" `StatusBadge` for verified listings. Results never show other employers.
@@ -10725,7 +10735,7 @@ Module components (`features/home-connect/components` unless marked `staff`):
   3. Checklists: one `Item` group; each row shows title, assignee, `RecurrenceSummary`, today's progress
      ("4 of 9 done", tabular) (`GET /home-connect/checklists`). Selecting a row opens the checklist panel:
      today's `ChecklistRun` (`GET /home-connect/checklists/{checklistId}?date=`) and `Edit checklist`.
-  4. Templates: household templates first, then "Starter templates" provided by ConnectMint, each with item count
+  4. Templates: household templates first, then "Starter templates" provided by CollabMint, each with item count
      (`GET /home-connect/checklist-templates`).
 - **Actions:**
   - `New checklist` — Manager and Contributor — `ResponsiveDialog`: step 1 `TemplatePicker` (or "Start blank"),
@@ -11479,7 +11489,7 @@ Escalated `danger`; urgency Emergency `danger`, High `attention`, Normal and Low
 - **Actions:**
   - `Send request` — RES, HHA, STF — `POST /maintenance/requests` with `Idempotency-Key`; never optimistic.
     Success: RES/HHA navigate to MNT-03 with toast "Request sent. Reference MR-1042." STF stay on a confirmation
-    panel "Request sent for House 214. Reference MR-1042. The household can follow it in ConnectMint." with
+    panel "Request sent for House 214. Reference MR-1042. The household can follow it in CollabMint." with
     `Send another request` and `Back to my checklist`.
     Photos still uploading block submit with "Wait for photos to finish uploading."
     422 maps to fields; 429 shows "You've sent several requests in a few minutes. Try again in 2 minutes."
@@ -11869,7 +11879,7 @@ Escalated `danger`; urgency Emergency `danger`, High `attention`, Normal and Low
   `GET …/routing/deliveries`, `POST …/routing/deliveries/{deliveryId}/retry`, `GET …/routing/inbound`,
   `GET /camps/{campId}/maintenance/categories`, `GET /camps/{campId}/maintenance/locations`
 
-#### MNT-07 — Maintenance reports (Extra: not in scope)
+#### MNT-07 — Maintenance reports
 
 - **Route:** `/c/[camp]/maintenance/reports`  **Roles:** ADM, COO with `maintenance.manage`  **Plan:** S
   **Offline:** —
@@ -11879,7 +11889,7 @@ Escalated `danger`; urgency Emergency `danger`, High `attention`, Normal and Low
   1. `PageHeader` "Maintenance reports"; `DateRangeField` (default last 90 days, camp time zone) and `Export CSV`.
   2. `StatGroup`: Requests received, Completed, Open now, Overdue now, Median time to complete (e.g. "2 d 4 h"),
      Reopened. Each links to MNT-04 with the matching filter.
-  3. Chart "Requests received and completed by week" (weekly rows of two labelled `Progress` bars with counts in tabular numerals, no charting library).
+  3. Chart "Requests received and completed by week": a Chart.js bar chart through `AppChart` in a `ChartCard` (Chart.js is the rule for every chart, D-072), with the same figures in a table under it.
   4. Table "By category": category, received, completed, median time to complete, reopened.
   5. Table "By location": My house (all households, aggregated, no house list) and each common area.
   6. Table "By crew member": assigned, completed, median time to complete, overdue now.
@@ -11892,7 +11902,7 @@ Escalated `danger`; urgency Emergency `danger`, High `attention`, Normal and Low
   | --- | --- | --- | --- |
   | Date range | `DateRangeField` | Required; end on or after start; ≤ 24 months | "Choose an end date on or after the start date." / "Choose a range of 24 months or less." |
 
-- **shadcn components:** Card, Progress, Table, Button, Popover, Calendar, ScrollArea, Skeleton, Empty, Alert
+- **shadcn components:** Card, Table, Button, Popover, Calendar, ScrollArea, Skeleton, Empty, Alert (chart: `AppChart`)
 - **Layout:**
   - Mobile: stats in a two-column group, chart full width at 240px tall, tables as Item rows.
   - Desktop: stats in one row, chart 320px tall, the three tables stacked full width.
@@ -11922,7 +11932,7 @@ Escalated `danger`; urgency Emergency `danger`, High `attention`, Normal and Low
      included). The token is removed from history by the replace.
   2. `request_link`, account audience, not signed in → "Sign in to view request MR-1042" with `Sign in`
      (`/login?next=/m/<token>`). No category, description or status shown.
-  3. `request_link`, external routing recipient (no ConnectMint account) → read-only summary: reference,
+  3. `request_link`, external routing recipient (no CollabMint account) → read-only summary: reference,
      category, location (`HouseChip` or area), urgency, status, description, submitted time; no resident name,
      contact, photos or thread. Below: `Acknowledge request` and the line "To add a message, reply to the email.
      Your reply is posted to the request thread." Shows "Acknowledged by you at 09:14" once acknowledged.
@@ -11952,7 +11962,7 @@ Escalated `danger`; urgency Emergency `danger`, High `attention`, Normal and Low
   - Permission denied: case 5 above.
   - Offline: "You're offline. Connect to open this link." with `Try again`.
   - Server error: "We couldn't open this link. Try again in a moment." with `Try again`.
-  - Token states: expired (410 `link_expired`) — "This link has expired. Open the request in ConnectMint, or ask
+  - Token states: expired (410 `link_expired`) — "This link has expired. Open the request in CollabMint, or ask
     the camp office to resend the email." with `Sign in`; for verification "This verification link has expired.
     Ask your camp admin to resend it." Used (409 `link_used`, verification only) — "This address is already
     confirmed. You don't need to do anything else." Invalid (404) — "This link isn't valid. Check you copied the
@@ -12986,7 +12996,7 @@ Module-specific (`src/features/admin/components`):
     The response's `adjustedBrandColor` is applied to the camp theme. Toast "Branding saved"; if adjusted, the
     contrast note stays with the design-system copy "We darkened your colour slightly so white text stays readable".
     412: refetch and show "Another admin changed the branding. Review it and save again."
-  - `Reset to default` — ADM — `ConfirmDialog` "Use the ConnectMint colour instead of your own?" → `PUT` with
+  - `Reset to default` — ADM — `ConfirmDialog` "Use the CollabMint colour instead of your own?" → `PUT` with
     `brandColor: null`. Toast "Branding reset".
   - `Remove logo` — ADM — clears the logo in the form; saved with `Save branding`.
 - **Form fields and validation:**
@@ -13777,6 +13787,19 @@ Module-specific (`src/features/admin/components`):
 - **Acceptance tests:** 13
 - **API:** `GET /camps/{campId}/admin/settings`, `PUT /camps/{campId}/admin/settings`
 
+
+#### ADM-24 — Consolidated report across camps
+- **Route:** `/c/[camp]/admin/consolidated?camps=`  **Roles:** ADM (of each camp included)  **Plan:** E (`reports.consolidated`)  **Offline:** —
+- **Purpose:** Enterprise operators compare every camp they run: residents, households, events, budget against
+  actual, maintenance and bus occupancy.
+- **Content:** camp filter (checkboxes, at least one); totals across the selected camps; By camp table (sortable);
+  charts with a data table beside them: budget allocated, committed and actual (only when the camps share a
+  currency), bus occupancy, events held by month, maintenance requests by month; monthly figures table.
+- **Actions:** Show report; Export CSV (audited; online only).
+- **States:** loading skeleton; empty (no Enterprise camps, or nothing selected); PlanGate below Enterprise;
+  permission denied for non-admins; offline banner, export disabled; error with request ID.
+- **Demo:** `enterpriseOperator` (Laila Mansour), admin of Fir Point and Juniper Bay.
+
 #### ADM-22 — New article (Extra: not in scope)
 - **Route:** `/c/[camp]/admin/content/new`  **Roles:** ADM, COO with `content.manage` (policies: ADM only)
   **Plan:** S  **Offline:** —
@@ -13887,7 +13910,7 @@ or ADM-11 cannot hold at mobile widths.
 
 ## Billing
 
-Camp admins use Billing to manage their ConnectMint subscription. It covers the current plan and billing cycle,
+Camp admins use Billing to manage their CollabMint subscription. It covers the current plan and billing cycle,
 trial, renewal, usage against feature limits, payment status, plan changes with an impact preview, coupons and
 invoices. It also drives the grace and suspension banner, which every member sees, with a route to data export.
 Downgrades lock features but never delete data.
@@ -14162,7 +14185,7 @@ Module-specific (`src/features/billing/components`):
 
 ## Platform console
 
-ConnectMint staff (`PLT`) use the platform console to run the service across all tenants. It covers tenant
+CollabMint staff (`PLT`) use the platform console to run the service across all tenants. It covers tenant
 onboarding, plan management, per-tenant feature entitlements, subscription invoices and support operations. The
 brief says "confirm scope", so this file specs the proposed scope and logs the confirmation question (PLATFORM-1).
 The console lives outside any camp at `/platform`. It never shows a camp's member content, such as messages, posts,
@@ -14174,7 +14197,7 @@ documents, finance records, household or child data. It works with tenant-level 
    onboarding and support actions, plans and entitlements, subscription invoices, and the support queue. No
    impersonation in M2 (PLATFORM-2).
 2. Only users with the platform role open `/platform/*`. Anyone else gets `PermissionDenied` "The platform console
-   is for ConnectMint staff." The API enforces this. Platform routes use their own `PlatformShell` (Sidebar, no
+   is for CollabMint staff." The API enforces this. Platform routes use their own `PlatformShell` (Sidebar, no
    camp branding, Spruce chrome). Camp branding never applies here.
 3. Tenant isolation still holds. Platform staff see tenant metadata (name, slug, plan, status, admin contacts,
    counts and usage) but not camp content. Counts are aggregates: residents, households, active users and storage.
@@ -14243,7 +14266,7 @@ Module-specific (`src/features/platform/components`):
   - Empty: nothing needs attention — "Tenants that need attention show here. Everything is in order right now."
   - Success: data rendered.
   - Validation error: not applicable.
-  - Permission denied: non-platform user — `PermissionDenied` "The platform console is for ConnectMint staff."
+  - Permission denied: non-platform user — `PermissionDenied` "The platform console is for CollabMint staff."
   - Offline: `OfflineBanner`; rendered data stays; links disabled with "You're offline. Connect to use the platform
     console."
   - Server error: `ErrorState` "We couldn't load the overview because the server didn't respond. Try again." with

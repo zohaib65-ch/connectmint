@@ -158,7 +158,7 @@ export function ReimbursementList({
                   onValueChange={(v) => set("committeeId", v === ALL ? "" : String(v))}
                 >
                   <SelectTrigger id="f-committee" className="w-full">
-                    <SelectValue />
+                    <SelectValue placeholder="Choose one" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={ALL}>All committees</SelectItem>

@@ -149,7 +149,7 @@ export function CommunityRow({ membership, current }: { membership: Membership; 
           <FormAlert messages={errors} />
           <Field>
             <FieldLabel htmlFor={`leave-${membership.slug}`}>Type {membership.name} to confirm</FieldLabel>
-            <Input id={`leave-${membership.slug}`} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+            <Input placeholder={membership.name} id={`leave-${membership.slug}`} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
           </Field>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>

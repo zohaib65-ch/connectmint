@@ -95,7 +95,7 @@ export const correctionSeed: SeedCorrection[] = [
 
 export const sessionSeed = [
   { id: "ses_laptop", device: "MacBook Air", browser: "Safari 19", location: "Dubai, UAE", minutesAgo: 0, current: true },
-  { id: "ses_phone", device: "iPhone 16", browser: "ConnectMint app", location: "Dubai, UAE", minutesAgo: 95, current: false },
+  { id: "ses_phone", device: "iPhone 16", browser: "CollabMint app", location: "Dubai, UAE", minutesAgo: 95, current: false },
   {
     id: "ses_tablet",
     device: "Galaxy Tab S7",

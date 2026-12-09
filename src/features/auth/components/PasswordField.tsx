@@ -6,6 +6,7 @@ import { Controller, type FieldValues } from "react-hook-form";
 import type { BaseFieldProps } from "@/components/forms/fields";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
+import { placeholderFor } from "@/components/forms/placeholder";
 
 /** Password input with a show/hide button and the policy hint. `labelAside` sits beside the label (Forgot password?). */
 export function PasswordField<T extends FieldValues>({
@@ -33,6 +34,7 @@ export function PasswordField<T extends FieldValues>({
               value={field.value ?? ""}
               id={field.name}
               type={visible ? "text" : "password"}
+              placeholder={placeholderFor(label, { type: "password" })}
               autoComplete={autoComplete}
               aria-invalid={fieldState.invalid}
               className="text-base md:text-sm"

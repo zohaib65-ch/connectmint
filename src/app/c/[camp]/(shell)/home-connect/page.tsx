@@ -1,14 +1,32 @@
 import type { Metadata } from "next";
-import { PendingScreen } from "@/components/layout/PendingScreen";
-import { SectionGate } from "@/components/layout/SectionGate";
-import { sectionById } from "@/lib/permissions/sections";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { getHcTemplates } from "@/features/home-connect/api";
+import { HcGate } from "@/features/home-connect/components/HcGate";
+import { HcNav } from "@/features/home-connect/components/HcNav";
+import { HouseholdDashboard } from "@/features/home-connect/components/HouseholdDashboard";
+import { fmtDate } from "@/features/home-connect/labels";
 
-export const metadata: Metadata = { title: sectionById("home-connect").title };
+export const metadata: Metadata = { title: "My household" };
 
+/** HCL-01 Household dashboard. Private to the household's adults. */
 export default function HomeConnectPage({ params }: { params: Promise<{ camp: string }> }) {
   return (
-    <SectionGate params={params} section="home-connect">
-      {(ctx) => <PendingScreen section="home-connect" base={`/c/${ctx.camp.slug}`} />}
-    </SectionGate>
+    <HcGate params={params} title="My household">
+      {async (ctx) => {
+        const t = await getHcTemplates(ctx.campId);
+        const s = ctx.summary;
+        return (
+          <>
+            <PageHeader title="My household" description={`House ${s.household.houseNumber} · ${fmtDate(s.date, "long")}. Only adults in your household can see this.`} />
+            <HcNav ctx={ctx} active="overview" />
+            <HouseholdDashboard
+              ctx={{ campId: ctx.campId, hcBase: ctx.hcBase, base: ctx.base, timeZone: ctx.timeZone, householdId: ctx.householdId, manager: ctx.manager, isAdmin: ctx.isAdmin }}
+              summary={s}
+              templates={t.ok ? t.data : []}
+            />
+          </>
+        );
+      }}
+    </HcGate>
   );
 }

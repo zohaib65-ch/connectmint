@@ -3,12 +3,14 @@
 // One-time code, house number and file fields. Controller + Field pattern (see fields.tsx).
 
 import { HouseIcon } from "lucide-react";
+import { Fragment } from "react";
 import { Controller, type FieldValues } from "react-hook-form";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
 import { FileDropzone, type FileDropzoneProps } from "./FileDropzone";
 import type { BaseFieldProps } from "./fields";
+import { placeholderFor } from "./placeholder";
 
 export function OtpField<T extends FieldValues>({
   name,
@@ -34,11 +36,22 @@ export function OtpField<T extends FieldValues>({
             autoComplete="one-time-code"
             aria-invalid={fieldState.invalid}
           >
-            <InputOTPGroup>
-              {Array.from({ length }, (_, i) => (
-                <InputOTPSlot key={i} index={i} aria-invalid={fieldState.invalid} className="size-11" />
-              ))}
-            </InputOTPGroup>
+            {/* Two groups (3 + 3 for six digits) of separate rounded boxes. */}
+            {[0, Math.ceil(length / 2)].map((start, g) => (
+              <Fragment key={start}>
+                {g === 1 ? <InputOTPSeparator className="text-muted-foreground" /> : null}
+                <InputOTPGroup className="gap-2">
+                  {Array.from({ length: g === 0 ? Math.ceil(length / 2) : Math.floor(length / 2) }, (_, i) => (
+                    <InputOTPSlot
+                      key={start + i}
+                      index={start + i}
+                      aria-invalid={fieldState.invalid}
+                      className="size-12 rounded-control border bg-background font-heading text-xl font-semibold first:rounded-control last:rounded-control data-[active=true]:border-primary sm:size-14"
+                    />
+                  ))}
+                </InputOTPGroup>
+              </Fragment>
+            ))}
           </InputOTP>
           {description ? <FieldDescription>{description}</FieldDescription> : null}
           {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
@@ -71,7 +84,7 @@ export function HouseNumberField<T extends FieldValues>({
               {...field}
               value={field.value ?? ""}
               id={field.name}
-              placeholder={placeholder}
+              placeholder={placeholder ?? placeholderFor(label)}
               autoComplete="off"
               inputMode="text"
               aria-invalid={fieldState.invalid}

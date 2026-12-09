@@ -2,7 +2,7 @@
 
 import { localDateInZone } from "@/lib/format/date";
 
-export type CalendarItemKind = "event" | "meeting" | "school" | "holiday" | "bus" | "booking" | "task";
+export type CalendarItemKind = "event" | "meeting" | "school" | "holiday" | "bus" | "booking" | "task" | "work" | "leave" | "leave_pending" | "shopping";
 
 export type CalendarItem = { id: string; title: string; start: string; end: string; kind: CalendarItemKind; href: string };
 

@@ -34,7 +34,7 @@ export function GuideCategoryFilter({
       <div className="sm:hidden">
         <Select value={current} onValueChange={go} items={options.map((o) => ({ value: o.key, label: labelOf(o.key) }))}>
           <SelectTrigger className="h-11 w-full" aria-label="Category">
-            <SelectValue />
+            <SelectValue placeholder="Choose one" />
           </SelectTrigger>
           <SelectContent>
             {options.map((o) => (

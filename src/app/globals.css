@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* ConnectMint tokens — docs/design-system.md. Light theme only (no dark variant is shipped). */
+/* CollabMint tokens — docs/design-system.md. Light theme only (no dark variant is shipped). */
 
 @theme inline {
   --color-background: var(--background);
@@ -217,14 +217,30 @@
 [data-slot="textarea"]:not([data-slot="input-group"] *),
 [data-slot="select-trigger"],
 [data-slot="combobox-trigger"],
+[data-slot="combobox-chips"],
 [data-slot="input-group"],
 [data-slot="input-otp-slot"],
 [data-slot="checkbox"],
-[data-slot="radio-group-item"],
-[data-slot="switch"][data-unchecked] {
+[data-slot="radio-group-item"] {
   border: 1px solid var(--control-border);
 }
+/* Text controls are solid white so they stand out on the lavender page (the CLI default is a 50% tint). */
+[data-slot="input"]:not([data-slot="input-group"] *),
+[data-slot="textarea"]:not([data-slot="input-group"] *),
+[data-slot="select-trigger"],
+[data-slot="combobox-chips"],
+[data-slot="input-group"],
+[data-slot="input-otp-slot"] {
+  background-color: var(--input);
+}
+[data-slot="input"]:not([data-slot="input-group"] *):focus-visible,
+[data-slot="textarea"]:not([data-slot="input-group"] *):focus-visible,
+[data-slot="combobox-chips"]:focus-within,
+[data-slot="input-group"]:focus-within {
+  border-color: var(--ring);
+}
 [aria-invalid="true"][data-slot],
+[data-slot="combobox-chips"]:has([aria-invalid="true"]),
 [data-slot="input-group"]:has([aria-invalid="true"]) {
   border-color: var(--destructive);
 }
@@ -261,5 +277,27 @@
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Touch targets: on touch screens every button, toggle, tab and menu item is at least 44×44 px, whatever size the
+   screen asked for (WCAG 2.5.5). Desktop with a mouse keeps the compact sizes. */
+@media (pointer: coarse) {
+  [data-slot="button"],
+  [data-slot="toggle"],
+  [data-slot="toggle-group-item"],
+  [data-slot="tabs-trigger"],
+  [data-slot="select-trigger"],
+  [data-slot="dropdown-menu-item"],
+  [data-slot="select-item"],
+  [data-slot="combobox-item"],
+  [data-slot="pagination-link"] {
+    min-height: 2.75rem;
+  }
+  [data-slot="button"],
+  [data-slot="toggle"],
+  [data-slot="toggle-group-item"],
+  [data-slot="pagination-link"] {
+    min-width: 2.75rem;
   }
 }

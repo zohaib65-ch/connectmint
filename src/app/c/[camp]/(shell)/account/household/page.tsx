@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PersonPlaceholder } from "@/components/shared/media/InitialsAvatar";
 import { HouseIcon } from "lucide-react";
 import { SectionGate } from "@/components/layout/SectionGate";
 import { HouseChip } from "@/components/shared/display/HouseChip";
@@ -10,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, load } from "@/features/account/api";
 import { AccountHeader } from "@/features/account/components/AccountHeader";
 import { AccountState } from "@/features/account/components/AccountState";
-import { displayableAvatar, initialsOf } from "@/features/account/components/avatar-url";
+import { displayableAvatar } from "@/features/account/components/avatar-url";
 import { CorrectionList } from "@/features/account/components/CorrectionList";
 import { AccountCorrectionRequest } from "@/features/account/components/ProfileForms";
 import { HouseholdChildren } from "@/features/account/components/HouseholdChildren";
@@ -67,7 +68,9 @@ export default function HouseholdPage({ params }: { params: Promise<{ camp: stri
                                 <li key={m.personId} className="flex min-h-11 items-center gap-3">
                                   <Avatar className="size-10">
                                     {src ? <AvatarImage src={src} alt="" /> : null}
-                                    <AvatarFallback className="bg-secondary text-sm">{initialsOf(m.name)}</AvatarFallback>
+                                    <AvatarFallback className="bg-secondary text-sm">
+                                      <PersonPlaceholder className="text-primary" />
+                                    </AvatarFallback>
                                   </Avatar>
                                   <span className="font-medium">{m.name}</span>
                                   {m.isMe ? <Badge variant="secondary">You</Badge> : null}

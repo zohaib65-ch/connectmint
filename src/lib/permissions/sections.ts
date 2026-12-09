@@ -46,6 +46,8 @@ export type Section = {
   feature?: FeatureKey;
   /** Who may open the route. Hidden from navigation when false. */
   allowed: (access: Access) => boolean;
+  /** Denial copy when `allowed` is false (defaults to the generic role message). */
+  deniedReason?: string;
   /** Screen IDs in docs/screens.md this route hosts. */
   screens: string[];
 };
@@ -204,6 +206,7 @@ export const sections: Section[] = [
     group: "community",
     feature: "facilities",
     allowed: (a) => resident(a) || hasKey(a, "facility.manage"),
+    deniedReason: "Facilities are for residents and camp managers. Ask your camp admin if you need access.",
     screens: ["FAC-01", "FAC-02", "FAC-03", "FAC-04"],
   },
   {
@@ -214,7 +217,8 @@ export const sections: Section[] = [
     icon: "school",
     group: "community",
     feature: "school",
-    allowed: (a) => resident(a) || isRole(a, "camp_admin"),
+    allowed: (a) => resident(a) || isRole(a, "camp_admin", "coordinator"),
+    deniedReason: "The School hub is for camp residents. Ask your camp admin if you need access.",
     screens: ["SCH-01", "SCH-02"],
   },
   {
@@ -236,7 +240,8 @@ export const sections: Section[] = [
     icon: "duty",
     group: "community",
     feature: "rewards",
-    allowed: resident,
+    allowed: (a) => resident(a) || hasKey(a, "rewards.manage"),
+    deniedReason: "Rewards are for residents.",
     screens: ["RWD-01"],
   },
   {
@@ -247,7 +252,8 @@ export const sections: Section[] = [
     icon: "committees",
     group: "community",
     feature: "marketplace",
-    allowed: resident,
+    allowed: (a) => resident(a) || isRole(a, "camp_admin"),
+    deniedReason: "The staff marketplace is for resident households.",
     screens: ["MKT-01", "MKT-02", "MKT-03"],
   },
   {
@@ -259,7 +265,8 @@ export const sections: Section[] = [
     group: "community",
     feature: "feedback",
     allowed: resident,
-    screens: ["FBK-01", "FBK-02", "FBK-03", "FBK-04"],
+    deniedReason: "Feedback is for residents.",
+    screens: ["FBK-01", "FBK-02", "FBK-03"],
   },
   {
     id: "maintenance",
@@ -270,7 +277,7 @@ export const sections: Section[] = [
     group: "community",
     feature: "maintenance",
     allowed: (a) => resident(a) || hasKey(a, "maintenance.manage"),
-    screens: ["MNT-01", "MNT-02", "MNT-03", "MNT-04", "MNT-06"],
+    screens: ["MNT-01", "MNT-02", "MNT-03", "MNT-04", "MNT-06", "MNT-07"],
   },
 
   {
@@ -281,7 +288,8 @@ export const sections: Section[] = [
     icon: "bus",
     group: "household",
     feature: "bus",
-    allowed: (a) => hasKey(a, "bus.participate", "bus.shift.claim", "bus.coordinate"),
+    allowed: (a) => hasKey(a, "bus.participate", "bus.enroll", "bus.shift.claim", "bus.coordinate", "bus.operate", "admin.access"),
+    deniedReason: "Bus duty isn't part of your household's plan this term.",
     screens: [
       "BUS-01",
       "BUS-02",
@@ -396,7 +404,7 @@ export const sections: Section[] = [
     label: "Assistant",
     title: "Connect AI",
     description: "Ask about camp policies, plan events and draft messages.",
-    icon: "explore",
+    icon: "assistant",
     group: "community",
     feature: "ai",
     allowed: anyone,
@@ -422,8 +430,53 @@ const groupLabels: Record<Section["group"], string> = {
   hidden: "",
 };
 
+/** Camp admins get their own sidebar: only admin tools, no resident sections. */
+const adminNav: { group: string; items: { label: string; path: string; icon: NavItem["icon"]; feature?: string }[] }[] = [
+  {
+    group: "People",
+    items: [
+      { label: "Residents", path: "/admin/residents", icon: "household" },
+      { label: "Users and roles", path: "/admin/users", icon: "users" },
+      { label: "Invitations", path: "/admin/invitations", icon: "invitations" },
+      { label: "Committees", path: "/admin/committees", icon: "committees" },
+      { label: "Delegations", path: "/admin/delegations", icon: "delegations" },
+      { label: "Permissions", path: "/admin/permissions", icon: "permissions" },
+    ],
+  },
+  {
+    group: "Content",
+    items: [
+      { label: "Branding", path: "/admin/branding", icon: "branding" },
+      { label: "Guide and School", path: "/admin/content", icon: "guide" },
+      { label: "Policies", path: "/admin/policies", icon: "documents" },
+      { label: "Camp map", path: "/admin/map", icon: "map" },
+      { label: "Moderation", path: "/admin/moderation", icon: "moderation" },
+      { label: "Maintenance routing", path: "/admin/maintenance-routing", icon: "maintenance" },
+    ],
+  },
+  {
+    group: "Camp",
+    items: [
+      { label: "Settings", path: "/admin/settings", icon: "settings" },
+      { label: "Billing", path: "/admin/billing", icon: "billing" },
+      { label: "Data exports", path: "/admin/exports", icon: "exports" },
+      { label: "Security", path: "/admin/security", icon: "security" },
+    ],
+  },
+];
+
+export const isCampAdmin = (access: Access) => isRole(access, "camp_admin");
+
 /** Builds the navigation for one camp from access and plan. Sections a role can never open are not rendered. */
 export function buildNav(base: string, access: Access, features: readonly string[], unreadMessages = 0): NavModel {
+  if (isCampAdmin(access))
+    return {
+      primary: [{ label: "Overview", href: `${base}/admin`, icon: "overview" }],
+      tools: adminNav.map((g) => ({
+        group: g.group,
+        items: g.items.filter((i) => !i.feature || features.includes(i.feature)).map((i) => ({ label: i.label, href: `${base}${i.path}`, icon: i.icon })),
+      })),
+    };
   const item = (s: Section): NavItem => ({
     label: s.label,
     href: `${base}/${s.id}`,

@@ -78,6 +78,7 @@ export function SlugField<T extends FieldValues>({
                 <InputGroupText>/c/</InputGroupText>
               </InputGroupAddon>
               <InputGroupInput
+                placeholder="your-camp"
                 {...field}
                 id={field.name}
                 value={field.value ?? ""}
@@ -86,7 +87,7 @@ export function SlugField<T extends FieldValues>({
                 aria-invalid={invalid}
                 onChange={(e) => {
                   onEdited();
-                  field.onChange(e.target.value.toLowerCase());
+                  field.onChange(cleanSlugInput(e.target.value));
                 }}
               />
               <InputGroupAddon align="inline-end">
@@ -96,7 +97,7 @@ export function SlugField<T extends FieldValues>({
             </InputGroup>
             <FieldDescription aria-live="polite">
               {check.state === "available" ? "Available. " : null}
-              {value ? `Your address: ${origin}/c/${value}` : "Lowercase letters, numbers and hyphens."}
+              {value ? `Your address: ${origin}/c/${value}` : "Short name only, like alder-grove. Lowercase letters, numbers and hyphens."}
             </FieldDescription>
             {taken ? (
               <div className="flex flex-wrap items-center gap-2 text-sm text-destructive" role="alert">
@@ -124,4 +125,20 @@ export function SlugField<T extends FieldValues>({
       }}
     />
   );
+}
+
+/**
+ * Keeps the address typeable: a pasted link becomes its last path part, spaces and other characters turn into
+ * hyphens, and leading non-letters are dropped. A trailing hyphen stays so "alder-" can become "alder-grove".
+ */
+function cleanSlugInput(raw: string): string {
+  let v = raw.trim().toLowerCase();
+  if (/^[a-z]+:\/\//.test(v) || v.includes("/")) v = (v.split(/[?#]/)[0] ?? "").split("/").filter(Boolean).pop() ?? "";
+  return v
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/-{2,}/g, "-")
+    .replace(/^[^a-z]+/, "")
+    .slice(0, 40);
 }

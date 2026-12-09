@@ -182,7 +182,7 @@ export function WallPostCard({ ctx, post, event, detail, status, onChange, onRem
       >
         <Field data-invalid={Boolean(editError)}>
           <FieldLabel htmlFor={`edit-${post.id}`}>Post text</FieldLabel>
-          <Textarea
+          <Textarea placeholder="Edit your post"
             id={`edit-${post.id}`}
             rows={6}
             value={draft}

@@ -255,7 +255,7 @@ export const accountMock: AccountApi = {
     return {
       id: household.id,
       houseNumber: household.houseNumber,
-      membershipStatus: household.status,
+      membershipStatus: household.status === "pending_verification" ? "pending_verification" : "active",
       members: household.adultIds
         .map((id) => s.people.find((p) => p.id === id))
         .filter((p) => p !== undefined)

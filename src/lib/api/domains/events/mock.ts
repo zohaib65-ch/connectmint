@@ -1,4 +1,5 @@
 import "server-only";
+import { qrSvg, tokenFor } from "@/lib/api/mock/demo-utils";
 import { featuresForPlan } from "@/lib/entitlements/plans";
 import { localDateInZone } from "@/lib/format/date";
 import type { Session } from "../../contract";
@@ -6,19 +7,8 @@ import { conflict, forbidden, notFound, problem, validation } from "../../errors
 import { accessIn, defineDomainStore, delay } from "../../mock/core";
 import { store } from "../../mock/store";
 import type { EventsApi } from "./contract";
-import {
-  buildEventsSeed,
-  campAllocation,
-  eventCommittees,
-  facilitiesSeed,
-  hash,
-  spendingLimits,
-  tokenFor,
-  type StoredAttendee,
-  type StoredEvent,
-  type StoredRegistration,
-  type StoredRound,
-} from "@/demo-data/events";
+import { campAllocation, eventCommittees, facilitiesSeed, spendingLimits, type StoredAttendee, type StoredEvent, type StoredRegistration, type StoredRound } from "@/demo-data/events";
+import { buildEventsSeed } from "../../mock/seeds/events";
 import type {
   ApprovalView,
   EventDetail,
@@ -32,15 +22,13 @@ import type {
   Stage,
   StageKey,
   Ticket,
-  VenueConflict,
-} from "./types";
+  VenueConflict } from "./types";
 
 /** Rebuilt by Reset demo data. */
 export const eventsDb = defineDomainStore("events", () => ({
   ...buildEventsSeed(Date.now()),
   seq: 1,
-  idempotency: new Map<string, unknown>(),
-}));
+  idempotency: new Map<string, unknown>() }));
 const db = () => eventsDb();
 const nextId = (prefix: string) => `${prefix}_${Date.now().toString(36)}${(db().seq += 1).toString(36)}`;
 const nowIso = () => new Date().toISOString();
@@ -66,8 +54,7 @@ function viewerIn(session: Session, campId: string) {
     coordArea: roles.has("coordinator") ? m?.coordinatorArea : undefined,
     chairOf: new Set(committees.filter((c) => c.chairId === person.id).map((c) => c.id)),
     memberOf: new Set(committees.filter((c) => c.memberIds.includes(person.id)).map((c) => c.id)),
-    facilityApprover: facilitiesSeed.some((f) => f.campId === campId && f.approverIds.includes(person.id)),
-  };
+    facilityApprover: facilitiesSeed.some((f) => f.campId === campId && f.approverIds.includes(person.id)) };
 }
 type Viewer = ReturnType<typeof viewerIn>;
 
@@ -161,8 +148,7 @@ const closesAt = (e: StoredEvent) => e.registrationClosesAt ?? e.startsAt;
 const registrationOpen = (e: StoredEvent) => e.status === "published" && e.registrationRequired && Date.now() < new Date(closesAt(e)).getTime();
 const party = (r: { attendees: { kind: "adult" | "child" }[] }) => ({
   adults: r.attendees.filter((a) => a.kind === "adult").length,
-  children: r.attendees.filter((a) => a.kind === "child").length,
-});
+  children: r.attendees.filter((a) => a.kind === "child").length });
 
 function waitlistPosition(r: StoredRegistration) {
   if (r.status !== "waitlisted") return undefined;
@@ -194,8 +180,7 @@ function toSummary(v: Viewer, e: StoredEvent): EventSummary {
     capacity: e.registrationRequired ? e.capacity : undefined,
     placesLeft: placesLeft(e),
     registrationOpen: registrationOpen(e),
-    viewerRegistration: mine ? { id: mine.id, status: mine.status, waitlistPosition: waitlistPosition(mine) } : undefined,
-  };
+    viewerRegistration: mine ? { id: mine.id, status: mine.status, waitlistPosition: waitlistPosition(mine) } : undefined };
 }
 
 function stagesWithNames(stages: Stage[], e: StoredEvent): Stage[] {
@@ -205,9 +190,7 @@ function stagesWithNames(stages: Stage[], e: StoredEvent): Stage[] {
     decisions: s.decisions.map((d) => ({
       ...d,
       reviewer: ref(d.reviewer.id),
-      committeeName: d.committeeId ? committee(d.committeeId)?.name : undefined,
-    })),
-  }));
+      committeeName: d.committeeId ? committee(d.committeeId)?.name : undefined })) }));
 }
 
 function plannedStages(e: StoredEvent): Stage[] {
@@ -247,16 +230,14 @@ function toDetail(v: Viewer, e: StoredEvent): EventDetail {
             allocation: host?.allocation ?? campAllocation,
             state: b.state,
             reservedAt: b.reservedAt,
-            releasedAt: b.releasedAt,
-          }
+            releasedAt: b.releasedAt }
         : undefined,
     volunteerRoles: e.volunteerRoles.map((r) => ({
       id: r.id,
       name: r.name,
       places: r.places,
       filled: r.signupIds.length,
-      viewerSignedUp: r.signupIds.includes(v.person.id),
-    })),
+      viewerSignedUp: r.signupIds.includes(v.person.id) })),
     stages: round ? stagesWithNames(round.stages, e) : plannedStages(e),
     round: e.rounds.length || 1,
     ownerId: e.ownerId,
@@ -276,10 +257,8 @@ function toDetail(v: Viewer, e: StoredEvent): EventDetail {
       canSeeBudget: showBudget,
       registrationId: mine?.id,
       submittedCurrentRound: round?.submittedBy === v.person.id,
-      isResident: v.isResident,
-    },
-    version: e.version,
-  };
+      isResident: v.isResident },
+    version: e.version };
 }
 
 function toRegistration(r: StoredRegistration): Registration {
@@ -293,8 +272,7 @@ function toRegistration(r: StoredRegistration): Registration {
     attendees: r.attendees.map((a) => ({ attendeeId: a.attendeeId, personId: a.personId, kind: a.kind })),
     party: party(r),
     consentAcceptedAt: r.consentAcceptedAt,
-    version: r.version,
-  };
+    version: r.version };
 }
 
 function consentState(e: StoredEvent, r: StoredRegistration): RegistrationRow["consent"] {
@@ -313,8 +291,7 @@ function toRow(e: StoredEvent, r: StoredRegistration): RegistrationRow {
     waitlistPosition: waitlistPosition(r),
     consent: consentState(e, r),
     checkedIn: { count: r.checkIns.length, total: r.attendees.length },
-    createdAt: r.createdAt,
-  };
+    createdAt: r.createdAt };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -467,8 +444,7 @@ function hostOptions(v: Viewer) {
       name: v.camp.name,
       canPublish: v.coordArea === "social",
       spendingLimit: v.coordArea === "social" ? money : undefined,
-      linkedCommitteeIds: [],
-    });
+      linkedCommitteeIds: [] });
   for (const c of eventCommittees.filter((x) => x.campId === v.camp.id))
     if (hostAllowed(v, { type: "committee", id: c.id }))
       opts.push({
@@ -477,8 +453,7 @@ function hostOptions(v: Viewer) {
         name: c.name,
         canPublish: v.coordArea === "social" && c.id === "cmt_social",
         spendingLimit: v.coordArea === "social" && c.id === "cmt_social" ? money : undefined,
-        linkedCommitteeIds: c.linkedCommitteeIds,
-      });
+        linkedCommitteeIds: c.linkedCommitteeIds });
   return opts;
 }
 
@@ -539,27 +514,6 @@ function promoteWaitlist(e: StoredEvent) {
 // ---------------------------------------------------------------------------------------------------------------
 // QR: a deterministic module pattern of the token (the real backend renders a scannable QR; D-025).
 
-function qrSvg(token: string): string {
-  const n = 25;
-  const cells: string[] = [];
-  const finder = (x: number, y: number) => {
-    const inF = (ox: number, oy: number) => x >= ox && x < ox + 7 && y >= oy && y < oy + 7;
-    for (const [ox, oy] of [[0, 0], [n - 7, 0], [0, n - 7]] as const)
-      if (inF(ox, oy)) {
-        const dx = x - ox;
-        const dy = y - oy;
-        return dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4) ? 1 : 0;
-      }
-    return -1;
-  };
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      const f = finder(x, y);
-      const on = f === -1 ? hash(`${token}:${x}:${y}`) % 2 === 0 : f === 1;
-      if (on) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
-    }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><g fill="#000">${cells.join("")}</g></svg>`;
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Cross-domain reads (calendar, home, wall): published events only.
@@ -582,8 +536,7 @@ export function publishedEvents(campId: string): PublishedEventRef[] {
       official: true,
       householdIds: db()
         .registrations.filter((r) => r.eventId === e.id && r.status === "confirmed")
-        .map((r) => r.householdId),
-    }));
+        .map((r) => r.householdId) }));
 }
 
 export const publishedEvent = (campId: string, eventId: string) => publishedEvents(campId).find((e) => e.id === eventId) ?? null;
@@ -626,8 +579,7 @@ export const eventsMock: EventsApi = {
       items: page.map((e) => toSummary(v, e)),
       nextCursor: offset + limit < list.length ? String(offset + limit) : null,
       viewer: { canCreate, showManaging: canCreate || reviewer },
-      committees: eventCommittees.filter((c) => c.campId === campId).map((c) => ({ id: c.id, name: c.name })),
-    };
+      committees: eventCommittees.filter((c) => c.campId === campId).map((c) => ({ id: c.id, name: c.name })) };
   },
 
   async eventHostOptions(session, campId) {
@@ -673,8 +625,7 @@ export const eventsMock: EventsApi = {
       staffIds: [],
       history: [],
       version: 1,
-      createdAt: nowIso(),
-    };
+      createdAt: nowIso() };
     applyInput(e, input);
     history(e, v.person.id, "Created the draft");
     db().events.push(e);
@@ -696,8 +647,7 @@ export const eventsMock: EventsApi = {
       throw conflict("event_locked", "This event is now in review, so it can't be edited.");
     if (e.version !== version)
       throw problem(412, "version_mismatch", "Changed elsewhere", "Someone else changed this event.", {
-        current: { version: e.version, title: e.title, description: e.description, startsAt: e.startsAt, endsAt: e.endsAt, capacity: e.capacity },
-      });
+        current: { version: e.version, title: e.title, description: e.description, startsAt: e.startsAt, endsAt: e.endsAt, capacity: e.capacity } });
     if (input.hostedBy && !hostAllowed(v, input.hostedBy)) throw problem(403, "out_of_scope", "Not allowed", "You can't create events for that committee.");
     validateDraft(input);
     applyInput(e, input);
@@ -763,8 +713,7 @@ export const eventsMock: EventsApi = {
         submittedAt: nowIso(),
         submittedBy: v.person.id,
         stages: (["committee", "finance", "facility"] as StageKey[]).map((key) => ({ key, state: "skipped", skipReason: skip, decisions: [] })),
-        outcome: "Published directly",
-      });
+        outcome: "Published directly" });
       reserveBudget(e, v.person.id);
     }
     e.status = "published";
@@ -803,8 +752,7 @@ export const eventsMock: EventsApi = {
       decision: input.decision,
       decidedAt: nowIso(),
       ...(comment ? { comment } : {}),
-      ...(committeeId ? { committeeId } : {}),
-    });
+      ...(committeeId ? { committeeId } : {}) });
     if (input.decision === "return") {
       st.state = "returned";
       for (const other of round.stages) if (other !== st && other.state === "in_review") Object.assign(other, { state: "not_started", stoppedBy: stageKey });
@@ -854,9 +802,8 @@ export const eventsMock: EventsApi = {
       budget: detail.budget,
       facilityHold: hold && fac ? { facilityId: fac.id, name: fac.name, startsAt: e.startsAt, endsAt: e.endsAt, state: hold } : undefined,
       closeout: e.closeout ? { ...e.closeout, reconcileUrl: `/c/${v.camp.slug}/finance/reports?tab=closeout&scope=event&scopeId=${e.id}` } : undefined,
-      history: all.slice(0, offset + PAGE).map((h) => ({ id: h.id, occurredAt: h.at, actor: h.actorId === "system" ? { id: "system", name: "ConnectMint" } : ref(h.actorId), action: h.action, reason: h.reason })),
-      historyNextCursor: offset + PAGE < all.length ? String(offset + PAGE) : null,
-    };
+      history: all.slice(0, offset + PAGE).map((h) => ({ id: h.id, occurredAt: h.at, actor: h.actorId === "system" ? { id: "system", name: "CollabMint" } : ref(h.actorId), action: h.action, reason: h.reason })),
+      historyNextCursor: offset + PAGE < all.length ? String(offset + PAGE) : null };
     return view;
   },
 
@@ -940,10 +887,8 @@ export const eventsMock: EventsApi = {
       registration: r ? toRegistration(r) : null,
       eligibleAttendees: {
         adults: (hh?.adultIds ?? []).map((pid) => ({ personId: pid, name: personName(pid) })),
-        childIds: (hh?.children ?? []).map((c) => c.id),
-      },
-      householdId: hh?.id,
-    };
+        childIds: (hh?.children ?? []).map((c) => c.id) },
+      householdId: hh?.id };
   },
 
   async registerForEvent(session, campId, eventId, input, key) {
@@ -985,8 +930,7 @@ export const eventsMock: EventsApi = {
       ...(e.consentRequired ? { consentVersion: e.consentVersion, consentAcceptedAt: nowIso() } : {}),
       ticketToken: tokenFor(id),
       checkIns: [],
-      version: 1,
-    };
+      version: 1 };
     db().registrations.push(r);
     const out = toRegistration(r);
     db().idempotency.set(idem, out);
@@ -1074,9 +1018,7 @@ export const eventsMock: EventsApi = {
         checkedInHouseholds: confirmed.filter((r) => r.checkIns.length > 0).length,
         waitlistedPeople: all.filter((r) => r.status === "waitlisted").reduce((n, r) => n + people(r), 0),
         checkedInPeople: confirmed.reduce((n, r) => n + r.checkIns.length, 0),
-        placesLeft: placesLeft(e) ?? null,
-      },
-    };
+        placesLeft: placesLeft(e) ?? null } };
   },
 
   async eventParticipants(session, campId, eventId, registrationId) {
@@ -1097,8 +1039,7 @@ export const eventsMock: EventsApi = {
         ...(a.kind === "child" && !a.hidden && a.age !== undefined ? { age: a.age } : {}),
         consent,
         consentAt: consent === "given" ? r.consentAcceptedAt : undefined,
-        checkIn: ci ? { id: ci.id, at: ci.at, by: ref(ci.byId) } : undefined,
-      };
+        checkIn: ci ? { id: ci.id, at: ci.at, by: ref(ci.byId) } : undefined };
     });
     return { items };
   },
@@ -1137,8 +1078,7 @@ export const eventsMock: EventsApi = {
         throw conflict("already_checked_in", "Someone on this registration is already checked in.", {
           name: dup.a.hidden ? "A child" : dup.a.name,
           by: personName(dup.c.byId),
-          at: dup.c.at,
-        });
+          at: dup.c.at });
     }
     const at = nowIso();
     const checkedIn = targets.map((a) => {
@@ -1215,8 +1155,6 @@ export const eventsMock: EventsApi = {
       houseNumber: r.houseNumber,
       party: party(r),
       checkedInAt: firstIn?.at,
-      updatedAt: nowIso(),
-    };
+      updatedAt: nowIso() };
     return ticket;
-  },
-};
+  } };
