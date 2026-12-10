@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { navIcons, type NavItem } from "./nav";
 
 /** ⌘K / Ctrl+K. Pages are role-filtered by the nav model; people, events and guide results join in Phase 2. */
@@ -21,28 +21,30 @@ export function CommandSearch({ open, onOpenChange, pages }: { open: boolean; on
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} title="Search" description="Search pages in this community">
-      <CommandInput placeholder="Search pages" />
-      <CommandList>
-        <CommandEmpty>No pages match. Try a shorter word.</CommandEmpty>
-        <CommandGroup heading="Pages">
-          {pages.map((page) => {
-            const Icon = navIcons[page.icon];
-            return (
-              <CommandItem
-                key={page.href}
-                value={page.label}
-                onSelect={() => {
-                  onOpenChange(false);
-                  router.push(page.href);
-                }}
-              >
-                <Icon aria-hidden />
-                {page.label}
-              </CommandItem>
-            );
-          })}
-        </CommandGroup>
-      </CommandList>
+      <Command>
+        <CommandInput placeholder="Search pages" />
+        <CommandList>
+          <CommandEmpty>No pages match. Try a shorter word.</CommandEmpty>
+          <CommandGroup heading="Pages">
+            {pages.map((page) => {
+              const Icon = navIcons[page.icon];
+              return (
+                <CommandItem
+                  key={page.href}
+                  value={page.label}
+                  onSelect={() => {
+                    onOpenChange(false);
+                    router.push(page.href);
+                  }}
+                >
+                  <Icon aria-hidden />
+                  {page.label}
+                </CommandItem>
+              );
+            })}
+          </CommandGroup>
+        </CommandList>
+      </Command>
     </CommandDialog>
   );
 }

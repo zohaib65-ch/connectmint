@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -15,6 +16,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { InitialsAvatar } from "@/components/shared/media/InitialsAvatar";
 import { BrandLogo } from "./BrandLogo";
@@ -63,6 +65,9 @@ export function AppSidebar({
   accountHref: string;
 }) {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+  // Mobile drawer: close after navigating.
+  useEffect(() => setOpenMobile(false), [pathname, setOpenMobile]);
   const all = [...nav.primary, ...nav.tools.flatMap((g) => g.items)];
   const active = activeHref(all, pathname);
   return (
