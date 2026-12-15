@@ -76,7 +76,7 @@ export function LoginForm({ demo = false }: { demo?: boolean }) {
             Demo accounts
           </p>
           <p className="mb-2 text-xs text-muted-foreground">Tap a role to fill in its email and password. Camp admin password: stephanie-admin.</p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid max-h-48 grid-cols-2 gap-2 overflow-y-auto pr-1">
             {RESIDENT_LOGINS.map((acc) => (
               <Button
                 key={acc.role}

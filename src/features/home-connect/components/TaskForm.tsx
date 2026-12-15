@@ -26,6 +26,7 @@ const schema = recurrenceSchema
     assigneeId: z.string().min(1, "Choose who does it."),
     requiresVerification: z.boolean(),
     templateId: z.string(),
+    propertyId: z.string(),
     scope: z.enum(["this", "future"]),
   })
   .superRefine(refineRecurrence);
@@ -44,6 +45,8 @@ export function TaskFormDialog({
   task,
   occurrenceId,
   defaultAssigneeId,
+  properties,
+  defaultPropertyId,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -55,6 +58,9 @@ export function TaskFormDialog({
   task?: TaskSeries;
   occurrenceId?: string;
   defaultAssigneeId?: string;
+  /** M3: a household with properties picks which one the task is for. */
+  properties?: { id: string; name: string }[];
+  defaultPropertyId?: string;
 }) {
   const { exec, busy } = useHcAction();
   const [key] = useState(newKey);
@@ -69,6 +75,7 @@ export function TaskFormDialog({
       assigneeId: task?.assignee.id ?? defaultAssigneeId ?? "",
       requiresVerification: task?.requiresVerification ?? false,
       templateId: task?.checklistTemplateId ?? "",
+      propertyId: task?.propertyId ?? defaultPropertyId ?? properties?.[0]?.id ?? "",
       scope: "future",
     },
   });
@@ -85,6 +92,7 @@ export function TaskFormDialog({
         requiresVerification: v.requiresVerification,
         checklistTemplateId: v.templateId || undefined,
         acknowledgeOutsideHours: acknowledge || undefined,
+        propertyId: properties?.length ? v.propertyId || undefined : undefined,
       };
       const onProblem = (p: { code?: string; detail?: string; errors?: { field: string; message: string }[] }) => {
         if (p.code === "outside_working_hours") {
@@ -94,7 +102,7 @@ export function TaskFormDialog({
         if (p.errors?.length) {
           for (const e of p.errors) {
             const field = e.field.replace(/^(task|patch)\./, "").replace(/^recurrence\./, "");
-            const known: Record<string, keyof Values> = { title: "title", assigneeId: "assigneeId", startDate: "startDate", endDate: "endDate", weekdays: "weekdays", interval: "interval", count: "count", skipDates: "skipDates" };
+            const known: Record<string, keyof Values> = { propertyId: "propertyId", title: "title", assigneeId: "assigneeId", startDate: "startDate", endDate: "endDate", weekdays: "weekdays", interval: "interval", count: "count", skipDates: "skipDates" };
             if (known[field]) form.setError(known[field], { message: e.message });
           }
           return true;
@@ -161,6 +169,7 @@ export function TaskFormDialog({
         ) : null}
         <TextField control={form.control} name="title" label="Task" placeholder="For example, Water the garden" />
         <PersonField control={form.control} name="assigneeId" label="Assigned to" people={options} />
+        {properties && properties.length > 1 ? <SelectField control={form.control} name="propertyId" label="Property" options={properties.map((p) => ({ value: p.id, label: p.name }))} /> : null}
         <TextareaField control={form.control} name="details" label="Details (optional)" rows={3} placeholder="Anything they should know" />
         <RecurrenceFields control={form.control} timeZone={timeZone} people={options} />
         <SwitchField control={form.control} name="requiresVerification" label="Check it when done" description="You’ll verify the work before it counts as finished." />

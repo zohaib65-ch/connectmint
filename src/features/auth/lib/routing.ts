@@ -13,5 +13,8 @@ export async function routeAfterSignIn(session: Session, next: string | null): P
   if (safe) return safe;
   const memberships = await api.memberships(session);
   const active = memberships.filter((m) => m.status !== "suspended" && m.membershipStatus === "active");
+  if (!memberships.length && (await api.myHouseholds(session)).length) return "/homeconnect";
+  // M3 Batch 4: a household staff login (no camp, no household of their own) opens the Staff workspace.
+  if (!memberships.length && (await api.myStaffWorkplaces(session)).length) return "/homeconnect/work";
   return active.length === 1 && memberships.length === 1 ? `/c/${active[0]!.slug}/home` : "/communities";
 }

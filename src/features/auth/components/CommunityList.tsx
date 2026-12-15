@@ -1,11 +1,9 @@
 import { BuildingIcon } from "lucide-react";
-import { PersonPlaceholder } from "@/components/shared/media/InitialsAvatar";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ButtonLink } from "@/components/shared/ButtonLink";
 import { EmptyState } from "@/components/shared/states/EmptyState";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { api, ApiError } from "@/lib/api";
 import { getSession, LAST_CAMP_COOKIE } from "@/lib/auth/session";
@@ -13,7 +11,7 @@ import { roleLabels } from "@/lib/permissions/keys";
 import { verifyPath } from "../lib/next";
 import { MembershipList, type MembershipRow } from "./MembershipList";
 import { RetryError } from "./RetryError";
-import { SignOutButton } from "./SignOutButton";
+import { AccountTopBar } from "@/components/layout/AccountTopBar";
 
 const linkClass = "inline-flex min-h-11 items-center text-primary underline underline-offset-4";
 
@@ -29,7 +27,12 @@ export async function CommunityList() {
     if (e instanceof ApiError && e.status === 401) redirect("/login?next=/communities");
     const requestId = e instanceof ApiError ? e.problem.requestId : undefined;
     return (
-      <RetryError title="We couldn't load your communities" description="Check your connection and try again." requestId={requestId} />
+      <>
+        <AccountTopBar active="communities" user={null} />
+        <main id="main" className="mx-auto w-full max-w-5xl px-4 py-8 md:px-8 lg:py-10">
+          <RetryError title="We couldn't load your communities" description="Check your connection and try again." requestId={requestId} />
+        </main>
+      </>
     );
   }
   const { me, memberships } = data;
@@ -53,48 +56,41 @@ export async function CommunityList() {
   const canSetUp = me.verified && rows.length === 0;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Avatar className="size-12">
-            <AvatarFallback className="bg-secondary font-medium bg-muted">
-              <PersonPlaceholder />
-            </AvatarFallback>
-          </Avatar>
-          <div>
-            <h1 className="text-2xl lg:text-[28px]">Your communities</h1>
-            <p className="text-muted-foreground">{me.name}</p>
-          </div>
+    <>
+      <AccountTopBar active="communities" user={me} />
+      <main id="main" className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 md:px-8 lg:py-10">
+        <div>
+          <h1 className="text-2xl lg:text-[28px]">Your communities</h1>
+          <p className="text-muted-foreground">Camps you belong to, {me.name.split(" ")[0]}.</p>
         </div>
-        <SignOutButton />
-      </div>
-      {rows.length === 0 ? (
-        <EmptyState
-          icon={BuildingIcon}
-          title="Your communities show here"
-          description="You're not part of a community yet. Open the invitation email from your camp, or join with an enrollment code."
-          action={
-            <div className="flex flex-wrap justify-center gap-2">
-              <ButtonLink href="/join">Join with a code</ButtonLink>
-              {canSetUp ? (
-                <ButtonLink href="/setup/organization" variant="outline">
-                  Set up a camp
-                </ButtonLink>
-              ) : null}
-            </div>
-          }
-        />
-      ) : (
-        <>
-          <MembershipList rows={rows} />
-          <Separator />
-          <nav aria-label="More options" className="flex flex-wrap gap-x-6">
-            <Link href="/join" className={linkClass}>
-              Join with a code
-            </Link>
-          </nav>
-        </>
-      )}
-    </div>
+        {rows.length === 0 ? (
+          <EmptyState
+            icon={BuildingIcon}
+            title="Your communities show here"
+            description="You're not part of a community yet. Open the invitation email from your camp, or join with an enrollment code."
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <ButtonLink href="/join">Join with a code</ButtonLink>
+                {canSetUp ? (
+                  <ButtonLink href="/setup/organization" variant="outline">
+                    Set up a camp
+                  </ButtonLink>
+                ) : null}
+              </div>
+            }
+          />
+        ) : (
+          <>
+            <MembershipList rows={rows} />
+            <Separator />
+            <nav aria-label="More options" className="flex flex-wrap gap-x-6">
+              <Link href="/join" className={linkClass}>
+                Join with a code
+              </Link>
+            </nav>
+          </>
+        )}
+      </main>
+    </>
   );
 }

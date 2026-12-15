@@ -4,6 +4,7 @@
 import "server-only";
 import { delay } from "../../mock/core";
 import { store } from "../../mock/store";
+import { standalone } from "../../mock/standalone";
 import { notFound, problem, validation } from "../../errors";
 import type { StoredAttendance } from "../../mock/seeds/home-connect";
 import { addDays } from "@/components/shared/data/calendar-utils";
@@ -37,7 +38,8 @@ import {
 import type { Employer, Occurrence, StaffCalendarItem } from "./types";
 
 const viewer = (w: StaffWho): Viewer => ({ kind: "staff", personId: w.personId });
-const houseOf = (householdId: string) => store().households.find((h) => h.id === householdId)?.houseNumber ?? "";
+// A standalone household has no house number: staff screens show its name instead (see houseLabel in labels.ts).
+const houseOf = (householdId: string) => store().households.find((h) => h.id === householdId)?.houseNumber ?? standalone()?.name(householdId) ?? "";
 
 function todayRecord(staffId: string, date: string): StoredAttendance | undefined {
   return [...hcDb().attendance.values()].find((a) => a.staffId === staffId && a.date === date);

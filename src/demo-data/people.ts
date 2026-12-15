@@ -4,6 +4,7 @@
 import { BRAND } from "@/lib/brand-colors";
 import type { PlanKey } from "@/lib/entitlements/plans";
 import type { RoleKey } from "@/lib/api/types";
+import { householdPeople } from "./households";
 
 export type SeedCamp = {
   id: string;
@@ -807,10 +808,21 @@ export const people: SeedPerson[] = [
       { campId: "camp_juniper", roles: ["camp_admin"] },
     ],
   },
+  // M3 standalone HomeConnect (no camp): src/demo-data/households.ts
+  ...householdPeople,
 ];
 
 /** Account switcher entries (mock mode). Keys match docs/api-contract.md § Staging seed where they overlap. */
 export const demoAccounts: { key: string; personId: string; description: string }[] = [
+  { key: "hcOwner", personId: "u_adjoa", description: "HomeConnect owner, Asante household (no camp, Family plan, 2 properties): Find staff and hiring (Grace at checks, Amelia awaiting consent), payroll, budgets, maintenance, rewards, Household Assistant" },
+  { key: "hcManager", personId: "u_kofi", description: "HomeConnect manager, Asante household: approves bonuses, sees payroll and budgets" },
+  { key: "hcAdult", personId: "u_efua", description: "HomeConnect adult member, Asante household (no staff management, payroll or budgets; uses the Household Assistant)" },
+  { key: "hcTeen", personId: "u_yaw", description: "HomeConnect teen, Asante household (tasks only)" },
+  { key: "hcViewer", personId: "u_abena", description: "HomeConnect viewer, Asante household (read only)" },
+  { key: "hcStaff", personId: "u_lucia", description: "Household staff login, Asante household (Staff workspace: Today, Schedule, Messages, Requests, Profile; offline check-ins and ticks)" },
+  { key: "hcStaffTwo", personId: "u_zsofia", description: "Household staff for two households, Varga and Asante (switch between them in the Staff workspace)" },
+  { key: "hcCampResident", personId: "u_ama", description: "Birch Hollow resident who owns the standalone Osei household: CampConnect sharing (staff times only) and planning around community events" },
+  { key: "hcSecond", personId: "u_petra", description: "HomeConnect owner, Varga household (no camp, Home plan trial; payroll and assistant plan gates; privacy checks)" },
   { key: "resident", personId: "u_noor", description: "Resident and guardian, bus participant, House 214" },
   { key: "volunteerA", personId: "u_karim", description: "Bus volunteer, House 214" },
   { key: "multiRole", personId: "u_daniel", description: "Social committee chair and finance officer" },

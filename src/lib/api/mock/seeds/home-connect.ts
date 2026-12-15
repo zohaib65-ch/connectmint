@@ -23,6 +23,22 @@ import {
   type SeedHcRecurrence,
 } from "@/demo-data/home-connect";
 import { camps, households } from "@/demo-data/people";
+import {
+  seedHouseholds,
+  seedHouseholdStaff,
+  standaloneAttendance,
+  standaloneChecklists,
+  standaloneGroceries,
+  standaloneInventory,
+  standaloneLeave,
+  standaloneLists,
+  standaloneMeals,
+  standaloneOccurrenceState,
+  standaloneTasks,
+  standaloneTemplates,
+} from "@/demo-data/households";
+import { people } from "@/demo-data/people";
+import { standalone } from "../standalone";
 import { addDays, weekStart } from "@/components/shared/data/calendar-utils";
 import type {
   AttendanceRecord,
@@ -52,9 +68,13 @@ import { localDateInZone, zonedToUtc } from "@/lib/format/date";
 
 export const WEEK_STARTS_ON = 1;
 
-const campOfHousehold = (householdId: string) => households.find((h) => h.id === householdId)?.campId ?? "camp_alder";
-export const hcTz = (householdId: string) => camps.find((c) => c.id === campOfHousehold(householdId))?.timeZone ?? "Asia/Dubai";
-export const hcCurrency = (householdId: string) => camps.find((c) => c.id === campOfHousehold(householdId))?.currency ?? "AED";
+const campOfHousehold = (householdId: string) => households.find((h) => h.id === householdId)?.campId;
+/** Standalone households (M3) keep their own time zone and currency; camp households use the camp's. */
+const ownHousehold = (householdId: string) => (campOfHousehold(householdId) ? undefined : seedHouseholds.find((h) => h.id === householdId && !h.campId));
+export const hcTz = (householdId: string) =>
+  ownHousehold(householdId)?.timeZone ?? standalone()?.tz(householdId) ?? camps.find((c) => c.id === (campOfHousehold(householdId) ?? "camp_alder"))?.timeZone ?? "Asia/Dubai";
+export const hcCurrency = (householdId: string) =>
+  ownHousehold(householdId)?.currency ?? standalone()?.currency(householdId) ?? camps.find((c) => c.id === (campOfHousehold(householdId) ?? "camp_alder"))?.currency ?? "AED";
 export const hcToday = (householdId: string, now = Date.now()) => localDateInZone(new Date(now), hcTz(householdId));
 export const hcAt = (householdId: string, date: string, time: string) => zonedToUtc(date, time, hcTz(householdId));
 export const hcWeekStart = (date: string) => weekStart(date, WEEK_STARTS_ON);
@@ -63,6 +83,8 @@ export type StoredStaff = {
   id: string;
   householdId: string;
   personId?: string;
+  /** M3 Batch 4: the account that signs in to the standalone Staff workspace as this staff record. */
+  accountId?: string;
   name: string;
   status: StaffStatus;
   login: LoginState;
@@ -83,6 +105,8 @@ export type StoredTask = {
   leaveRule?: LeaveRule;
   requiresVerification: boolean;
   checklistTemplateId?: string;
+  /** M3: the property the task belongs to (standalone households with properties). */
+  propertyId?: string;
   createdById: string;
   createdAt: string;
   archivedAt?: string;
@@ -152,8 +176,20 @@ function recurrenceOf(r: SeedHcRecurrence, today: string): Recurrence {
   };
 }
 
+/** Builds every staff, task and record list: the camp Lite seed plus the standalone households (M3). */
+const nameOf = (id?: string) => (id ? (people.find((p) => p.id === id)?.name ?? "Household member") : undefined);
+
 export function buildHomeConnectStore() {
   const now = Date.now();
+  const allTasks = [...hcTasks, ...standaloneTasks];
+  const allTemplates = [...hcTemplates, ...standaloneTemplates];
+  const allChecklists = [...hcChecklists, ...standaloneChecklists];
+  const allGroceries = [...hcGroceries, ...standaloneGroceries];
+  const allLists = [...hcLists, ...standaloneLists];
+  const allInventory: (typeof standaloneInventory)[number][] = [...hcInventory, ...standaloneInventory];
+  const allMeals = [...hcMeals, ...standaloneMeals];
+  const allLeave = [...hcLeave, ...standaloneLeave];
+  const allOccurrenceState = [...hcOccurrenceState, ...standaloneOccurrenceState];
   const iso = (householdId: string, d: number, time = "09:00") => hcAt(householdId, addDays(hcToday(householdId, now), d), time);
 
   const members = new Map<string, { householdId: string; personId: string; role: "manager" | "contributor"; version: number }>();
@@ -196,8 +232,42 @@ export function buildHomeConnectStore() {
     });
   }
 
+  // Standalone staff (M3) have no CollabMint account: they're referred to by staff id. "On leave" comes from leave
+  // records, so a seed "on_leave" status is stored as active.
+  for (const s of seedHouseholdStaff) {
+    const today = hcToday(s.householdId, now);
+    const owner = ({ hhs_varga: "Petra Varga", hhs_osei: "Ama Osei" } as Record<string, string>)[s.householdId] ?? "Adjoa Asante";
+    staff.set(s.id, {
+      id: s.id,
+      householdId: s.householdId,
+      accountId: s.account,
+      name: s.name,
+      status: s.status === "on_leave" ? "active" : s.status,
+      login:
+        s.status === "invited"
+          ? { state: "invited", via: s.email ? "email" : "phone", invitedAt: iso(s.householdId, -1, "10:00") }
+          : s.login === "active"
+            ? { state: "active", via: s.email ? "email" : "phone", invitedAt: iso(s.householdId, s.startD, "10:00"), lastSignInAt: iso(s.householdId, -1, "07:52") }
+            : { state: "not_invited" },
+      invite: s.status === "invited" || s.login ? { name: s.name, email: s.email, phone: s.phone } : undefined,
+      employment: {
+        jobRole: s.jobRole,
+        jobTitle: s.jobTitle,
+        employmentType: s.employmentType,
+        startDate: addDays(today, s.startD),
+        endDate: s.endD !== undefined ? addDays(today, s.endD) : undefined,
+        endReason: s.endReason,
+        pay: s.payMonthlyMinor ? { amount: { amountMinor: s.payMonthlyMinor, currency: hcCurrency(s.householdId) }, frequency: "monthly" } : undefined,
+        permissions: s.jobRole === "cook" || s.jobRole === "housekeeper" ? ["request_groceries", "shop", "view_meal_plan"] : [],
+      },
+      schedule: s.schedule,
+      history: [{ id: `${s.id}_h1`, at: iso(s.householdId, s.startD - 3, "11:00"), actor: owner, action: s.status === "invited" ? "Invitation sent" : "Staff added", detail: `Started as ${s.jobTitle ?? s.jobRole}` }],
+      version: 1,
+    });
+  }
+
   const tasks = new Map<string, StoredTask>();
-  for (const t of hcTasks) {
+  for (const t of allTasks) {
     const today = hcToday(t.householdId, now);
     tasks.set(t.id, {
       id: t.id,
@@ -209,6 +279,7 @@ export function buildHomeConnectStore() {
       leaveRule: t.leaveRule,
       requiresVerification: t.requiresVerification,
       checklistTemplateId: t.checklistTemplateId,
+      propertyId: "propertyId" in t ? (t.propertyId as string) : undefined,
       createdById: t.createdById,
       createdAt: iso(t.householdId, t.createdD, "08:00"),
       archivedAt: t.archivedD !== undefined ? iso(t.householdId, t.archivedD, "12:00") : undefined,
@@ -217,10 +288,10 @@ export function buildHomeConnectStore() {
   }
 
   const templates = new Map<string, StoredTemplate>();
-  for (const t of hcTemplates) templates.set(t.id, { id: t.id, householdId: t.householdId, title: t.title, items: t.items, archivedAt: t.archivedD !== undefined ? iso(t.householdId ?? "hh_214", t.archivedD) : undefined, version: 1 });
+  for (const t of allTemplates) templates.set(t.id, { id: t.id, householdId: t.householdId, title: t.title, items: t.items, archivedAt: t.archivedD !== undefined ? iso(t.householdId ?? "hh_214", t.archivedD) : undefined, version: 1 });
 
   const occStates = new Map<string, OccState>();
-  for (const o of hcOccurrenceState) {
+  for (const o of allOccurrenceState) {
     const t = tasks.get(o.taskId)!;
     const date = addDays(hcToday(t.householdId, now), o.d);
     const at = (time: string) => hcAt(t.householdId, date, time);
@@ -229,12 +300,12 @@ export function buildHomeConnectStore() {
     if (o.status === "skipped") timeline.push({ stage: "skipped", actor: by, at: at("07:30"), note: o.note });
     else {
       timeline.push({ stage: "started", actor: by, at: at(o.atTime ?? "09:00") });
-      if (o.sentBack) {
+      if ("sentBack" in o && o.sentBack) {
         timeline.push({ stage: "completed", actor: by, at: at("09:20") });
         timeline.push({ stage: "sent_back", actor: "u_noor", at: at("09:30"), note: "Please wipe the hob as well." });
       }
       if (o.status !== "in_progress") timeline.push({ stage: "completed", actor: by, at: at(o.atTime ?? "09:30") });
-      if (o.status === "verified") timeline.push({ stage: "verified", actor: t.householdId === "hh_e11" ? "u_ingrid" : "u_noor", at: at("19:00") });
+      if (o.status === "verified") timeline.push({ stage: "verified", actor: t.householdId === "hh_e11" ? "u_ingrid" : t.householdId === "hhs_asante" ? "u_adjoa" : "u_noor", at: at("19:00") });
     }
     const ticks: Record<string, Tick> = {};
     const tpl = t.checklistTemplateId ? templates.get(t.checklistTemplateId) : undefined;
@@ -244,7 +315,7 @@ export function buildHomeConnectStore() {
 
   const checklists = new Map<string, StoredChecklist>();
   const runTicks = new Map<string, Record<string, Tick>>();
-  for (const c of hcChecklists) {
+  for (const c of allChecklists) {
     const today = hcToday(c.householdId, now);
     const recurrence = recurrenceOf(c.recurrence, today);
     checklists.set(c.id, {
@@ -265,7 +336,7 @@ export function buildHomeConnectStore() {
 
   const groceries = new Map<string, StoredGrocery>();
   const lists = new Map<string, StoredList>();
-  for (const l of hcLists) {
+  for (const l of allLists) {
     const cur = hcCurrency(l.householdId);
     lists.set(l.id, {
       id: l.id,
@@ -293,7 +364,7 @@ export function buildHomeConnectStore() {
       version: 1,
     });
   }
-  for (const g of hcGroceries) {
+  for (const g of allGroceries) {
     const cur = hcCurrency(g.householdId);
     const today = hcToday(g.householdId, now);
     const mealDate = g.meal ? addDays(today, g.meal.d) : undefined;
@@ -334,7 +405,7 @@ export function buildHomeConnectStore() {
   }
 
   const expenses = new Map<string, StoredExpense>();
-  for (const l of hcLists)
+  for (const l of allLists)
     if (l.expense) {
       const id = `exp_${l.id}`;
       expenses.set(id, { id, householdId: l.householdId, date: addDays(hcToday(l.householdId, now), l.expense.d), store: l.store, listId: l.id, listTitle: l.title, paidBy: l.expense.paidBy, amount: { amountMinor: l.expense.amountMinor, currency: hcCurrency(l.householdId) } });
@@ -342,21 +413,28 @@ export function buildHomeConnectStore() {
     }
 
   const inventory = new Map<string, InventoryEntry & { householdId: string }>();
-  for (const i of hcInventory) inventory.set(i.id, { id: i.id, householdId: i.householdId, name: i.name, quantity: i.quantity, unit: i.unit, location: i.location, lastPurchasedAt: i.lastD !== undefined ? iso(i.householdId, i.lastD, "12:00") : undefined, version: 1 });
+  for (const i of allInventory)
+    inventory.set(i.id, { id: i.id, householdId: i.householdId, name: i.name, quantity: i.quantity, unit: i.unit, location: i.location, lowAt: i.lowAt, lastPurchasedAt: i.lastD !== undefined ? iso(i.householdId, i.lastD, "12:00") : undefined, version: 1 });
 
   const meals = new Map<string, StoredMealPlan>();
   let mealSeq = 0;
-  for (const m of hcMeals) {
+  for (const m of allMeals) {
     const date = addDays(hcToday(m.householdId, now), m.d);
     const ws = hcWeekStart(date);
     const key = `${m.householdId}~${ws}`;
-    const plan = meals.get(key) ?? { householdId: m.householdId, weekStart: ws, entries: [], updatedBy: "Noor Haddad", updatedAt: iso(m.householdId, -2, "20:15"), version: 1 };
+    const plan = meals.get(key) ?? { householdId: m.householdId, weekStart: ws, entries: [], updatedBy: m.householdId === "hhs_asante" ? "Adjoa Asante" : "Noor Haddad", updatedAt: iso(m.householdId, -2, "20:15"), version: 1 };
     plan.entries.push({ id: `me_${++mealSeq}`, date, meal: m.meal, title: m.title, servings: m.servings, notes: m.notes, groceryRequested: Boolean(m.groceryRequested), ingredients: m.ingredients });
     meals.set(key, plan);
   }
 
   const attendance = new Map<string, StoredAttendance>();
-  hcAttendance.forEach((a, n) => {
+  const workedDays = standaloneAttendance.filter((a) => {
+    const s = staff.get(a.staffId)!;
+    const date = addDays(hcToday(s.householdId, now), a.d);
+    const wd = (["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const)[new Date(`${date}T12:00:00Z`).getUTCDay()];
+    return s.schedule.some((x) => x.weekday === wd);
+  });
+  [...hcAttendance, ...workedDays].forEach((a, n) => {
     const s = staff.get(a.staffId)!;
     const date = addDays(hcToday(s.householdId, now), a.d);
     const at = (t?: string) => (t ? hcAt(s.householdId, date, t) : undefined);
@@ -377,7 +455,7 @@ export function buildHomeConnectStore() {
     };
     if (a.corrected) {
       const after = { checkInAt: at(a.corrected.inTime) ?? rec.checkInAt, checkOutAt: at(a.corrected.outTime) ?? rec.checkOutAt };
-      rec.corrections.push({ by: "Noor Haddad", at: hcAt(s.householdId, date, "18:00"), before: { checkInAt: rec.checkInAt, checkOutAt: rec.checkOutAt }, after, reason: a.corrected.reason });
+      rec.corrections.push({ by: nameOf(a.corrected.byId) ?? "Noor Haddad", at: hcAt(s.householdId, date, "18:00"), before: { checkInAt: rec.checkInAt, checkOutAt: rec.checkOutAt }, after, reason: a.corrected.reason });
       rec.checkInAt = after.checkInAt;
       rec.checkOutAt = after.checkOutAt;
     }
@@ -385,7 +463,7 @@ export function buildHomeConnectStore() {
   });
 
   const leave = new Map<string, StoredLeave>();
-  for (const l of hcLeave) {
+  for (const l of allLeave) {
     const s = staff.get(l.staffId)!;
     const today = hcToday(s.householdId, now);
     leave.set(l.id, {
@@ -399,7 +477,7 @@ export function buildHomeConnectStore() {
       reason: l.reason,
       status: l.status,
       createdAt: iso(s.householdId, l.createdD, "19:00"),
-      decidedBy: l.decidedById ? "Noor Haddad" : undefined,
+      decidedBy: nameOf(l.decidedById),
       decidedAt: l.decidedD !== undefined ? iso(s.householdId, l.decidedD, "20:00") : undefined,
       decisionReason: l.decisionReason,
       version: 1,

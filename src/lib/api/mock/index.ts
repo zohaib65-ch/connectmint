@@ -2,9 +2,10 @@
 // and the same 401/403/404/409/422 rules the API enforces. Server-only.
 
 import "server-only";
+import { isStandaloneScope, standalone, STANDALONE_PREFIX } from "./standalone";
 import { busTopicAllowed } from "../domains/bus/mock";
 import { hcTopicAllowed } from "../domains/home-connect/mock";
-import type { CollabMintApi, CoreApi, MockControls } from "../contract";
+import type { CollabMintApi, CoreApi, MockControls, Session } from "../contract";
 import { domainMocks, resetDomainStores } from "../domains/mock";
 import { committeeMembershipOf } from "../domains/committees/mock";
 import { seedCommittees } from "@/demo-data/committees";
@@ -207,7 +208,7 @@ const coreMock: CoreApi = {
   },
   async createUpload(session, campId, input) {
     await delay();
-    memberCamp(session, campId);
+    uploadScope(session, campId);
     // Documents (purpose "document") also take Office, text and CSV files up to 50 MB (DOC-02 upload rules).
     const isDocument = input.purpose === "document";
     const allowed = [
@@ -260,7 +261,7 @@ const coreMock: CoreApi = {
   },
   async completeUpload(session, campId, uploadId) {
     await delay();
-    memberCamp(session, campId);
+    uploadScope(session, campId);
     const upload = store().uploads.get(uploadId);
     if (!upload || upload.campId !== campId) throw notFound();
     if (upload.received === 0)
@@ -315,6 +316,17 @@ const DOCUMENT_TYPES = [
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 ];
 
+/** Uploads belong to a camp, or (M3) to a standalone household addressed as "hh:<householdId>" (members only). */
+function uploadScope(session: Session, scope: string) {
+  if (isStandaloneScope(scope)) {
+    const r = standalone();
+    if (!r) throw notFound();
+    r.who(session, scope.slice(STANDALONE_PREFIX.length));
+    return;
+  }
+  memberCamp(session, scope);
+}
+
 export const mockApi: CollabMintApi = { ...coreMock, ...domainMocks };
 
 export const mockControls: MockControls = {
@@ -323,8 +335,9 @@ export const mockControls: MockControls = {
     return demoAccounts.flatMap((a) => {
       const person = s.people.find((p) => p.id === a.personId);
       const camp = s.camps.find((c) => c.id === person?.memberships[0]?.campId);
-      return person && camp
-        ? [{ key: a.key, name: person.name, email: person.email, description: a.description, campSlug: camp.slug }]
+      // Standalone HomeConnect people (M3) have no camp; their switcher entry opens /h.
+      return person && (camp || !person.memberships.length)
+        ? [{ key: a.key, name: person.name, email: person.email, description: a.description, campSlug: camp?.slug ?? "" }]
         : [];
     });
   },

@@ -25,7 +25,7 @@ type Ctx = { campId: string; detailBase: string; timeZone: string; householdIds:
 
 const LIFECYCLE: TimelineStage[] = ["assigned", "notified", "started", "completed", "verified"];
 
-export function TaskDetailScreen({ ctx, detail, people, templates }: { ctx: Ctx; detail: TaskDetail; people?: HcPerson[]; templates?: ChecklistTemplate[] }) {
+export function TaskDetailScreen({ ctx, detail, people, templates, properties }: { ctx: Ctx; detail: TaskDetail; people?: HcPerson[]; templates?: ChecklistTemplate[]; properties?: { id: string; name: string }[] }) {
   const { task, occurrence: o } = detail;
   const staff = detail.viewer === "staff";
   const [editing, setEditing] = useState(false);
@@ -170,7 +170,7 @@ export function TaskDetailScreen({ ctx, detail, people, templates }: { ctx: Ctx;
       </div>
 
       {editing && people && templates ? (
-        <TaskFormDialog open={editing} onOpenChange={setEditing} campId={ctx.campId} timeZone={ctx.timeZone} today={ctx.today} people={people} templates={templates} task={task} occurrenceId={o.id} />
+        <TaskFormDialog open={editing} onOpenChange={setEditing} campId={ctx.campId} timeZone={ctx.timeZone} today={ctx.today} people={people} templates={templates} task={task} occurrenceId={o.id} properties={properties} />
       ) : null}
     </div>
   );

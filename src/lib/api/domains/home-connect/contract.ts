@@ -5,6 +5,16 @@
 // `key` is the Idempotency-Key, `ifMatch` the record's version.
 import type { Session } from "../../contract";
 import type {
+  AcceptSuggestionInput,
+  GroceryBudgetReport,
+  LeaveBalance,
+  MealSuggestionSet,
+  NutritionInput,
+  NutritionPreference,
+  RecordLeaveInput,
+  RecurringOrder,
+  RecurringOrderInput,
+  Timesheet,
   AddStaffInput,
   AssistantSuggestion,
   AttendanceRecord,
@@ -91,9 +101,9 @@ export interface HomeConnectApi {
   hcOccurrences(
     session: Session,
     campId: string,
-    query: { view: "today" | "upcoming" | "awaiting_verification"; assigneeId?: string; status?: string; recurrence?: string },
+    query: { view: "today" | "upcoming" | "awaiting_verification"; assigneeId?: string; status?: string; recurrence?: string; propertyId?: string },
   ): Promise<{ items: Occurrence[] }>;
-  hcTaskSeries(session: Session, campId: string, query: { view: "series" | "archived"; assigneeId?: string; recurrence?: string; page?: number; pageSize?: number }): Promise<Page<TaskSeries>>;
+  hcTaskSeries(session: Session, campId: string, query: { view: "series" | "archived"; assigneeId?: string; recurrence?: string; propertyId?: string; page?: number; pageSize?: number }): Promise<Page<TaskSeries>>;
   hcCreateTask(session: Session, campId: string, input: TaskInput, key: string): Promise<{ task: TaskSeries; firstOccurrence?: Occurrence }>;
   hcTask(session: Session, campId: string, taskId: string, occurrenceId?: string): Promise<TaskDetail>;
   hcUpdateTask(session: Session, campId: string, taskId: string, patch: TaskPatch, ifMatch: number): Promise<TaskDetail>;
@@ -155,6 +165,25 @@ export interface HomeConnectApi {
   hcCreateHouseRequest(session: Session, campId: string, input: HouseRequestInput, key: string): Promise<HouseRequest>;
   hcUpdateHouseRequest(session: Session, campId: string, requestId: string, input: { status?: HouseRequestStatus; assigneeId?: string | null; note?: string }, ifMatch: number): Promise<HouseRequest>;
   hcAssistantDecision(session: Session, campId: string, suggestionId: string, decision: "accept" | "dismiss", key: string): Promise<{ suggestion: AssistantSuggestion; result?: string }>;
+
+  // ---- Full HomeConnect (M3 Batch 2). Standalone households only: `campId` is the scope "hh:<householdId>" and the
+  // real paths are /households/{householdId}/home-connect/... A camp Lite household gets 423 plan_locked. ----
+  hcGroceryBudgets(session: Session, campId: string, month: string): Promise<GroceryBudgetReport>;
+  hcSetGroceryBudget(session: Session, campId: string, label: string, amountMinor: number): Promise<GroceryBudgetReport>;
+  hcSetInventoryLowAt(session: Session, campId: string, itemId: string, lowAt: number | null, ifMatch: number): Promise<InventoryEntry>;
+  hcRecurringOrders(session: Session, campId: string): Promise<{ items: RecurringOrder[] }>;
+  hcSaveRecurringOrder(session: Session, campId: string, orderId: string | null, input: RecurringOrderInput, ifMatch: number | null, key: string): Promise<RecurringOrder>;
+  hcSetRecurringOrderActive(session: Session, campId: string, orderId: string, active: boolean, ifMatch: number): Promise<RecurringOrder>;
+  /** Adds the order's items to the approved list now and moves the next date on. */
+  hcRunRecurringOrder(session: Session, campId: string, orderId: string, key: string): Promise<{ order: RecurringOrder; added: number }>;
+  hcNutrition(session: Session, campId: string): Promise<{ items: NutritionPreference[] }>;
+  hcSaveNutrition(session: Session, campId: string, personId: string, input: NutritionInput, ifMatch: number): Promise<NutritionPreference>;
+  hcMealSuggestions(session: Session, campId: string, weekStart: string): Promise<MealSuggestionSet>;
+  hcAcceptMealSuggestion(session: Session, campId: string, weekStart: string, input: AcceptSuggestionInput, key: string): Promise<{ plan: MealPlan; groceryItems: number }>;
+  hcTimesheet(session: Session, campId: string, query: { from: string; to: string; staffId?: string }): Promise<Timesheet>;
+  hcLeaveBalances(session: Session, campId: string, year: number): Promise<{ items: LeaveBalance[] }>;
+  /** The household records leave for staff without an account; it then follows the usual approval. */
+  hcRecordLeave(session: Session, campId: string, input: RecordLeaveInput, key: string): Promise<LeaveRequest>;
 
   // ---- Staff workspace (STF-01…06 and the staff side of HCL-05/HCL-08) ----
   staffEmployers(session: Session, campId: string): Promise<{ items: Employer[] }>;

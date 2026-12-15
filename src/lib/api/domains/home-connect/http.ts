@@ -12,7 +12,8 @@ function qs(params: Record<string, string | number | boolean | undefined>): stri
 
 const e = encodeURIComponent;
 const etag = (v: number) => `W/"${v}"`;
-const h = (campId: string) => `/camps/${campId}/home-connect`;
+/** A standalone household (M3) is addressed as "hh:<householdId>" and lives under /households. */
+const h = (campId: string) => (campId.startsWith("hh:") ? `/households/${e(campId.slice(3))}/home-connect` : `/camps/${campId}/home-connect`);
 const m = (campId: string) => `/camps/${campId}/staff/me`;
 const send = <T>(s: Parameters<typeof get>[0], method: string, path: string, body?: unknown, ifMatch?: number, key?: string) =>
   request<T>(s, method, path, body ?? {}, ifMatch !== undefined ? etag(ifMatch) : undefined, key).then((r) => r.data);
@@ -35,9 +36,9 @@ export const homeConnectHttp: HomeConnectApi = {
   hcEndEmployment: (s, c, id, input, key) => send(s, "POST", `${h(c)}/staff/${e(id)}/end-employment`, input, undefined, key),
   hcResendInvitation: (s, c, id) => send(s, "POST", `${h(c)}/staff/${e(id)}/invitation/resend`),
 
-  hcOccurrences: (s, c, q) => get<{ items: Occurrence[] }>(s, `${h(c)}/tasks${qs({ view: q.view, assigneeId: q.assigneeId, status: q.status, recurrence: q.recurrence })}`),
+  hcOccurrences: (s, c, q) => get<{ items: Occurrence[] }>(s, `${h(c)}/tasks${qs({ view: q.view, assigneeId: q.assigneeId, status: q.status, recurrence: q.recurrence, propertyId: q.propertyId })}`),
   hcTaskSeries: (s, c, q) =>
-    get<{ items: TaskSeries[]; total: number }>(s, `${h(c)}/tasks${qs({ view: q.view, assigneeId: q.assigneeId, recurrence: q.recurrence, page: q.page, limit: q.pageSize })}`).then((r) => ({
+    get<{ items: TaskSeries[]; total: number }>(s, `${h(c)}/tasks${qs({ view: q.view, assigneeId: q.assigneeId, recurrence: q.recurrence, propertyId: q.propertyId, page: q.page, limit: q.pageSize })}`).then((r) => ({
       items: r.items,
       total: r.total,
       page: q.page ?? 1,
@@ -103,6 +104,22 @@ export const homeConnectHttp: HomeConnectApi = {
   hcCreateHouseRequest: (s, c, input, key) => send(s, "POST", `${h(c)}/house-requests`, input, undefined, key),
   hcUpdateHouseRequest: (s, c, id, input, v) => send(s, "PATCH", `${h(c)}/house-requests/${e(id)}`, input, v),
   hcAssistantDecision: (s, c, id, decision, key) => send(s, "POST", `${h(c)}/assistant/suggestions/${e(id)}/decision`, { decision }, undefined, key),
+
+  hcGroceryBudgets: (s, c, month) => get(s, `${h(c)}/groceries/budgets${qs({ month })}`),
+  hcSetGroceryBudget: (s, c, label, amountMinor) => send(s, "PUT", `${h(c)}/groceries/budgets/${e(label)}`, { amountMinor }),
+  hcSetInventoryLowAt: (s, c, id, lowAt, v) => send(s, "PATCH", `${h(c)}/groceries/inventory/${e(id)}`, { lowAt }, v),
+  hcRecurringOrders: (s, c) => get(s, `${h(c)}/groceries/recurring`),
+  hcSaveRecurringOrder: (s, c, id, input, v, key) =>
+    id ? send(s, "PUT", `${h(c)}/groceries/recurring/${e(id)}`, input, v ?? undefined, key) : send(s, "POST", `${h(c)}/groceries/recurring`, input, undefined, key),
+  hcSetRecurringOrderActive: (s, c, id, active, v) => send(s, "PATCH", `${h(c)}/groceries/recurring/${e(id)}`, { active }, v),
+  hcRunRecurringOrder: (s, c, id, key) => send(s, "POST", `${h(c)}/groceries/recurring/${e(id)}/run`, {}, undefined, key),
+  hcNutrition: (s, c) => get(s, `${h(c)}/nutrition`),
+  hcSaveNutrition: (s, c, id, input, v) => send(s, "PUT", `${h(c)}/nutrition/${e(id)}`, input, v),
+  hcMealSuggestions: (s, c, w) => get(s, `${h(c)}/meal-plans/${w}/suggestions`),
+  hcAcceptMealSuggestion: (s, c, w, input, key) => send(s, "POST", `${h(c)}/meal-plans/${w}/suggestions/accept`, input, undefined, key),
+  hcTimesheet: (s, c, q) => get(s, `${h(c)}/timesheets${qs(q)}`),
+  hcLeaveBalances: (s, c, year) => get(s, `${h(c)}/leave-balances${qs({ year })}`),
+  hcRecordLeave: (s, c, input, key) => send(s, "POST", `${h(c)}/leave-requests`, input, undefined, key),
 
   staffEmployers: (s, c) => get(s, `${m(c)}/employers`),
   staffWorkspace: (s, c, householdId) => get(s, `${m(c)}/workspace${qs({ householdId })}`),

@@ -268,7 +268,7 @@ Also used, defined elsewhere: cross-cutting auth, `/me`, memberships, uploads; a
 finance `GET/PATCH /camps/{campId}/finance/settings`; school `GET /camps/{campId}/school`; account fragment privacy,
 children visibility, interests, household and corrections; directory `GET /camps/{campId}/households/{householdId}/children`.
 Cross-cutting extensions assumed: `POST /invitations/{token}/accept` 409 `account_exists`; `POST /enrollment-codes/redeem`
-409 `already_member` and 422 on `houseNumber`; `Membership.status` includes `pending_verification`.
+409 `member_exists` and 422 on `houseNumber`; `Membership.status` includes `pending_verification`.
 
 ## Home, Explore, Calendar, Notifications
 
@@ -372,7 +372,7 @@ Shapes used below:
 | GET | `/camps/{campId}/households/{householdId}/children` | — (`Cache-Control: no-store`) | `{ items: [{ id, firstName, age }] }`. Only children whose guardian approved visibility for the caller's role. Ages in whole years, never a date of birth | 403 `forbidden` (not authorised; the UI hides the section) | DIR-05, EVT-03 |
 | GET | `/camps/{campId}/directory/groups` | `?q&kind=group\|committee&category&page&limit` | `{ items: [{ type: "group" \| "committee", id, name, description?, avatarUrl?, category?, visibility: "public" \| "private", memberCount, viewerStatus: "none" \| "member" \| "pending" \| "invited" }], page, total, facets: { categories: [{ key, label }] } }`. Invite-only groups appear only for their members | 403 `forbidden` (non-RES) | DIR-03 |
 | GET | `/camps/{campId}/me/invite-targets` | `?forPersonId` | `{ items: [{ type: "group" \| "committee" \| "event", id, name }] }`: groups where the caller is `GAD`, committees with `members.manage`, and the caller's published events | — | DIR-04 |
-| POST | `/camps/{campId}/directory/people/{personId}/invites` | `{ targetType: "group" \| "committee" \| "event", targetId, note? (≤ 300) }` + `Idempotency-Key` | `201 { id, status: "sent" }` | 403 `invites_off`, `forbidden` (target not manageable); 409 `already_member`, `already_invited`; 429 | DIR-04 |
+| POST | `/camps/{campId}/directory/people/{personId}/invites` | `{ targetType: "group" \| "committee" \| "event", targetId, note? (≤ 300) }` + `Idempotency-Key` | `201 { id, status: "sent" }` | 403 `invites_off`, `forbidden` (target not manageable); 409 `member_exists`, `already_invited`; 429 | DIR-04 |
 | POST | `/camps/{campId}/introductions` | `{ toPersonId, note (10–300) }` + `Idempotency-Key` | `201 { id, status: "pending" }` | 403 `introductions_off`, `minor_restricted`; 409 `duplicate` (one already pending), `cooldown` (with `retryAfter` date); 429 | DIR-04 |
 
 Uses from other modules:
@@ -491,7 +491,7 @@ Shared shapes:
 | PATCH | `{c}` | `If-Match`. Any `POST` field except `initialMemberIds`, plus `status?: "active" \| "paused" \| "archived"` and `statusReason?` (required when `status` changes) | `Committee` | 403 `forbidden`, `out_of_scope`, `chair_assign_forbidden` (chair change without `committee.chair.assign`), `unarchive_admin_only`; 409 `name_taken`, `has_subcommittees`; 412; 422; 423 `plan_locked` | COM-04 |
 | GET | `{c}/dashboard` | — | `{ counts: { members, openProjects, overdueTasks, upcomingEvents }, nextMeeting?: Meeting }` | 403 (non-member of a private committee) | COM-03 |
 | GET | `{c}/activity` | `?cursor&limit` | `{ items: { id, type, actor: PersonRef, summary, link: { kind, id }, occurredAt }[], nextCursor }` | 403 | COM-03 |
-| POST | `{c}/join` | — | `201 Member` | 403 `not_verified`, `private_committee`; 409 `already_member`, `committee_paused` | COM-01, COM-03 |
+| POST | `{c}/join` | — | `201 Member` | 403 `not_verified`, `private_committee`; 409 `member_exists`, `committee_paused` | COM-01, COM-03 |
 | POST | `{c}/leave` | — | `204` | 409 `last_chair` | COM-03, COM-05 |
 | POST | `{c}/membership-requests` | `{ message? }` (max 500) | `201 { requestId, status: "pending", createdAt }` | 403 `not_verified`; 409 `request_pending`, `already_member`, `committee_paused` | COM-01, COM-03 |
 | DELETE | `{c}/membership-requests/mine` | — | `204` | 409 `already_decided` | COM-01, COM-03 |
@@ -1779,6 +1779,50 @@ Shapes:
 | GET | `/camps/{campId}/billing/invoices/{invoiceId}/download` | — | `{ url, expiresAt }` (short-lived PDF link) | 403, 410 `link_expired` | BIL-03 |
 | POST | `/camps/{campId}/billing/invoices/{invoiceId}/payment-session` | `{ returnPath }` | `{ url, expiresAt }` | 403, 409 `conflict` (already paid or void) | BIL-03 |
 
+## Standalone HomeConnect
+
+Milestone 3. A household is reachable without a camp. Every endpoint checks membership first: a person who isn't a
+member gets 404 `not_found` (never 403), so a URL doesn't reveal that a household exists. Role checks return 403
+`forbidden` with a reason; features the plan lacks return 423 `plan_locked` with `feature`; plan limits return 409
+`property_limit` or `staff_limit`. Mutations send `Idempotency-Key`; edits send `If-Match` (412 on a stale version).
+Money is `{ amountMinor, currency }`.
+
+Shapes:
+
+- `Household` — `{ id, name, timeZone, currency, origin: "standalone" | "camp_lite", camp?: { name, slug, houseNumber }, upgradedOn?, subscription: { plan: "lite" | "home" | "family" | "estate", status, interval?, price?, renewsOn?, trialEndsOn?, paymentMethod?, limits: { properties, staff }, version }, features: string[], viewer: { personId, name, role, permissions: string[] }, counts, version }`
+- `FamilyMember` — `{ personId, name, email?, relation?, role: "owner" | "manager" | "adult" | "teen" | "viewer", status: "active" | "invited", isSelf, version }`
+- `RolePermissions` — `{ role, permissions: string[], editable, memberCount }`
+- `Property` — `{ id, name, kind: "primary" | "holiday" | "rental" | "other", city, primary, staffIds, taskCount, version }`
+- `HouseholdStaff` — `{ id, name, jobRole, jobTitle?, employmentType, status: "invited" | "active" | "on_leave" | "ended", startDate, endDate?, endReason?, leaveUntil?, pay?, email?, phone?, propertyIds, schedule, documents?, source: "lite" | "full", version }` (`pay` only with `payroll.view` and the payroll feature; `documents` only with the documents feature)
+- `UpgradePreview` — `{ householdId, kept: { label, count, examples }[], camp?, plans: HouseholdPlanOption[] }`
+
+| Method | Path | Request | Response | Errors | Screens |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/households` | — | `HouseholdListItem[]` (households the caller belongs to) | 401 | HCS-01 |
+| POST | `/households` | `{ name, timeZone, currency }`; Idempotency-Key | `Household` (14-day Family trial started) | 422 | HCS-03 |
+| GET | `/households/{id}` | — | `Household` | 404 | all |
+| GET | `/households/{id}/members` | — | `FamilyMember[]` | 404 | HCS-04 |
+| POST | `/households/{id}/members` | `{ name, email, relation?, role }`; Idempotency-Key | `FamilyMember` | 403, 409 `member_exists`, 422, 423 | HCS-03, HCS-04 |
+| PATCH | `/households/{id}/members/{personId}` | `{ role }`; If-Match | `FamilyMember` | 403, 412, 423 | HCS-04 |
+| GET | `/households/{id}/roles` | — | `RolePermissions[]` | 404 | HCS-04 |
+| PUT | `/households/{id}/roles/{role}` | `{ permissions }` | `RolePermissions` | 403, 422 (owner-only permission), 423 `hc.roles` | HCS-04 |
+| GET | `/households/{id}/properties` | — | `Property[]` | 404 | HCS-08 |
+| POST | `/households/{id}/properties` | `{ name, kind, city }`; Idempotency-Key | `Property` | 403, 409 `property_limit`, 422, 423 `hc.multi_property` | HCS-03, HCS-08 |
+| GET | `/households/{id}/tasks` | `?property` | `HouseholdTask[]` | 404 | HCS-08 |
+| PATCH | `/households/{id}/tasks/{taskId}` | `{ propertyId }`; If-Match | `HouseholdTask` | 403, 412, 422, 423 | HCS-08 |
+| GET | `/households/{id}/staff` | — | `HouseholdStaff[]` | 404 | HCS-05 |
+| POST | `/households/{id}/staff` | `{ name, jobRole, employmentType, email?, phone?, propertyIds }`; Idempotency-Key | `HouseholdStaff` (invited) | 403, 409 `staff_limit`, 422, 423 | HCS-03, HCS-05 |
+| GET | `/households/{id}/staff/{staffId}` | — | `HouseholdStaff` | 404 | HCS-06 |
+| PATCH | `/households/{id}/staff/{staffId}` | `{ jobRole?, jobTitle?, employmentType?, schedule?, propertyIds?, status?, leaveUntil?, endReason? }`; If-Match | `HouseholdStaff` | 403, 409 `staff_ended`, 412, 422, 423 | HCS-06, HCS-08 |
+| GET | `/households/{id}/staff/{staffId}/messages` | — | `StaffMessage[]` | 403, 404 | HCS-06 |
+| POST | `/households/{id}/staff/{staffId}/messages` | `{ body }`; Idempotency-Key | `StaffMessage` | 403, 409 `staff_ended`, 422 | HCS-06 |
+| GET | `/households/{id}/billing` | — | `{ subscription, plans, invoices }` | 403 (not owner) | HCS-02 |
+| GET | `/households/{id}/billing/invoices` | — | `Invoice[]` | 403 | HCS-02 |
+| POST | `/households/{id}/billing/checkout` | `{ plan, interval, returnUrl }` | `{ url }` (hosted provider page) | 403, 409 `upgrade_required`, `over_limit` | HCS-02 |
+| POST | `/households/{id}/billing/checkout/complete` | `{ sessionId, outcome }` (provider webhook in real mode) | `Subscription` | 403, 404 | HCS-02 |
+| GET | `/households/{id}/upgrade` | — | `UpgradePreview` | 403, 409 `not_lite` | HCS-07 |
+| POST | `/households/{id}/upgrade` | `{ plan, interval, returnUrl }`; Idempotency-Key | `Household` (same id, trial started) | 403, 409 `not_lite`, `already_upgraded`, 422 | HCS-07 |
+
 ## Platform console
 
 Platform-role only (403 `forbidden` for everyone else). These paths are not camp-scoped. Responses contain tenant
@@ -1862,4 +1906,111 @@ Shapes:
   Present only when the camp setting is on, the route allows ETA and an on-duty volunteer or personnel consented
   (`PUT /me/consents/bus_eta`) and is sharing. The mock counts down from the post and refreshes the board once a
   minute while sharing.
+
+
+## Full HomeConnect for standalone households (M3 Batch 2)
+
+Every Lite HomeConnect endpoint is also served under `/households/{id}/home-connect/...`. New endpoints (camp
+households get `423` for these):
+
+- `GET /households/{id}/home-connect/grocery-budgets?month=` · `PUT .../grocery-budgets/{category}`
+- `PATCH .../inventory/{itemId}` with `lowAt`
+- `GET|POST .../recurring-orders` · `PUT .../recurring-orders/{id}` · `POST .../recurring-orders/{id}/(pause|resume|run)`
+- `GET .../nutrition` · `PUT .../nutrition/{personId}`
+- `GET .../meal-suggestions?week=` · `POST .../meal-suggestions/{id}/accept` (`423` without `hc.ai`)
+- `GET .../timesheet?from=&to=&staffId=` · `GET .../leave-balances?year=` · `POST .../leave` (record leave)
+- Tasks accept `propertyId` on create, update and list filters.
+- Staff documents: `POST /households/{id}/staff/{staffId}/documents` (`uploadId`, `name`, `kind`, `expiresOn?`;
+  needs `Idempotency-Key`) · `DELETE /households/{id}/staff/{staffId}/documents/{documentId}` (`If-Match`).
+
+## Household operations (M3 Batch 3)
+
+Standalone households only (a Lite household gets `423 plan_locked` with `feature: "hc.core"`). 404 to non-members,
+403 with a reason when the family role lacks the permission, `412` on a stale `If-Match`, writes take an
+`Idempotency-Key`. Money is in minor units in the household currency.
+
+- Payroll (`payroll.view`, `423` without `hc.payroll`): `GET /households/{id}/payroll` →
+  `{ salaries, withoutSalary, periods, history }` · `GET .../payroll/periods/{periodId}` →
+  `PayPeriod { lines: PayLine[] }` · `PUT .../payroll/salaries/{staffId}` (`basis`, `rateMinor`, `period`,
+  `overtimeMultiplier`, `standardHoursPerWeek`, `effectiveFrom`; version 0 creates) · `POST .../payroll/periods`
+  `{ from, to }` (≤ 31 days; 409 `period_overlap`, 409 `open_period` when two drafts are open) ·
+  `POST .../periods/{id}/lines/{staffId}/adjustments` `{ kind: bonus|deduction|advance, label, amountMinor }` ·
+  `DELETE .../adjustments/{adjustmentId}` · `POST .../periods/{id}/approve` (freezes the figures; 409 `too_early`,
+  `empty_period`, `negative_net`) · `POST .../lines/{staffId}/payment` `{ status: paid|failed, paidOn, method,
+  reference?, receipt?: { uploadId, name } }` (409 `not_approved`, `already_paid`). Drafts are recalculated on read:
+  hourly base = hours × rate; salary base = monthly rate (prorated for part months and start/end dates); overtime =
+  hours over the standard weekly hours × hourly rate × multiplier; net = base + overtime + bonuses − deductions −
+  advances. A period is `paid` when every line is paid.
+- Budgets (`budgets.view`): `GET /households/{id}/budgets?month=` → `{ categories: { category, budget, actual }[],
+  history }` · `PUT .../budgets/{category}` `{ amountMinor }` · `GET .../spending?from=&to=` (≤ 366 days) →
+  `{ entries, byCategory, byProperty, byMonth, total }` · `POST .../spending` (`utilities` or `other` bills only).
+  Actuals: groceries = the grocery Budgets figure per month; staff = net of paid pay lines on their paid date (without
+  `payroll.view`, one total per period, never per person); maintenance = job costs; utilities/other = bills.
+- Maintenance (members read; `properties.manage` writes): `GET /households/{id}/maintenance` →
+  `{ schedules, jobs, vendors, staff, properties }`. Schedule `state`: `overdue`, `due_soon` (within
+  `remindDaysBefore`), `scheduled`, `paused`. `POST|PATCH .../maintenance/schedules[/{id}]` ·
+  `POST .../schedules/{id}/complete` `{ date, assignee?, costMinor?, notes? }` (logs a job, next due = one interval
+  after the done date) · `POST .../maintenance/jobs` (one-off) · `POST|PATCH .../vendors[/{id}]` (phone or email
+  required) · `PATCH .../vendors/{id} { archived }` (409 `vendor_in_use` while assigned to an active schedule).
+- Rewards (`staff.manage`): `GET /households/{id}/rewards` → `{ rules, candidates, bonuses, points, awards, staff,
+  canApprove }` · `POST|PATCH .../rewards/rules[/{id}]` · `POST .../rewards/awards { ruleId, staffId, note? }` (adds a
+  HomeConnect recognition; a rule with a bonus also creates a pending bonus) · `POST .../rewards/bonuses` ·
+  `POST .../rewards/bonuses/{id}/decision { decision, reason?, version }` (needs `payroll.view` too; approved bonuses
+  join the draft period covering today, or the next period created).
+- Household Assistant (`423` without `hc.ai`): `GET /households/{id}/assistant` → `{ suggestions, reminders,
+  basedOn }` · `POST .../assistant/ask { prompt }` → `{ text, proposals[], refusal? }` · `POST .../assistant/apply
+  { proposal }` (only a proposal the server made for this household, once; 409 `already_applied`) ·
+  `PATCH .../assistant/reminders/{id} { done }`. Requests to hire, dismiss or change staff schedules return a
+  `refusal` with a link and no proposals.
+- Staff login: `POST /households/{id}/staff/{staffId}/login-invite { via: email|phone, email?, phone? }` (sends or
+  resends; 409 `already_active`, `staff_ended`). `HouseholdStaff.login` = `{ state: not_invited|invited|active, via?,
+  invitedAt?, lastSignInAt? }`.
+
+## Staff hiring, Staff workspace and CampConnect (M3 Batch 4)
+
+New family permissions, `maintenance.view` and `assistant.use`, appear in `GET/PUT /households/{id}/roles`.
+`GET /households/{id}/maintenance` needs `maintenance.view`; writing also needs `properties.manage`. The assistant
+endpoints need `assistant.use`. `HouseholdStaff.pay` is removed; pay is read from `GET /households/{id}/payroll`.
+
+- **Hiring** (`staff.manage`, `423` without `hc.roles`). Everything is household-private.
+  - `GET /households/{id}/hiring/directory?q=&role=&availability=&provider=` → `{ items: WorkerListing[], providers,
+    total }`, from authorized providers only. A `WorkerListing` has no contact details or reference names. Its
+    `application?` is this household's own record only.
+  - `GET .../hiring/listings/{listingId}` (404 when the provider isn't authorized).
+  - `GET .../hiring/applications` → `ApplicationSummary[]` · `GET .../applications/{id}` → `Application`. `contact`
+    is present only after consent; `checks`, `notes` and `history` are never visible to another household.
+  - `POST .../listings/{listingId}/contact { message }` (409 `already_open`).
+  - Stage actions (If-Match; 409 `wrong_stage` or `closed`):
+    - `POST .../applications/{id}/consent { decision: granted|declined }`
+    - `PUT .../interview { date, time, mode, location? }`
+    - `POST .../interview/result { outcome, notes? }`: a pass creates checks from the candidate's references and
+      qualifications.
+    - `POST .../checks/{checkId} { status: verified|failed, detail }`
+    - `POST .../offer { jobRole, employmentType, startDate, payMinor, payPer: hour|month, propertyIds }` (409
+      `checks_incomplete`)
+    - `POST .../offer/answer { decision }`
+    - `POST .../assign` → `{ application, staffId }` (409 `staff_limit`)
+    - `POST .../close`
+  - `POST .../notes { body }`.
+- **Staff workspace.** The caller is the staff member, not a family member.
+  - `GET /me/staff-workplaces` → `StaffWorkplace[]` (one per household; `status` is active, on_leave or ended).
+  - `GET /households/{id}/me/staff-profile` → `{ workplace, startDate, schedule, properties, email?, phone?,
+    employers }`.
+  - `GET|POST /households/{id}/me/messages` → `{ employers, messages }`. Only family members whose role includes
+    `staff.message` are employers; with none, `POST` returns 403. The response is 404 if the account doesn't work
+    there and 403 once the work has ended.
+  - The existing HomeConnect staff endpoints (`staffWorkspace`, check-in and check-out, checklist ticks, tasks,
+    calendar, groceries, leave, recognition) accept the household scope `hh:{householdId}` for standalone staff.
+- **CampConnect** (standalone households only; 409 `camp_household` for a Lite household).
+  - `GET /households/{id}/campconnect` → `{ connection, eligibleCamps, canManage, preview, history }`. `preview` is
+    exactly what the camp receives for the next 14 days.
+  - Writes need `members.manage` and that the caller is an active resident of that camp (403 otherwise):
+    - `POST /households/{id}/campconnect { campId, shares }` (409 `already_connected`)
+    - `PUT .../campconnect/shares { shares }` (If-Match)
+    - `DELETE .../campconnect` (If-Match)
+  - `shares` is a subset of `staff_schedule_times`, `staff_names` and `staff_leave`. Names and leave need
+    `staff_schedule_times` (422 `needs_times`).
+  - `GET .../campconnect/coordination?from=` (`staff.manage`; 409 `not_connected`) → 14 days of `{ shifts, events }`
+    plus `clashCount`.
+  - Backend request: the camp calendar reads the same shared feed, `GET /camps/{campId}/households/{houseId}/shared`.
 

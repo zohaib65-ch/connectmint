@@ -43,6 +43,7 @@ const taskInput = z.object({
   requiresVerification: z.boolean(),
   checklistTemplateId: id.optional(),
   acknowledgeOutsideHours: z.boolean().optional(),
+  propertyId: id.optional(),
 });
 const scheduleDays = z.array(z.object({ weekday: wd, start: time, end: time })).max(7);
 const permission = z.enum(["request_groceries", "shop", "view_meal_plan"]);
@@ -274,3 +275,56 @@ export const staffTransitionAction = async (input: unknown) =>
   );
 export const staffTickTaskItemAction = async (input: unknown) =>
   run(camp.extend({ key, taskId: id, occurrenceId: id, itemId: id, tick }), input, (d, s) => api.staffTickTaskItem(s, d.campId, d.taskId, d.occurrenceId, d.itemId, d.tick, d.key));
+
+// ---- Full HomeConnect (M3 Batch 2): `campId` is the standalone scope "hh:<householdId>" ----
+const label = z.string().trim().min(1, "Enter a name.").max(40);
+const tags = z.array(z.string().trim().min(1).max(40)).max(12, "Use up to 12 entries.");
+export const setGroceryBudgetAction = async (input: unknown) =>
+  run(camp.extend({ label, amountMinor: z.number().int().min(0, "Enter zero or more.").max(100_000_000) }), input, (d, s) => api.hcSetGroceryBudget(s, d.campId, d.label, d.amountMinor));
+export const setInventoryLowAtAction = async (input: unknown) =>
+  run(camp.extend({ entryId: id, version: ver, lowAt: z.number().min(0).max(9999).nullable() }), input, (d, s) => api.hcSetInventoryLowAt(s, d.campId, d.entryId, d.lowAt, d.version));
+const orderInput = z.object({
+  title: z.string().trim().min(1, "Enter a name.").max(60),
+  store: z.string().max(60).optional(),
+  every: z.enum(["week", "two_weeks", "month"]),
+  weekday: wd.optional(),
+  nextDate: date,
+  shopperId: id,
+  items: z
+    .array(z.object({ name: z.string().trim().min(1, "Enter the item.").max(80), quantity: z.number().positive("Enter a quantity.").max(9999), unit, category, budgetLabel: z.string().max(40).optional(), estimatedMinor: z.number().int().min(0).max(10_000_000).optional() }))
+    .min(1, "Add at least one item.")
+    .max(40),
+});
+export const saveRecurringOrderAction = async (input: unknown) =>
+  run(camp.extend({ key, orderId: id.nullable(), version: ver.nullable(), order: orderInput }), input, (d, s) => api.hcSaveRecurringOrder(s, d.campId, d.orderId, d.order, d.version, d.key));
+export const setRecurringOrderActiveAction = async (input: unknown) =>
+  run(camp.extend({ orderId: id, version: ver, active: z.boolean() }), input, (d, s) => api.hcSetRecurringOrderActive(s, d.campId, d.orderId, d.active, d.version));
+export const runRecurringOrderAction = async (input: unknown) => run(camp.extend({ key, orderId: id }), input, (d, s) => api.hcRunRecurringOrder(s, d.campId, d.orderId, d.key));
+export const saveNutritionAction = async (input: unknown) =>
+  run(camp.extend({ personId: id, version: ver, diets: tags, allergies: tags, dislikes: tags, notes: z.string().max(300).optional() }), input, (d, s) =>
+    api.hcSaveNutrition(s, d.campId, d.personId, { diets: d.diets, allergies: d.allergies, dislikes: d.dislikes, notes: d.notes }, d.version),
+  );
+export const acceptMealSuggestionAction = async (input: unknown) =>
+  run(
+    camp.extend({
+      key,
+      weekStart: date,
+      suggestion: z.object({
+        suggestionId: z.string().min(1).max(200),
+        date,
+        meal: z.enum(["breakfast", "lunch", "dinner", "snack"]),
+        title: z.string().trim().min(1, "Enter the dish.").max(80),
+        servings: z.number().int().min(1, "Enter 1 to 50.").max(50, "Enter 1 to 50."),
+        ingredients: z.array(ingredient).max(30),
+        addToGroceries: z.boolean(),
+      }),
+    }),
+    input,
+    (d, s) => api.hcAcceptMealSuggestion(s, d.campId, d.weekStart, d.suggestion, d.key),
+  );
+export const recordLeaveAction = async (input: unknown) =>
+  run(
+    camp.extend({ key, leave: z.object({ staffId: id, type: z.enum(["annual", "sick", "unpaid", "other"]), startDate: date, endDate: date, partOfDay: z.enum(["full", "morning", "afternoon"]), reason: z.string().max(300).optional() }) }),
+    input,
+    (d, s) => api.hcRecordLeave(s, d.campId, d.leave, d.key),
+  );

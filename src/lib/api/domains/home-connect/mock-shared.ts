@@ -6,6 +6,7 @@ import type { Session } from "../../contract";
 import { forbidden, notFound, problem } from "../../errors";
 import { accessIn, defineDomainStore } from "../../mock/core";
 import { emit, store } from "../../mock/store";
+import { isStandaloneScope, standalone, STANDALONE_PREFIX, type StandaloneWho } from "../../mock/standalone";
 import {
   buildHomeConnectStore,
   hcAt,
@@ -75,10 +76,37 @@ export type HouseholdWho = {
   tz: string;
   today: string;
   currency: string;
+  /** Set for a standalone household (M3): its family permissions and plan features. */
+  standalone?: StandaloneWho;
 };
+
+/** Household adults who can be assigned work: the camp household's adults, or a standalone household's family. */
+export function householdAdults(householdId: string): string[] {
+  const h = store().households.find((x) => x.id === householdId);
+  return h ? h.adultIds : (standalone()?.adults(householdId) ?? []);
+}
 
 /** Verified adults of the caller's own household only (rules 1–3). Admins without a household role are denied. */
 export function householdWho(session: Session, campId: string): HouseholdWho {
+  if (isStandaloneScope(campId)) {
+    const r = standalone();
+    if (!r) throw notFound();
+    const w = r.who(session, campId.slice(STANDALONE_PREFIX.length));
+    return {
+      personId: w.personId,
+      name: w.name,
+      campId,
+      householdId: w.householdId,
+      houseNumber: "",
+      role: w.manager ? "manager" : "contributor",
+      manager: w.manager,
+      premium: w.features.includes("hc.ai"),
+      tz: w.tz,
+      today: w.today,
+      currency: w.currency,
+      standalone: w,
+    };
+  }
   const { person, camp, access, features } = planCheck(campId, session);
   const m = person.memberships.find((x) => x.campId === campId)!;
   const household = store().households.find((h) => h.id === m.householdId);
@@ -115,6 +143,16 @@ export type StaffWho = { personId: string; name: string; campId: string; tz: str
 const isActive = (s: StoredStaff, today: string) => s.status === "active" && (!s.employment.endDate || s.employment.endDate > today);
 
 export function staffWho(session: Session, campId: string): StaffWho {
+  // Standalone (M3 Batch 4): one household per scope. The account's staff record in it acts as the person, because
+  // that household's tasks, checklists and leave refer to its staff by staff id.
+  if (isStandaloneScope(campId)) {
+    const householdId = campId.slice(STANDALONE_PREFIX.length);
+    const a = standalone()?.staffAccount(session, householdId);
+    if (!a) throw notFound();
+    const s = hcDb().staff.get(a.staffId)!;
+    const ended = s.status === "ended" || (s.employment.endDate !== undefined && s.employment.endDate <= a.today);
+    return { personId: s.id, name: a.name, campId, tz: a.tz, today: a.today, employments: ended || s.status !== "active" ? [] : [s], ended: ended ? [s] : [] };
+  }
   const { person, camp, access } = planCheck(campId, session);
   if (!access.permissions.some((p) => p.key === "staff.workspace")) throw forbidden(STAFF_ONLY);
   const today = localDateInZone(new Date(), camp.timeZone);
@@ -154,8 +192,7 @@ export function activeStaff(householdId: string): StoredStaff[] {
 
 /** A household adult or a staff member of this household (by person id, or staff id for invitations). */
 export function personRef(householdId: string, id: string): PersonRef {
-  const h = store().households.find((x) => x.id === householdId);
-  if (h?.adultIds.includes(id)) return { id, name: store().people.find((p) => p.id === id)?.name ?? "Household member", kind: "member" };
+  if (householdAdults(householdId).includes(id)) return { id, name: store().people.find((p) => p.id === id)?.name ?? "Household member", kind: "member" };
   const s = staffRecordFor(householdId, id);
   if (s) return { id: s.personId ?? s.id, name: s.name, kind: "staff" };
   return { id, name: store().people.find((p) => p.id === id)?.name ?? "Former staff", kind: "staff" };
@@ -164,8 +201,7 @@ export const personName = (id: string) => store().people.find((p) => p.id === id
 
 /** Assignees: active staff and household adults (rule HCL-04 "Assign to"). */
 export function assignable(householdId: string, id: string): boolean {
-  const h = store().households.find((x) => x.id === householdId);
-  if (h?.adultIds.includes(id)) return true;
+  if (householdAdults(householdId).includes(id)) return true;
   return activeStaff(householdId).some((s) => (s.personId ?? s.id) === id);
 }
 export function requireAssignable(householdId: string, id: string, field = "assigneeId") {
@@ -308,6 +344,7 @@ export function occurrenceOf(t: StoredTask, date: string, viewer: Viewer): Occur
   return {
     id: occId(t.id, date),
     taskId: t.id,
+    propertyId: t.propertyId,
     title: st?.title ?? t.title,
     dueDate: date,
     dueTime,

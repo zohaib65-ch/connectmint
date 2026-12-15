@@ -2,7 +2,8 @@
 import "server-only";
 import { store } from "../../mock/store";
 import type { StoredChecklist, StoredGrocery, StoredList, StoredStaff, StoredTask, StoredTemplate } from "../../mock/seeds/home-connect";
-import { activeStaff, hcDb, hcToday, leaveOn, nextDue, personName, personRef, revisionAt, runOf, scheduleOn, staffRecordFor } from "./mock-shared";
+import { standalone } from "../../mock/standalone";
+import { activeStaff, hcDb, hcToday, householdAdults, leaveOn, nextDue, personName, personRef, revisionAt, runOf, scheduleOn, staffRecordFor } from "./mock-shared";
 import type {
   AttendanceRecord,
   AttendanceStatus,
@@ -39,6 +40,7 @@ export function seriesOf(t: StoredTask): TaskSeries {
     requiresVerification: t.requiresVerification,
     checklistTemplateId: t.checklistTemplateId,
     checklistTitle: tpl?.title,
+    propertyId: t.propertyId,
     nextDue: nextDue(t),
     archivedAt: t.archivedAt,
     createdBy: personRef(t.householdId, t.createdById),
@@ -128,7 +130,7 @@ export function attendanceDto(a: StoredAttendance): AttendanceRecord {
   const { staffId: _s, householdId: _h, ...rest } = a;
   void _s;
   void _h;
-  const leave = s.personId ? leaveOn(s.householdId, s.personId, a.date) : undefined;
+  const leave = leaveOn(s.householdId, s.personId ?? s.id, a.date);
   return { ...rest, staff: personRef(s.householdId, s.personId ?? s.id), scheduled: scheduleOn(s.schedule, a.date), status: attendanceStatus(a, leave?.status === "approved") };
 }
 
@@ -152,9 +154,10 @@ export function houseRequestDto(h: StoredHouseRequest): HouseRequest {
 }
 
 export function peopleOf(householdId: string): HcPerson[] {
-  const h = store().households.find((x) => x.id === householdId)!;
   const db = hcDb();
-  const members: HcPerson[] = h.adultIds.map((id) => ({ ...personRef(householdId, id), homeConnectRole: db.members.get(`${householdId}~${id}`)?.role ?? "manager", status: "active" as const }));
+  const own = !store().households.some((x) => x.id === householdId);
+  const roleOf = (id: string) => (own ? (standalone()?.liteRole(householdId, id) ?? "contributor") : (db.members.get(`${householdId}~${id}`)?.role ?? "manager"));
+  const members: HcPerson[] = householdAdults(householdId).map((id) => ({ ...personRef(householdId, id), homeConnectRole: roleOf(id), status: "active" as const }));
   const staff: HcPerson[] = [...db.staff.values()]
     .filter((s) => s.householdId === householdId)
     .map((s) => ({ ...personRef(householdId, s.personId ?? s.id), jobRole: s.employment.jobRole, jobTitle: s.employment.jobTitle, status: s.status }));
@@ -167,7 +170,7 @@ export function staffProfile(s: StoredStaff, manager: boolean): StaffProfile {
   const pid = s.personId ?? s.id;
   const next14Days = Array.from({ length: 14 }, (_, i) => addDays(today, i)).map((date) => {
     const hours = scheduleOn(s.schedule, date);
-    const l = s.personId ? [...db.leave.values()].find((x) => x.staffId === s.id && (x.status === "approved" || x.status === "pending") && x.startDate <= date && x.endDate >= date) : undefined;
+    const l = [...db.leave.values()].find((x) => x.staffId === s.id && (x.status === "approved" || x.status === "pending") && x.startDate <= date && x.endDate >= date);
     return { date, hours, leave: l ? { type: l.type, partOfDay: l.partOfDay, status: l.status as "approved" | "pending" } : undefined };
   });
   const tasks = [...db.tasks.values()].filter((t) => t.householdId === s.householdId && t.assigneeId === pid && !t.archivedAt).map((t) => ({ id: t.id, title: t.title, recurrence: t.recurrence }));

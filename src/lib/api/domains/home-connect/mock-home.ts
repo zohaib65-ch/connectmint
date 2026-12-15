@@ -53,7 +53,7 @@ export function openDuplicate(householdId: string, name: string): StoredGrocery 
 }
 
 /** Synthetic rows for scheduled days without a record, so missing check-ins and leave days show in the table. */
-function attendanceRows(w: HouseholdWho, from: string, to: string, staffId?: string) {
+export function attendanceRows(w: HouseholdWho, from: string, to: string, staffId?: string) {
   const db = hcDb();
   const staff = [...db.staff.values()].filter((s) => s.householdId === w.householdId && (!staffId || s.id === staffId || s.personId === staffId) && s.status !== "invited");
   const rows = [...db.attendance.values()].filter((a) => a.householdId === w.householdId && a.date >= from && a.date <= to && staff.some((s) => s.id === a.staffId));
@@ -62,7 +62,7 @@ function attendanceRows(w: HouseholdWho, from: string, to: string, staffId?: str
       if (d < s.employment.startDate || (s.employment.endDate && d >= s.employment.endDate)) continue;
       if (rows.some((r) => r.staffId === s.id && r.date === d)) continue;
       const sched = scheduleOn(s.schedule, d);
-      const leave = s.personId ? leaveOn(w.householdId, s.personId, d) : undefined;
+      const leave = leaveOn(w.householdId, s.personId ?? s.id, d);
       if (!sched && leave?.status !== "approved") continue;
       rows.push({ id: `att~${s.id}~${d}`, staffId: s.id, householdId: w.householdId, date: d, corrections: [], version: 1 });
     }
@@ -390,7 +390,8 @@ export const hcHomeMock: Pick<
     const w = householdWho(session, campId);
     if (!w.premium) throw problem(423, "plan_locked", "Premium feature", "Household Assistant is part of the Premium plan.", { feature: "ai" } as never);
     const db = hcDb();
-    if (decision === "accept" && !db.idempotency.has(key)) chargeAiUse(campId); // shared Connect AI allowance (batch 9)
+    // Shared Connect AI allowance (batch 9). A standalone household's AI comes with its own plan.
+    if (decision === "accept" && !db.idempotency.has(key) && !w.standalone) chargeAiUse(campId);
     if (db.idempotency.has(key)) return db.idempotency.get(key) as { suggestion: never; result?: string };
     const sg = db.suggestions.get(suggestionId);
     if (!sg || sg.householdId !== w.householdId) throw notFound();

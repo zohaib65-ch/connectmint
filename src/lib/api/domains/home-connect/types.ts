@@ -94,6 +94,8 @@ export type ChecklistTick = { id: string; label: string; required: boolean; done
 export type Occurrence = {
   id: string;
   taskId: string;
+  /** M3: the task's property (households with properties). */
+  propertyId?: string;
   title: string;
   dueDate: string;
   dueTime?: string;
@@ -119,6 +121,7 @@ export type TaskSeries = {
   requiresVerification: boolean;
   checklistTemplateId?: string;
   checklistTitle?: string;
+  propertyId?: string;
   nextDue?: string;
   archivedAt?: string;
   createdBy: PersonRef;
@@ -134,6 +137,8 @@ export type TaskInput = {
   requiresVerification: boolean;
   checklistTemplateId?: string;
   acknowledgeOutsideHours?: boolean;
+  /** M3: the property this task is for (households with properties). */
+  propertyId?: string;
 };
 export type TaskPatch = Partial<TaskInput> & { scope: "this" | "future"; occurrenceId: string };
 export type TaskDetail = {
@@ -258,7 +263,17 @@ export type ShoppingListDetail = {
   version: number;
 };
 export type InventoryLocation = "pantry" | "fridge" | "freezer" | "other";
-export type InventoryEntry = { id: string; name: string; quantity: number; unit: GroceryUnit; location: InventoryLocation; lastPurchasedAt?: string; version: number };
+export type InventoryEntry = {
+  id: string;
+  name: string;
+  quantity: number;
+  unit: GroceryUnit;
+  location: InventoryLocation;
+  lastPurchasedAt?: string;
+  /** M3 pantry: at or below this level the item is low in stock. */
+  lowAt?: number;
+  version: number;
+};
 export type ReconcileInput = { items: { itemId: string; toInventory: boolean; location?: InventoryLocation }[]; expense: { amount: Money; paidBy: PaidBy } };
 
 // ---- Meals ----------------------------------------------------------------------------------------------------
@@ -415,3 +430,74 @@ export type StaffCalendarItem = {
 };
 export type StaffGroceries = { lists: ShoppingListSummary[]; requests: GroceryItem[]; canRequest: boolean; canShop: boolean };
 export type CheckResult = { recordId: string; status: AttendanceStatus; checkInAt?: string; checkOutAt?: string; clientAt: string };
+
+// ---- Full HomeConnect (M3 Batch 2): budgets, recurring orders, nutrition, AI meals, timesheets, leave balances ----
+
+export type GroceryBudget = { label: string; budget: Money; spent: Money };
+export type GroceryBudgetReport = {
+  month: string;
+  budgets: GroceryBudget[];
+  /** Totals for this month and the five before it, oldest first. */
+  history: { month: string; budget: Money; spent: Money }[];
+  unbudgetedSpent: Money;
+};
+
+export type RecurringEvery = "week" | "two_weeks" | "month";
+export type RecurringOrderItem = { name: string; quantity: number; unit: GroceryUnit; category: GroceryCategory; budgetLabel?: string; estimatedCost?: Money };
+export type RecurringOrder = {
+  id: string;
+  title: string;
+  store?: string;
+  every: RecurringEvery;
+  weekday?: Weekday;
+  nextDate: string;
+  shopper: PersonRef;
+  active: boolean;
+  items: RecurringOrderItem[];
+  estimatedTotal: Money;
+  lastRunOn?: string;
+  version: number;
+};
+export type RecurringOrderInput = {
+  title: string;
+  store?: string;
+  every: RecurringEvery;
+  weekday?: Weekday;
+  nextDate: string;
+  shopperId: string;
+  items: { name: string; quantity: number; unit: GroceryUnit; category: GroceryCategory; budgetLabel?: string; estimatedMinor?: number }[];
+};
+
+export type NutritionPreference = { person: PersonRef; diets: string[]; allergies: string[]; dislikes: string[]; notes?: string; version: number };
+export type NutritionInput = { diets: string[]; allergies: string[]; dislikes: string[]; notes?: string };
+
+/** An AI meal idea. Nothing is saved until a person accepts it (they may edit it first). */
+export type MealSuggestion = {
+  id: string;
+  date: string;
+  meal: MealType;
+  title: string;
+  servings: number;
+  /** Why it was suggested, in plain words. */
+  reason: string;
+  ingredients: Ingredient[];
+  fromPantry: string[];
+  estimatedCost: Money;
+  /** Allergies and dislikes this meal avoids, by person. */
+  respects: string[];
+};
+export type MealSuggestionSet = { weekStart: string; suggestions: MealSuggestion[]; budgetLeft?: Money; basedOn: { people: number; pantryItems: number } };
+export type AcceptSuggestionInput = { suggestionId: string; date: string; meal: MealType; title: string; servings: number; ingredients: Ingredient[]; addToGroceries: boolean };
+
+export type TimesheetDay = { date: string; scheduledMinutes: number; workedMinutes: number; checkInAt?: string; checkOutAt?: string; status: AttendanceStatus; late: boolean };
+export type TimesheetRow = { staff: PersonRef; days: TimesheetDay[]; scheduledMinutes: number; workedMinutes: number; lateDays: number; absentDays: number; leaveDays: number };
+export type Timesheet = { from: string; to: string; rows: TimesheetRow[] };
+
+export type LeaveBalance = {
+  staff: PersonRef;
+  year: number;
+  annual: { allowance: number; carriedOver: number; taken: number; pending: number; remaining: number };
+  sick: { allowance: number; taken: number; remaining: number };
+  unpaidTaken: number;
+};
+export type RecordLeaveInput = { staffId: string; type: LeaveType; startDate: string; endDate: string; partOfDay: PartOfDay; reason?: string };

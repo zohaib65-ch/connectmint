@@ -48,7 +48,14 @@ export function useAdminWrite() {
       }
       start(async () => {
         setErrors({});
-        const r = await call();
+        let r: ActionResult<T>;
+        try {
+          r = await call();
+        } catch {
+          toast.add({ title: "That didn't work", description: "Something went wrong. Try again.", type: "error" });
+          resolve(null);
+          return;
+        }
         if (!r.ok) {
           if (opts.onProblem?.(r.problem)) return resolve(null);
           if (r.problem.status === 422 && r.problem.errors?.length) setErrors(fieldErrors(r.problem));

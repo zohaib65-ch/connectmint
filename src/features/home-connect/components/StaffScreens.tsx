@@ -29,13 +29,23 @@ import { useOnline } from "@/hooks/use-online";
 import type { Employer, GroceryItem, LeaveRequest, Occurrence, Recognition, ShoppingListDetail, StaffGroceries, StaffWorkspace } from "@/lib/api/domains/home-connect/types";
 import { cn } from "@/lib/utils";
 import { checkInAction, staffCancelLeaveAction, staffRequestLeaveAction, staffTickChecklistAction } from "../actions";
-import { attendanceBadge, fmtDate, fmtMoney, fmtRange, groceryBadge, leaveBadge, leaveTypeLabel, listBadge, partOfDayLabel, problemText, unitLabel } from "../labels";
+import { attendanceBadge, fmtDate, fmtMoney, fmtRange, groceryBadge, houseLabel, leaveBadge, leaveTypeLabel, listBadge, partOfDayLabel, problemText, unitLabel } from "../labels";
 import { HcLiveRefresh, newKey, useHcAction, useHcOutbox, type HcPayload } from "./HcClient";
 import { GroceryItemDialog, ListDetail } from "./GroceryParts";
 import { RecognitionList } from "./HouseScreens";
 import { OccurrenceList } from "./TaskBits";
 
-export type StaffUiCtx = { campId: string; base: string; staffBase: string; currency: string; householdIds: string[]; q: string };
+export type StaffUiCtx = {
+  campId: string;
+  base: string;
+  staffBase: string;
+  currency: string;
+  householdIds: string[];
+  q: string;
+  /** Standalone Staff workspace (M3): task detail and messages live under /homeconnect/work/[household]. */
+  taskBase?: string;
+  messagesHref?: string;
+};
 const timeOf = (iso?: string) => (iso ? new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso)) : "");
 
 // ---- STF-01 My checklist -------------------------------------------------------------------------------------
@@ -90,7 +100,7 @@ export function StaffHome({ ctx, employer, ws, recognition }: { ctx: StaffUiCtx;
         }
       >
         {ws.dueToday.length ? (
-          <OccurrenceList items={ws.dueToday} ctx={{ campId: ctx.campId, detailBase: `${ctx.base}/home-connect/tasks`, viewer: "staff", online, today: ws.date }} showAssignee={false} />
+          <OccurrenceList items={ws.dueToday} ctx={{ campId: ctx.campId, detailBase: ctx.taskBase ?? `${ctx.base}/home-connect/tasks`, viewer: "staff", online, today: ws.date }} showAssignee={false} />
         ) : (
           <p className="text-sm text-muted-foreground">No tasks due today.</p>
         )}
@@ -117,10 +127,10 @@ export function StaffHome({ ctx, employer, ws, recognition }: { ctx: StaffUiCtx;
 
       <div className="grid gap-6 md:grid-cols-2">
         <SectionCard title="Messages">
-          <p className="mb-3 text-sm text-muted-foreground">Message the adults of House {employer.houseNumber}.</p>
+          <p className="mb-3 text-sm text-muted-foreground">{ctx.messagesHref ? "Message the people in the household who can receive staff messages." : `Message the adults of ${houseLabel(employer.houseNumber)}.`}</p>
           <div className="flex flex-wrap gap-2">
             {employer.adults.map((a) => (
-              <ButtonLink key={a.id} href={`${ctx.base}/messages/new?to=${a.id}`} variant="outline" className="min-h-11">
+              <ButtonLink key={a.id} href={ctx.messagesHref ?? `${ctx.base}/messages/new?to=${a.id}`} variant="outline" className="min-h-11">
                 <MessageSquareIcon aria-hidden /> {a.name}
               </ButtonLink>
             ))}
@@ -174,7 +184,7 @@ function CheckInCard({ ctx, ws, box }: { ctx: StaffUiCtx; ws: StaffWorkspace; bo
   return (
     <SectionCard title="Today" action={<StatusBadge status={badge.status} label={badge.label} size="sm" />}>
       <p className="text-sm">
-        {fmtDate(ws.date, "long")} · House {ws.household.houseNumber}
+        {fmtDate(ws.date, "long")} · {houseLabel(ws.household.houseNumber)}
       </p>
       <p className="text-sm text-muted-foreground">{ws.schedule ? `Working ${ws.schedule.start}–${ws.schedule.end}` : "You’re not scheduled today."}</p>
       {a.checkInAt ? <p className="text-sm">Checked in at {timeOf(a.checkInAt)}</p> : null}
@@ -297,7 +307,7 @@ export function StaffTasks({ ctx, items, view, today }: { ctx: StaffUiCtx; items
       <HcLiveRefresh householdIds={ctx.householdIds} />
       {!online ? <OfflineBanner message="You’re offline. Start and Complete need a connection. Checklist steps inside a task are saved on this phone." /> : null}
       {items.length ? (
-        <OccurrenceList items={items} ctx={{ campId: ctx.campId, detailBase: `${ctx.base}/home-connect/tasks`, viewer: "staff", online, today }} showAssignee={false} showDate={view !== "today"} />
+        <OccurrenceList items={items} ctx={{ campId: ctx.campId, detailBase: ctx.taskBase ?? `${ctx.base}/home-connect/tasks`, viewer: "staff", online, today }} showAssignee={false} showDate={view !== "today"} />
       ) : (
         <EmptyState icon={ClipboardListIcon} title={copy.title} description={copy.description} />
       )}
@@ -483,7 +493,7 @@ function LeaveDialog({ ctx, householdId, houseNumber, today, onClose }: { ctx: S
       open
       onOpenChange={(o) => !o && onClose()}
       title="Request leave"
-      description={`Sent to the adults of House ${houseNumber}.`}
+      description={`Sent to the adults of ${houseLabel(houseNumber)}.`}
       footer={
         <>
           <Button variant="outline" className="min-h-11" onClick={onClose}>

@@ -19,4 +19,12 @@ export const RESIDENT_LOGINS = [
   { role: "Bus personnel", email: "joseph.mutua@alder.example" },
   { role: "Household staff", email: "rosa.delacruz@alder.example" },
   { role: "Maintenance crew", email: "ravi.menon@alder.example" },
+  // Standalone HomeConnect (M3): households with no camp → /homeconnect
+  { role: "HomeConnect owner", email: "adjoa.asante@home.example" },
+  { role: "HomeConnect manager", email: "kofi.asante@home.example" },
+  { role: "HomeConnect teen", email: "yaw.asante@home.example" },
+  { role: "HomeConnect 2nd household", email: "petra.varga@home.example" },
+  // M3 Batch 4: standalone household staff logins → /homeconnect/work
+  { role: "Household staff (standalone)", email: "lucia.m@staff.example" },
+  { role: "Staff for two households", email: "zsofia.kiss@staff.example" },
 ] as const;

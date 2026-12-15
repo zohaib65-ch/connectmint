@@ -1,5 +1,7 @@
 "use client";
 
+import { invoiceStatus, subStatus } from "../billing-labels";
+
 import { CreditCardIcon, TicketPercentIcon } from "lucide-react";
 import { useState } from "react";
 import { SectionCard } from "@/components/shared/data/SectionCard";
@@ -15,20 +17,10 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
-import type { BillingSummary, SubscriptionStatus } from "@/lib/api/domains/billing/types";
+import type { BillingSummary } from "@/lib/api/domains/billing/types";
 import { planLabel } from "@/lib/entitlements/plans";
 import { adminAction } from "../actions";
 import { TextInput, useAdminWrite } from "./kit";
-
-export const subStatus: Record<SubscriptionStatus, { s: "verified" | "pending" | "overdue" | "late" | "revoked" | "cancelled"; l: string }> = {
-  trialing: { s: "pending", l: "Trial" },
-  active: { s: "verified", l: "Active" },
-  past_due: { s: "overdue", l: "Payment failed" },
-  grace: { s: "late", l: "Grace period" },
-  suspended: { s: "revoked", l: "Suspended" },
-  cancelled: { s: "cancelled", l: "Cancelled" },
-};
-export const invoiceStatus = { paid: { s: "paid", l: "Paid" }, open: { s: "pending", l: "Open" }, failed: { s: "overdue", l: "Failed" }, void: { s: "cancelled", l: "Void" } } as const;
 
 /** BIL-01: plan, entitlements, usage against limits, payment method, coupon, renewal. */
 export function BillingScreen({ campId, base, timeZone, data, returned }: { campId: string; base: string; timeZone: string; data: BillingSummary; returned?: "success" | "cancel" }) {

@@ -551,6 +551,29 @@ export const calendarSeed = {
       end: "16:00",
       venue: "Village hall",
     },
+    // M3 Batch 4: community events a resident plans household staff around (CampConnect coordination).
+    {
+      id: "evt_fun_run",
+      campId: "camp_birch",
+      committeeId: "cmt_birch_garden",
+      title: "Village fun run",
+      dayOffset: 2,
+      start: "09:00",
+      endDayOffset: 2,
+      end: "11:00",
+      venue: "Village green",
+    },
+    {
+      id: "evt_cleanup",
+      campId: "camp_birch",
+      committeeId: "cmt_birch_garden",
+      title: "Community clean-up",
+      dayOffset: 4,
+      start: "10:00",
+      endDayOffset: 4,
+      end: "12:00",
+      venue: "Meet at the village hall",
+    },
   ],
   meetings: [
     {

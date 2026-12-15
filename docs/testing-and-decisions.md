@@ -1008,3 +1008,165 @@ None yet.
 4. FAC-05 folds into FAC-04: one facility's settings open in the Facilities tab at
    `?tab=facilities&facility=[id]&section=…`. The separate route is removed. Marked Extra in the README.
 5. MNT-07 is in scope (Exhibit B §3, "report on requests"); its Extra mark is removed. Client question 15 is removed.
+
+### D-082: Standalone HomeConnect foundation (M3 batch 1, 2026-12-11)
+
+1. Households are their own `households` domain (`src/lib/api/domains/households`), separate from camps. Routes
+   live under `/homeconnect/[slug]/…` with their own shell (CollabMint logo, household switcher, HomeConnect nav). A
+   person with no camp who belongs to a household lands on `/homeconnect` after sign-in.
+2. Roles: Owner, Manager, Adult, Teen, Viewer. Each role has a set of permissions (manage staff, message staff,
+   manage tasks, approve groceries, see payroll, see budgets, manage properties). The owner can change them per
+   role. Managing family members and billing are owner-only and can't be given to another role. Ownership
+   transfer is not in this batch.
+3. The UI shows only what the viewer's role allows; the server repeats every check (403 with a reason). A URL for a
+   household you don't belong to gets the same neutral 404 copy whether it exists or not.
+4. A new household starts a 14-day Family trial with no card. Plans: Home ($19/month, 1 property, 5 staff),
+   Family ($39, 3 properties, 15 staff, documents, payroll), Estate ($79, unlimited). Annual is 10× monthly.
+   Payment happens only on the provider's hosted checkout; paying during a trial keeps the trial.
+5. Lite → full upgrade keeps the same household id. Lite staff, tasks, checklists, groceries, lists and members
+   are read and edited in place (M3-only fields such as properties and documents sit in an overlay), so nothing is
+   copied and nothing appears twice. The upgrade starts a trial of the chosen plan; payment is in Billing.
+6. A Lite household can open `/homeconnect` to see its records read-only; changes return 423 until it upgrades. Camp
+   residents keep HomeConnect Lite in the camp app with the same records.
+7. Not in this batch: groceries, checklists and meals inside `/homeconnect` (they stay in the camp HomeConnect for Lite
+   households), staff document upload, and a link from the camp HomeConnect to `/homeconnect`.
+8. URLs are `/homeconnect/[slug]` with a readable household slug (for example `/homeconnect/asante-family`); the
+   API keeps using the household id. A new household's slug comes from its name (`-2`, `-3` when taken).
+9. Demo data in `src/demo-data/households.ts`: the Asante household (Family, two properties, a member in every
+   role), Petra Varga's household (Home trial, used for privacy checks) and Noor's Lite House 214.
+
+
+10. **Full HomeConnect reuses the Lite screens.** A standalone household is addressed in the HomeConnect domain by
+    the scope `hh:<householdId>`; the households domain registers a resolver so there is no import cycle. Lite
+    "manager" means the `staff.manage` permission. Standalone staff have no accounts and are referred to by staff
+    id. "On leave" means an approved leave record covers today, so leave feeds task recurrence. CSV export is built
+    in the browser. AI meal ideas are mock and rule-based (preferences, pantry, budget); a person accepts or edits
+    each one. Plans without `hc.ai` see an upgrade gate.
+
+11. **Household operations (Batch 3) live in their own domain** (`household-ops`) and read staff, timesheets, tasks,
+    groceries and recognition from the HomeConnect records, so nothing is copied. Since Batch 4 the staff profile
+    shows the Payroll pay record itself (one source of truth); the separate profile "Pay" field is gone. Drafts recalculate from timesheets; approving freezes the figures.
+    Not statutory payroll: no tax, filing or payslips. Writing payroll needs only `payroll.view` (there is no
+    separate payroll-write permission). Approving a bonus needs `staff.manage` and `payroll.view`.
+12. Budgets read every source: grocery spending (same figure as the grocery Budgets tab), paid pay lines, maintenance
+    costs and bills added by hand. People without payroll access see staff pay as one total per period.
+13. Reward rules only suggest who qualifies; a manager gives each reward. Rewards add a HomeConnect recognition.
+14. The Household Assistant is mock and rule-based like meal ideas. It only proposes checklists (one-off, for a staff
+    member on duty), reminders and grocery items; each needs confirming, and the server only applies proposals it
+    made. It refuses hiring and staff schedule changes.
+15. Standalone staff can now be invited to log in (mock login states). The Staff workspace for standalone staff
+    (assigned work, updates, messaging authorised employers) comes in Batch 4.
+
+### Milestone 3 Batch 4 decisions
+
+16. **Permissions for maintenance and the assistant.** Two new rows in the role grid: "View maintenance"
+    (`maintenance.view`) and "Use the Household Assistant" (`assistant.use`). Pages and nav entries are hidden without
+    them, and the API answers 403. Defaults: on for Owner and Manager, off for Teen and Viewer. **Adult is on by
+    default** (D-M3-B4-01), because adults used both in Batch 3. Editing maintenance still needs `properties.manage`.
+17. **Pay has one source.** `HouseholdStaff.pay` is removed. The staff profile and the overview's "Monthly payroll"
+    read the Payroll salary records. The profile links to Payroll to change pay.
+18. **Hiring is a separate, household-private record.** The directory returns listings from authorized providers
+    only; an unauthorized provider's listing is never returned (`404` by id). Contact details and references appear
+    only after the candidate consents. Consent and offer answers come from the candidate through their provider; a
+    household member records them in the mock (in real mode the provider's API or webhook does). Every stage moves
+    only through a person's action (`409 wrong_stage` otherwise); an offer needs every check verified. Assigning
+    creates the staff record with an invited login, using the same code as "Invite staff", and checks the plan's
+    staff limit. Pay from the offer is not copied into Payroll: a person sets it there (one source of truth). The
+    Household Assistant refuses hiring and links to Find staff.
+19. **Staff workspace.** Staff sign in with their own account, linked to one staff record per household
+    (`accountId`). URLs are `/homeconnect/work/[household]`, so switching households changes the URL. The camp
+    staff screens are reused with the scope `hh:<id>`, and the staff record id stands in for a person id. Check-ins and
+    checklist ticks use the existing offline outbox. Staff can message only family members whose role includes
+    "Message staff". Recognition lives on Profile. Pay and documents aren't shown to staff. A staff login with no
+    camp and no household lands on `/homeconnect/work`. The slugs `new` and `work` are reserved.
+20. **CampConnect.** Only a standalone household can connect. Only the owner can connect, and only to a camp where
+    they are an active resident. Shareable items: staff working times (anonymous), first names, and days away; names
+    and days away need working times. Conversations, payroll, documents, groceries and spending, and family roles are
+    never shareable. The camp's view is built only from the approved keys. The "Preview: what the camp sees" panel is
+    that exact feed (the camp calendar doesn't show it yet). "Plan around events" shows the household's own staff
+    schedules beside camp events, meetings and school days, flags overlaps, and stays private to the household.
+    Disconnecting stops sharing immediately. The camp's HomeConnect page now has an "Open HomeConnect" link to
+    `/homeconnect`.
+
+## M3 acceptance demos (Batch 4)
+
+Every demo runs on mock data. The password for every demo account is the demo password on the login page.
+
+1. **Household privacy: another household can't see staff or grocery records.**
+   Account: `hcSecond` (Petra Varga, Varga household).
+   1. Open `/homeconnect/asante-family`, then `/homeconnect/asante-family/staff`, `/groceries` and
+      `/staff/hstf_lucia`.
+   2. Each shows the same neutral "This household isn't shared with you" message, and nothing reveals that the
+      household exists.
+   3. Sign in as `hcStaff` (Lucía, Asante staff) and open `/homeconnect/work/varga-family`. You get "You don't work
+      for this household".
+   4. Sign in as `hcOwner` (Adjoa) and open Find staff → Hiring → Grace Owusu. You see only Asante's notes. The Varga
+      household's private note about Grace ("asked for a higher rate") never appears.
+2. **Independent operation: a household subscribes, onboards and runs HomeConnect on its own.**
+   Account: `newAdmin` (Leila, no camp).
+   1. Open `/homeconnect/new` and create a household. It starts a 14-day Family trial and opens the onboarding steps
+      (family, properties, staff).
+   2. Go to Plan and billing, choose a plan and finish the hosted checkout, which returns with the plan active.
+   3. On the overview, use Add staff, Add task and Grocery list. No camp is involved at any point.
+3. **Upgrade: Lite data persists without duplication.**
+   Account: `householdOwner` (Noor, House 214, HomeConnect Lite).
+   1. Open `/homeconnect/haddad-family` → Upgrade. The preview lists the staff, tasks, checklists, grocery items,
+      shopping lists and members that are kept.
+   2. Choose a plan.
+   3. The overview says "Upgraded from HomeConnect Lite", with the same records marked "From HomeConnect Lite". The
+      staff and task counts match the preview, and nothing appears twice.
+   4. The camp's My household (`/c/alder/home-connect`) shows the same records.
+4. **Authorized CampConnect integration: only explicitly approved calendar items are shared.**
+   Account: `hcCampResident` (Ama Osei, Birch Hollow House 27).
+   1. Go to My household → Open HomeConnect → Osei household → CampConnect.
+   2. "What is shared" lists only staff working times; the never-shared list includes conversations and payroll.
+   3. "Preview: what the camp sees" shows "Household staff working 08:00–14:00", with no names.
+   4. Tick Staff first names and save. The preview now shows "Priscilla working".
+   5. Open "Plan around events". Priscilla's shifts appear beside the Village fun run, the Community clean-up, Garden
+      club planning and the teacher training day, with overlaps flagged.
+   6. Disconnect. The preview becomes empty, and the plan tab asks you to connect first.
+
+More Batch 4 checks:
+- **Hiring.** As `hcOwner`, open Find staff and filter by Cook.
+  1. Open Grace's hiring record and record the Bayview reference as verified.
+  2. Make an offer → They accepted → Assign to household. Grace appears in Staff with an invited login.
+  3. Amelia waits for consent. Choose "They agreed", and her contact details and references appear. Then schedule
+     the interview.
+- **Staff workspace.** As `hcStaff` (Lucía), you land on `/homeconnect/work/asante-family`.
+  1. Check in.
+  2. Tick the Morning routine checklist. Go offline in DevTools and tick again: the tick queues and syncs when you
+     reconnect.
+  3. Try Messages (Adjoa's note), Requests → Leave and Groceries, Schedule, and Profile with Recognition.
+  4. As `hcStaffTwo` (Zsófia), use the household switcher to move between Varga and Asante. Schedule shows both.
+- **Permissions.** As `hcOwner`, open Family → Roles and turn off "Use the Household Assistant" for Adult. As `hcAdult`
+  (Efua), the Assistant disappears from the nav, and its URL shows the permission-denied state.
+
+## M3 frontend checklist (Batch 4 review)
+
+Compared item by item with *CollabMint M3 — Frontend Work Breakdown*.
+
+| # | Item | Status |
+|---|---|---|
+| 1 | No required feature is a placeholder | Done (`npm run check:pending` is clean) |
+| 1 | Code, tests and docs committed to company GitHub; staging demo; test results; completion report; Exhibit A checklist; documented and repeatable tests; audit-ready | Partial: docs and demo steps are in this file. Committing, staging, the Exhibit A mapping and automated tests are outside this frontend batch (no tests by instruction). |
+| 2 | Full HomeConnect as an independent product | Done |
+| 3 | Subscription screens; onboarding flow | Done |
+| 4 | Advanced family roles and permissions UI | Done (Batch 4 adds maintenance and assistant rows) |
+| 5 | Staff management, staff messaging, Staff Profile (Edit Role, Schedule, Message) | Done (staff can now message their employers) |
+| 6 | Recurring schedules and templates, task flow, recurrence options, Checklist Builder | Done |
+| 7 | Grocery lists, pantry, recurring orders, budgets, grocery flow, grouping, Grocery Manager | Done |
+| 8 | AI meal planning and nutrition preferences | Done |
+| 9 | Attendance, timesheets and reports; leave balances and approvals | Done |
+| 10 | Salary and payroll records, pay results, budgets, spending reports | Done |
+| 11 | Recurring maintenance and vendors | Done |
+| 12 | Configurable rewards and bonuses | Done |
+| 13 | Household Assistant; a person confirms before any hiring or schedule change | Done |
+| 14 | Multiple properties, plan-gated | Done |
+| 15 | Staff Directory; hiring workflow; hiring separate from the listing; no other employer's notes | Done (Batch 4) |
+| 16 | Dashboard (Add Staff, Add Task, Grocery List); Owner/Manager; staff role | Done (Batch 4 adds quick actions and the staff side) |
+| 17 | Staff workspace screens and navigation | Done (Batch 4) |
+| 18 | Lite upgrade on the same identity | Done |
+| 19 | Privacy (permission-denied state) | Done |
+| 20 | CampConnect coordination, approval UI, nothing private shared | Done (Batch 4; the camp calendar doesn't show the shared feed yet, see decision 20) |
+| 21 | Acceptance demos | Done (steps above) |
+

@@ -2,12 +2,13 @@
 
 // HCL-07 Grocery Manager: staff requests → household review → approved list → shopping list with a shopper →
 // purchased → receipt → inventory and expenses. Group by store, category, priority, budget or menu.
+// M3: the inventory is the pantry (low-stock levels); full HomeConnect adds its own tabs (budgets, recurring orders).
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArchiveIcon, ArrowLeftIcon, CheckIcon, PackageIcon, PlusIcon, ShoppingCartIcon, WalletIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { TextareaField, TextField } from "@/components/forms/fields";
@@ -29,14 +30,14 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { useOnline } from "@/hooks/use-online";
 import type { GroceryItem, HcPerson, HouseholdExpense, InventoryEntry, Money, ShoppingListDetail, ShoppingListSummary } from "@/lib/api/domains/home-connect/types";
 import type { Problem, Result } from "@/lib/api/problem";
-import { adjustInventoryAction, createListAction, requestFromInventoryAction, reviewGroceriesAction } from "../actions";
+import { adjustInventoryAction, setInventoryLowAtAction, createListAction, requestFromInventoryAction, reviewGroceriesAction } from "../actions";
 import { categoryLabel, fmtDate, fmtMoney, groceryBadge, listBadge, locationLabel, mealLabel, paidByLabel, priorityLabel, problemText, unitLabel } from "../labels";
 import { HcLiveRefresh, newKey, PlainSelect, useHcAction } from "./HcClient";
 import { GroceryItemDialog, ListDetail } from "./GroceryParts";
 
 type Tab = "requests" | "lists" | "inventory" | "expenses";
 type GroupBy = "status" | "store" | "category" | "priority" | "budget" | "menu";
-type Ctx = { campId: string; hcBase: string; householdId: string; currency: string; manager: boolean; today: string; base: string };
+type Ctx = { campId: string; hcBase: string; householdId: string; currency: string; manager: boolean; today: string; base: string; /** M3 full HomeConnect: pantry low-stock levels. */ full?: boolean };
 
 const groupLabel: Record<GroupBy, string> = { status: "Status", store: "Store", category: "Category", priority: "Priority", budget: "Budget", menu: "Menu" };
 const STATUS_ORDER = ["requested", "approved", "on_list", "purchased", "not_available", "rejected"] as const;
@@ -55,9 +56,11 @@ export function GroceriesScreen({
   list,
   inventory,
   expenses,
+  extraTabs,
+  extra,
 }: {
   ctx: Ctx;
-  tab: Tab;
+  tab: Tab | (string & {});
   groupBy: GroupBy;
   listStatus: "active" | "reconciled";
   month: string;
@@ -69,6 +72,9 @@ export function GroceriesScreen({
   list: ShoppingListDetail | null;
   inventory: Result<InventoryEntry[]> | null;
   expenses: Result<{ items: HouseholdExpense[]; total: Money; months: string[] }> | null;
+  /** M3: more grocery tabs (full HomeConnect). `extra` renders when one of them is open. */
+  extraTabs?: { id: string; label: string; count?: number }[];
+  extra?: ReactNode;
 }) {
   const online = useOnline();
   const path = usePathname();
@@ -89,8 +95,9 @@ export function GroceriesScreen({
           tabs={[
             { id: "requests", label: "Requests and approved", href: path, count: toReview || undefined },
             { id: "lists", label: "Shopping lists", href: `${path}?tab=lists` },
-            { id: "inventory", label: "Inventory", href: `${path}?tab=inventory` },
+            { id: "inventory", label: ctx.full ? "Pantry" : "Inventory", href: `${path}?tab=inventory` },
             { id: "expenses", label: "Purchase history", href: `${path}?tab=expenses` },
+            ...(extraTabs ?? []).map((t) => ({ id: t.id, label: t.label, href: `${path}?tab=${t.id}`, count: t.count })),
           ]}
         />
         <div className="flex flex-wrap gap-2">
@@ -104,6 +111,8 @@ export function GroceriesScreen({
           ) : null}
         </div>
       </div>
+
+      {extraTabs?.some((t) => t.id === tab) ? extra : null}
 
       {tab === "requests" ? <RequestsTab ctx={ctx} items={items} groupBy={groupBy} online={online} onGroup={(g) => router.push(`${path}?group=${g}`)} /> : null}
 
@@ -476,18 +485,66 @@ function NewListDialog({ ctx, approved, people, stores, onClose }: { ctx: Ctx; a
 
 // ---- Inventory -----------------------------------------------------------------------------------------------
 
+const isLow = (e: InventoryEntry) => e.lowAt !== undefined && e.quantity <= e.lowAt;
+
 function InventoryTab({ ctx, entries, online }: { ctx: Ctx; entries: InventoryEntry[]; online: boolean }) {
   const { exec, busy } = useHcAction();
   const [editing, setEditing] = useState<InventoryEntry | null>(null);
+  const [lowOnly, setLowOnly] = useState(false);
+  const low = entries.filter(isLow);
+  const rows = lowOnly ? low : entries;
   return (
     <>
+      {low.length ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border bg-card p-4">
+          <p className="text-sm">
+            <span className="font-medium">{low.length === 1 ? "1 item is low in stock" : `${low.length} items are low in stock`}</span>
+            <span className="text-muted-foreground">: {low.map((e) => e.name).join(", ")}</span>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" className="min-h-11" aria-pressed={lowOnly} onClick={() => setLowOnly((v) => !v)}>
+              {lowOnly ? "Show everything" : "Show low items"}
+            </Button>
+            {ctx.manager ? (
+              <Button
+                className="min-h-11"
+                disabled={!online || busy !== null}
+                onClick={() =>
+                  void exec("req:low", async () => {
+                    let last: Awaited<ReturnType<typeof requestFromInventoryAction>> = { ok: true, data: undefined as never };
+                    for (const e of low) {
+                      last = await requestFromInventoryAction({ campId: ctx.campId, key: newKey(), entryId: e.id });
+                      if (!last.ok && last.problem.code !== "duplicate") return last;
+                    }
+                    return last.ok || last.problem.code === "duplicate" ? { ok: true as const, data: undefined } : last;
+                  }, { success: "Low items added to the approved list" })
+                }
+              >
+                <ShoppingCartIcon aria-hidden /> Buy all low items
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
       <DataTable
-        rows={entries}
+        rows={rows}
         getRowId={(e) => e.id}
         empty={<EmptyState icon={PackageIcon} title="Inventory is empty" description="Reconciled purchases are added here. Adjust quantities as things are used." className="border-0" />}
         columns={[
           { id: "name", header: "Item", cell: (e) => <span className="font-medium">{e.name}</span> },
-          { id: "qty", header: "Quantity", cell: (e) => <span className={e.quantity === 0 ? "text-destructive" : undefined}>{e.quantity} {unitLabel[e.unit]}</span> },
+          {
+            id: "qty",
+            header: "Quantity",
+            cell: (e) => (
+              <span className="flex flex-wrap items-center gap-2">
+                <span className={e.quantity === 0 ? "text-destructive" : undefined}>
+                  {e.quantity} {unitLabel[e.unit]}
+                </span>
+                {isLow(e) ? <StatusBadge status={e.quantity === 0 ? "overdue" : "pending"} label={e.quantity === 0 ? "Out" : "Low"} size="sm" /> : null}
+              </span>
+            ),
+          },
+          ...(ctx.full ? [{ id: "low", header: "Low at", cell: (e: InventoryEntry) => (e.lowAt !== undefined ? `${e.lowAt} ${unitLabel[e.unit]}` : "Not set"), hideOnMobile: true }] : []),
           { id: "loc", header: "Where", cell: (e) => locationLabel[e.location] },
           { id: "last", header: "Last bought", cell: (e) => (e.lastPurchasedAt ? fmtDate(e.lastPurchasedAt.slice(0, 10), "dayMonth") : ""), hideOnMobile: true },
           {
@@ -513,18 +570,37 @@ function InventoryTab({ ctx, entries, online }: { ctx: Ctx; entries: InventoryEn
           },
         ]}
       />
-      {editing ? <AdjustDialog campId={ctx.campId} entry={editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? <AdjustDialog campId={ctx.campId} entry={editing} full={ctx.full} onClose={() => setEditing(null)} /> : null}
     </>
   );
 }
 
-const adjustSchema = z.object({ quantity: z.string().refine((v) => v !== "" && Number(v) >= 0 && Number(v) <= 9999, "Enter 0 or more.") });
+const adjustSchema = z.object({
+  quantity: z.string().refine((v) => v !== "" && Number(v) >= 0 && Number(v) <= 9999, "Enter 0 or more."),
+  lowAt: z.string().refine((v) => v === "" || (Number(v) >= 0 && Number(v) <= 9999), "Enter 0 or more, or leave it empty."),
+});
 
-function AdjustDialog({ campId, entry, onClose }: { campId: string; entry: InventoryEntry; onClose: () => void }) {
+function AdjustDialog({ campId, entry, full, onClose }: { campId: string; entry: InventoryEntry; full?: boolean; onClose: () => void }) {
   const { exec, busy } = useHcAction();
-  const form = useForm<z.infer<typeof adjustSchema>>({ resolver: zodResolver(adjustSchema), defaultValues: { quantity: String(entry.quantity) } });
+  const form = useForm<z.infer<typeof adjustSchema>>({ resolver: zodResolver(adjustSchema), defaultValues: { quantity: String(entry.quantity), lowAt: entry.lowAt !== undefined ? String(entry.lowAt) : "" } });
   const save = form.handleSubmit(async (v) => {
-    const r = await exec("adj", () => adjustInventoryAction({ campId, entryId: entry.id, version: entry.version, quantity: Number(v.quantity) }), { success: "Inventory updated" });
+    const lowAt = v.lowAt === "" ? null : Number(v.lowAt);
+    const lowChanged = full && lowAt !== (entry.lowAt ?? null);
+    const qtyChanged = Number(v.quantity) !== entry.quantity;
+    const r = await exec(
+      "adj",
+      async () => {
+        let version = entry.version;
+        if (qtyChanged) {
+          const q = await adjustInventoryAction({ campId, entryId: entry.id, version, quantity: Number(v.quantity) });
+          if (!q.ok) return q;
+          version = q.data.version;
+        }
+        if (lowChanged) return setInventoryLowAtAction({ campId, entryId: entry.id, version, lowAt });
+        return { ok: true as const, data: undefined };
+      },
+      { success: full ? "Pantry updated" : "Inventory updated" },
+    );
     if (r.ok) onClose();
   });
   return (
@@ -544,7 +620,10 @@ function AdjustDialog({ campId, entry, onClose }: { campId: string; entry: Inven
       }
     >
       <form id="hc-adj" noValidate onSubmit={save} className="py-2">
-        <TextField control={form.control} name="quantity" label={`Quantity (${unitLabel[entry.unit]})`} inputMode="decimal" />
+        <div className="grid gap-4">
+          <TextField control={form.control} name="quantity" label={`Quantity (${unitLabel[entry.unit]})`} inputMode="decimal" />
+          {full ? <TextField control={form.control} name="lowAt" label={`Low-stock level (${unitLabel[entry.unit]}, optional)`} description="At or below this, the item shows as low." inputMode="decimal" /> : null}
+        </div>
       </form>
     </ResponsiveDialog>
   );

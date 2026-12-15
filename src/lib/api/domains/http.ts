@@ -31,8 +31,16 @@ import { rewardsHttp } from "./rewards/http";
 import { documentsHttp } from "./documents/http";
 import { schoolHttp } from "./school/http";
 import { facilitiesHttp } from "./facilities/http";
+import { householdsHttp } from "./households/http";
+import { householdOpsHttp } from "./household-ops/http";
+import { staffHiringHttp } from "./staff-hiring/http";
+import { campLinkHttp } from "./camp-link/http";
 
 export const domainHttp: DomainApis = {
+  ...householdsHttp,
+  ...householdOpsHttp,
+  ...staffHiringHttp,
+  ...campLinkHttp,
   ...privacyHttp,
   ...interestsHttp,
   ...onboardingHttp,

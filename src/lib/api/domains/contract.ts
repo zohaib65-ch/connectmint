@@ -30,6 +30,10 @@ import type { RewardsApi } from "./rewards/contract";
 import type { DocumentsApi } from "./documents/contract";
 import type { SchoolApi } from "./school/contract";
 import type { FacilitiesApi } from "./facilities/contract";
+import type { HouseholdsApi } from "./households/contract";
+import type { HouseholdOpsApi } from "./household-ops/contract";
+import type { StaffHiringApi } from "./staff-hiring/contract";
+import type { CampLinkApi } from "./camp-link/contract";
 
 export interface DomainApis extends PrivacyApi, InterestsApi, OnboardingApi, AccountApi, DirectoryApi, GuideApi, CalendarApi, SetupApi,
     MapApi,
@@ -54,4 +58,8 @@ export interface DomainApis extends PrivacyApi, InterestsApi, OnboardingApi, Acc
     RewardsApi,
     MarketplaceApi,
     FeedbackApi,
-    MaintenanceReportsApi {}
+    MaintenanceReportsApi,
+    HouseholdsApi,
+    HouseholdOpsApi,
+    StaffHiringApi,
+    CampLinkApi {}

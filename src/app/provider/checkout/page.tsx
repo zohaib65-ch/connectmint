@@ -5,14 +5,15 @@ import { LockIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { adminAction } from "@/features/admin/actions";
+import { completeHouseholdCheckoutAction } from "@/features/households/actions";
 import { apiMode } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Payment" };
 
 type Search = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
-/** Only same-app camp paths are allowed as return addresses. */
-const safeReturn = (v: string) => (/^\/c\/[a-z0-9-]+\/admin\/billing$/.test(v) ? v : "/communities");
+/** Only same-app billing paths (a camp's or a household's) are allowed as return addresses. */
+const safeReturn = (v: string) => (/^\/c\/[a-z0-9-]+\/admin\/billing$/.test(v) || /^\/homeconnect\/[a-z0-9-]+\/billing$/.test(v) ? v : "/communities");
 
 /**
  * Stand-in for the payment provider's hosted page (mock mode only). In real mode the API returns the provider's own
@@ -22,11 +23,13 @@ async function CheckoutBody({ searchParams }: { searchParams: Promise<Search> })
   const sp = await searchParams;
   const session = one(sp.session).slice(0, 40);
   const campId = one(sp.camp).slice(0, 60);
+  const householdId = one(sp.household).slice(0, 60);
   const back = safeReturn(one(sp.return));
 
   async function finish(outcome: "success" | "cancel") {
     "use server";
-    if (outcome === "success") await adminAction("completePortal", campId, session, "success");
+    if (householdId) await completeHouseholdCheckoutAction(householdId, session, outcome);
+    else if (outcome === "success") await adminAction("completePortal", campId, session, "success");
     else await adminAction("completePortal", campId, session, "cancel");
     redirect(`${back}?checkout=${outcome}`);
   }

@@ -502,6 +502,30 @@ server error, its mobile layout and its tests.
 - [x] PLT-06 Support operations (`/platform/support`) (awaiting client confirmation)
 <!-- PROGRESS:END -->
 
+## Milestone 3
+
+Standalone HomeConnect: households that don't need a camp. Routes live under `/homeconnect/[slug]/…`; camp residents
+keep HomeConnect Lite in their camp, on the same household id. Decisions are in D-082
+([testing-and-decisions.md](testing-and-decisions.md)); endpoints in [api-contract.md](api-contract.md) § Standalone
+HomeConnect; screens in [screens.md](screens.md) § Standalone HomeConnect.
+
+Batch 1: standalone foundation.
+
+- [x] HCS-01 My households and household shell (`/homeconnect`, `/homeconnect/[slug]`): CollabMint logo, household switcher,
+      HomeConnect nav, trial banner, overview dashboard with a tasks-per-property chart
+- [x] HCS-02 Household subscription (`/homeconnect/[slug]/billing`): plan status, trial, monthly or annual, hosted
+      checkout, invoices (reuses the M2 `InvoicesScreen`)
+- [x] HCS-03 Household onboarding (`/homeconnect/new`): household → family → properties → staff → finish (WizardShell)
+- [x] HCS-04 Family roles and permissions (`/homeconnect/[slug]/members`): role badges, edit role, add member, role
+      permission matrix (owner only)
+- [x] HCS-05 Staff list (`/homeconnect/[slug]/staff`) and HCS-06 staff profile (`/homeconnect/[slug]/staff/[staffId]`):
+      employment, schedule, documents, status (active, on leave, ended), Edit role, Schedule, Message
+- [x] HCS-07 Lite → full upgrade (`/homeconnect/[slug]/upgrade`): what is kept, plan choice, confirm; same household id,
+      nothing copied
+- [x] HCS-08 Multiple properties (`/homeconnect/[slug]/properties`, `/homeconnect/[slug]/tasks`): add and switch, assign staff
+      and tasks per property; PlanGate below the Family plan
+- [x] Groceries, checklists and meals inside `/homeconnect` (done in Batch 2 below)
+
 ## Mock test data (mock mode only)
 
 Sign in on `/login` with "Sign in as", or with any seeded email and the password `collabmint-demo`.
@@ -543,6 +567,54 @@ Sign in on `/login` with "Sign in as", or with any seeded email and the password
 | Staff marketplace | `householdOwner` (Noor) and `householdContributor` (Karim), House 214 | 27 verified listings (two pages); `lst_unverified` never shows; `lst_expiring` disappears 5 minutes after the server starts; Ana's request (sent by Karim) disables Contact; contacting listing 6 returns 429 once, listing 7 races another adult (409 duplicate) |
 | Feedback | `householdOwner` (Noor, 7 of 10 household votes left) | "Shade sails" has a merged duplicate; posting a title with "shade" returns 409 duplicate; Noor sees her pending and hidden ideas; editing "Bike racks" races a status change; the gym poll closes as you vote; the gym survey closes as you submit; the Children's committee survey is outside Noor's audience |
 | Maintenance reports | `maintenanceCoord` (Hana) or `admin` (Aiko) | Default last 90 days; a range over 24 months returns 422 |
+| Standalone HomeConnect (M3) | `hcOwner` (Adjoa Asante, Owner, Family plan, 2 properties), `hcManager` (Kofi, Manager, also sees payroll), `hcAdult` (Efua), `hcTeen` (Yaw), `hcViewer` (Abena), `hcSecond` (Petra Varga, Home plan trial); `householdOwner` (Noor) owns the Lite household House 214 | David is on leave; Nina has ended; Petra opening an Asante URL gets the neutral denial; Noor's `/homeconnect/haddad-family/upgrade` shows what is kept; Petra's Home plan shows PlanGate for a second property; Batch 4: `hcStaff` (Lucía, Asante staff login → `/homeconnect/work`), `hcStaffTwo` (Zsófia, Varga and Asante), `hcCampResident` (Ama, owns Osei household linked to Birch Hollow); Grace at checks, Amelia awaiting consent |
 | Page not found | any unknown URL | SYS-03 |
 
 All phone numbers in the seed are fictional (`+971 … 555` for Alder, Ofcom drama ranges for Birch).
+
+## Milestone 3 Batch 2: full HomeConnect for standalone households
+
+- [x] Tasks per property, with recurrence, templates and the Checklist Builder (`/homeconnect/[slug]/tasks`, `/checklists`)
+- [x] Groceries: lists, pantry with low-stock levels, recurring orders, budgets with a Chart.js budget-vs-spent chart
+- [x] Meals: weekly planner, nutrition preferences per member, AI meal ideas (accept or edit, add ingredients to groceries)
+- [x] Attendance: daily and weekly timesheets, reports (Chart.js, DataTable, CSV), leave balances and recorded leave
+- [x] Staff document upload and removal on the staff profile
+
+## Milestone 3 Batch 3: household operations
+
+- [x] Payroll (`/payroll`, payroll.view + Family plan): pay records (salary or hourly, cadence, overtime), pay periods
+      worked out from timesheets or salary with overtime, bonuses, deductions, advances and net; approve, then record
+      each payment (date, method, reference, receipt); history table with CSV export
+- [x] Budgets (`/budgets`, budgets.view): category budgets (groceries, staff, maintenance, utilities, other) against
+      actual with Chart.js; spending report by category, property or month with CSV export; add bills
+- [x] Maintenance (`/maintenance`): recurring schedules per property with reminders and history, vendor directory with
+      linked jobs, assign a vendor or staff member, costs feed the budget; repair requests reuse the Lite screen
+- [x] Rewards (`/rewards`, staff.manage): reward rules and points, who meets a rule now, bonuses approved by a manager
+      with payroll access that join the open pay period; recognition reuses the Lite screen
+- [x] Household Assistant (`/assistant`, `hc.ai`): AI Elements chat that proposes checklists, reminders and shopping;
+      each needs confirming; never hires or changes staff schedules
+- [x] Batch 2 follow-ups: unused `HouseholdTasksScreen` removed; "Invite to log in" on the staff profile with mock
+      staff login states (Lucía and David have logins)
+
+Demo: sign in as `hcOwner` (Adjoa) or `hcManager` (Kofi). Asante has four pay records, last month paid and this month
+in draft, Samuel's pending $100 bonus, the AC service 5 days overdue, three vendors and a month of bills. Petra's
+Home plan shows the payroll and assistant PlanGates; Noor's Lite household shows the upgrade gate.
+
+## Milestone 3 Batch 4: hiring, Staff workspace, CampConnect
+
+- [x] Find staff (`/hiring`, staff.manage + full plan): Staff Directory (search, role, availability, provider; only
+      authorized providers), public profile, Request contact; Hiring records (`/hiring/applications`) with the full
+      flow from contact request to household assignment, private notes, checks and history. Assigning creates the
+      household staff record
+- [x] Staff workspace (`/homeconnect/work/[household]`): Today (check in or out, My Checklist, tasks, shopping),
+      Schedule (work calendar across households), Messages (authorized employers only), Requests (leave and
+      groceries), Profile (with Recognition); household switcher; offline check-ins and ticks; tasks at `/tasks`
+- [x] CampConnect (`/campconnect`): connect to the resident's camp, approve shared calendar items, "What is shared",
+      the camp's preview, disconnect; "Plan around events" beside staff schedules. The camp's My household links to
+      `/homeconnect`
+- [x] Batch 3 answers: "View maintenance" and "Use the Household Assistant" permissions; the staff profile shows the
+      Payroll record (no separate Pay field); overview quick actions (Add staff, Add task, Grocery list, Find staff)
+- [x] Demo cards: `hcStaff` (Lucía), `hcStaffTwo` (Zsófia, two households), `hcCampResident` (Ama Osei)
+
+Demo steps for the four acceptance demos are in `testing-and-decisions.md` § M3 acceptance demos.
+

@@ -2,6 +2,12 @@
 // Icons are referenced by name because components can't cross the server/client boundary.
 
 import {
+  UserSearchIcon,
+  Link2Icon,
+  BriefcaseIcon,
+  SunIcon,
+  UserRoundIcon,
+  InboxIcon,
   BellIcon,
   BookOpenIcon,
   ContactIcon,
@@ -36,6 +42,13 @@ import {
   LockIcon,
   KeyRoundIcon,
   NetworkIcon,
+  ShoppingCartIcon,
+  UtensilsIcon,
+  ClockIcon,
+  ListChecksIcon,
+  BanknoteIcon,
+  PiggyBankIcon,
+  AwardIcon,
   type LucideIcon,
 } from "lucide-react";
 
@@ -76,6 +89,20 @@ export const navIcons = {
   security: LockIcon,
   permissions: KeyRoundIcon,
   delegations: NetworkIcon,
+  // Standalone HomeConnect (M3).
+  groceries: ShoppingCartIcon,
+  meals: UtensilsIcon,
+  attendance: ClockIcon,
+  checklists: ListChecksIcon,
+  payroll: BanknoteIcon,
+  budgets: PiggyBankIcon,
+  rewards: AwardIcon,
+  hiring: UserSearchIcon,
+  link: Link2Icon,
+  work: BriefcaseIcon,
+  today: SunIcon,
+  profile: UserRoundIcon,
+  requests: InboxIcon,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIconName = keyof typeof navIcons;

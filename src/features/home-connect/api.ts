@@ -43,7 +43,7 @@ export async function getHcCandidates(campId: string, q: string) {
   return result(async () => (q.trim().length >= 2 ? (await api.hcStaffCandidates(s, campId, q.trim())).items : []));
 }
 
-export type TaskQuery = { view: "today" | "upcoming" | "awaiting_verification" | "series" | "archived"; assigneeId?: string; recurrence?: string; page: number };
+export type TaskQuery = { view: "today" | "upcoming" | "awaiting_verification" | "series" | "archived"; assigneeId?: string; recurrence?: string; propertyId?: string; page: number };
 
 /** HCL-04: occurrences for the day views, series for the series and archived views, and the people for filters. */
 export async function getHcTasks(campId: string, q: TaskQuery) {
@@ -51,10 +51,10 @@ export async function getHcTasks(campId: string, q: TaskQuery) {
   return result(async () => {
     const people = (await api.hcPeople(s, campId)).items;
     if (q.view === "series" || q.view === "archived") {
-      const series = await api.hcTaskSeries(s, campId, { view: q.view, assigneeId: q.assigneeId, recurrence: q.recurrence, page: q.page, pageSize: 20 });
+      const series = await api.hcTaskSeries(s, campId, { view: q.view, assigneeId: q.assigneeId, recurrence: q.recurrence, propertyId: q.propertyId, page: q.page, pageSize: 20 });
       return { people, occurrences: null, series };
     }
-    const occ = await api.hcOccurrences(s, campId, { view: q.view, assigneeId: q.assigneeId, recurrence: q.recurrence });
+    const occ = await api.hcOccurrences(s, campId, { view: q.view, assigneeId: q.assigneeId, recurrence: q.recurrence, propertyId: q.propertyId });
     return { people, occurrences: occ.items, series: null };
   });
 }
@@ -194,4 +194,38 @@ export async function getStaffRecognition(campId: string, householdId?: string) 
 export async function getHcTemplates(campId: string) {
   const s = await getSession();
   return result(async () => (await api.hcTemplates(s, campId, "active")).items);
+}
+
+// ---- Full HomeConnect (M3 Batch 2). `campId` is the standalone scope "hh:<householdId>". ----
+
+export async function getHcGroceryBudgets(campId: string, month: string) {
+  const s = await getSession();
+  return result(() => api.hcGroceryBudgets(s, campId, month));
+}
+export async function getHcRecurringOrders(campId: string) {
+  const s = await getSession();
+  return result(async () => (await api.hcRecurringOrders(s, campId)).items);
+}
+export async function getHcNutrition(campId: string) {
+  const s = await getSession();
+  return result(async () => (await api.hcNutrition(s, campId)).items);
+}
+/** AI ideas load on their own: a plan without AI gets 423 and the planner still works. */
+export async function getHcMealSuggestions(campId: string, weekStart: string) {
+  const s = await getSession();
+  return result(() => api.hcMealSuggestions(s, campId, weekStart));
+}
+export async function getHcTimesheet(campId: string, q: { from: string; to: string; staffId?: string }) {
+  const s = await getSession();
+  return result(async () => {
+    const [sheet, people] = await Promise.all([api.hcTimesheet(s, campId, q), api.hcPeople(s, campId)]);
+    return { sheet, people: people.items };
+  });
+}
+export async function getHcLeaveBalances(campId: string, year: number) {
+  const s = await getSession();
+  return result(async () => {
+    const [balances, pending, people] = await Promise.all([api.hcLeaveBalances(s, campId, year), api.hcLeaveRequests(s, campId, "pending"), api.hcPeople(s, campId)]);
+    return { balances: balances.items, pending: pending.items, people: people.items };
+  });
 }

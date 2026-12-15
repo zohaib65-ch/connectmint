@@ -250,3 +250,6 @@ const problemMessages: Record<string, string> = {
 };
 export const problemText = (p: { code?: string; detail?: string; title?: string; errors?: { message: string }[] }) =>
   p.errors?.[0]?.message ?? p.detail ?? (p.code ? problemMessages[p.code] : undefined) ?? p.title ?? "Something went wrong. Try again.";
+
+/** "House 214" for a camp house; a standalone household (M3) has no number, so its name is shown as is. */
+export const houseLabel = (house: string) => (/^\d/.test(house) ? `House ${house}` : house);

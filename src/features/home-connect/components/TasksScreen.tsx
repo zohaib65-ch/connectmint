@@ -39,28 +39,36 @@ export function TasksScreen({
   templates,
   occurrences,
   series,
+  properties,
+  startAdding = false,
 }: {
   ctx: Ctx;
   view: View;
-  filters: { assigneeId?: string; recurrence?: string };
+  filters: { assigneeId?: string; recurrence?: string; propertyId?: string };
   people: HcPerson[];
   templates: ChecklistTemplate[];
   occurrences: Occurrence[] | null;
   series: Page<TaskSeries> | null;
+  /** M3: the household's properties (filter, column and the property field when adding). */
+  properties?: { id: string; name: string }[];
+  /** Open the new-task form on arrival (the household dashboard's "Add task"). */
+  startAdding?: boolean;
 }) {
+  const multi = Boolean(properties && properties.length > 1);
+  const propertyName = (id?: string) => properties?.find((p) => p.id === id)?.name ?? "";
   const online = useOnline();
   const router = useRouter();
   const path = usePathname();
   const { exec, busy } = useHcAction();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(startAdding && ctx.manager);
   const qs = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    const next = { view, assignee: filters.assigneeId, recurrence: filters.recurrence, ...patch };
+    const next = { view, assignee: filters.assigneeId, recurrence: filters.recurrence, property: filters.propertyId, ...patch };
     for (const [k, v] of Object.entries(next)) if (v && !(k === "view" && v === "today")) p.set(k, v);
     const s = p.toString();
     return s ? `${path}?${s}` : path;
   };
-  const filterQs = (filters.assigneeId ? `&assignee=${filters.assigneeId}` : "") + (filters.recurrence ? `&recurrence=${filters.recurrence}` : "");
+  const filterQs = (filters.assigneeId ? `&assignee=${filters.assigneeId}` : "") + (filters.recurrence ? `&recurrence=${filters.recurrence}` : "") + (filters.propertyId ? `&property=${filters.propertyId}` : "");
   const staffAndMembers = people.filter((p) => p.status !== "invited");
   const empty = emptyCopy[view];
 
@@ -85,7 +93,16 @@ export function TasksScreen({
           <PlusIcon aria-hidden /> Add task
         </Button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:max-w-xl">
+      <div className={multi ? "grid gap-3 sm:grid-cols-3 lg:max-w-3xl" : "grid gap-3 sm:grid-cols-2 lg:max-w-xl"}>
+        {multi ? (
+          <PlainSelect
+            id="f-property"
+            label="Property"
+            value={filters.propertyId ?? "all"}
+            onChange={(v) => router.push(qs({ property: v === "all" ? undefined : v, page: undefined }))}
+            options={[{ value: "all", label: "All properties" }, ...properties!.map((p) => ({ value: p.id, label: p.name }))]}
+          />
+        ) : null}
         <PlainSelect
           id="f-assignee"
           label="Person"
@@ -136,6 +153,7 @@ export function TasksScreen({
                 </span>
               ),
             },
+            ...(multi ? [{ id: "property", header: "Property", cell: (t: TaskSeries) => propertyName(t.propertyId), hideOnMobile: true }] : []),
             { id: "repeat", header: "Repeat", cell: (t) => recurrenceText(t.recurrence) },
             { id: "next", header: view === "archived" ? "Archived" : "Next due", cell: (t) => (view === "archived" ? (t.archivedAt ? fmtDate(t.archivedAt.slice(0, 10)) : "") : t.nextDue ? fmtDate(t.nextDue, "weekday") : "No more dates"), hideOnMobile: true },
             {
@@ -163,7 +181,7 @@ export function TasksScreen({
         />
       ) : null}
 
-      {adding ? <TaskFormDialog open={adding} onOpenChange={setAdding} campId={ctx.campId} timeZone={ctx.timeZone} today={ctx.today} people={people} templates={templates} defaultAssigneeId={filters.assigneeId} /> : null}
+      {adding ? <TaskFormDialog open={adding} onOpenChange={setAdding} campId={ctx.campId} timeZone={ctx.timeZone} today={ctx.today} people={people} templates={templates} defaultAssigneeId={filters.assigneeId} properties={properties} defaultPropertyId={filters.propertyId} /> : null}
     </div>
   );
 }

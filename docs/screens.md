@@ -14515,3 +14515,97 @@ Module-specific (`src/features/platform/components`):
 ### Routes to add
 
 None. Ticket intake from camp admins (where admins raise tickets) is not in the routes table; logged as PLATFORM-7.
+
+## Standalone HomeConnect
+
+Milestone 3. Shell: CollabMint logo, household switcher (every household the person belongs to, with plan and role),
+HomeConnect nav (Overview, Staff, Tasks, Properties, Family, and Plan and billing or Upgrade for the owner), the
+account menu, a bottom nav on phones and a trial or Lite banner. Every screen has loading, empty, error, offline,
+permission (role → PermissionDenied, other household → neutral 404 copy) and plan (PlanGate) states.
+
+- **HCS-01 My households and overview** (`/homeconnect`, `/homeconnect/[slug]`): household list with plan and role, Create a
+  household. Overview: stat cards, tasks per property (Chart.js bar), staff today, plan card, monthly payroll (only
+  with "See payroll" and the Family plan), Lite upgrade notice or "kept after upgrade" notice.
+- **HCS-02 Plan and billing** (`/homeconnect/[slug]/billing`, owner): plan status, trial end, payment method, plan cards
+  with a monthly or annual toggle, "Continue to secure checkout" (provider's hosted page), return alert
+  (`?checkout=success|cancel`), invoices DataTable with status filter and PDF. A Lite household is sent to Upgrade.
+- **HCS-03 Create a household** (`/homeconnect/new`): WizardShell with five steps; each step saves as it goes and the URL
+  (`?id=&step=`) resumes it.
+- **HCS-04 Family** (`/homeconnect/[slug]/members`): members DataTable with role badges and status; owner gets Add
+  family member and Edit role. Role permissions: the owner edits each role's checkboxes (owner-only permissions are
+  locked); other roles see only their own role's list. PlanGate on Lite.
+- **HCS-05 Staff** (`/homeconnect/[slug]/staff`): DataTable (name, role, status, properties, start), filters for status
+  and property in the URL, Invite staff (`?invite=1`), Lite notice.
+- **HCS-06 Staff profile** (`/homeconnect/[slug]/staff/[staffId]`): status badge, Edit role, Schedule, Message, Change
+  status (active, on leave until a date, ended with a reason); tabs Employment, Schedule, Documents (Family plan),
+  Messages (with "Message staff").
+- **HCS-07 Upgrade** (`/homeconnect/[slug]/upgrade`, owner of a Lite household): what is kept (counts and examples),
+  plan cards, confirm dialog; returns to the overview on the same household.
+- **HCS-08 Properties and tasks** (`/homeconnect/[slug]/properties`, `/homeconnect/[slug]/tasks`): switch property tabs
+  (`?property=`), staff and tasks at the property, Add property (PlanGate prompt below Family, limit shown), Assign
+  staff; tasks DataTable with property filter and a property select per task.
+
+
+### Full HomeConnect screens (M3 Batch 2)
+
+All under `/homeconnect/[slug]/`, behind `FullHcGate` (Lite plans read-only until upgrade). Each has loading, empty,
+error, offline, forbidden and success states, and a mobile layout (section strip in the shell).
+
+- `tasks`, `tasks/[taskId]`: Lite task screens plus a property filter, column and field.
+- `checklists` (tasks.manage): Checklist Builder.
+- `groceries`: lists, pantry (Low/Out badges, "Buy all low items"), plus Budgets (budgets.view) and Recurring orders tabs.
+- `meals`: Plan (meal ideas, weekly planner) and Preferences (nutrition per member) tabs; `hc.ai` gate.
+- `attendance` (staff.manage): attendance, leave requests, Timesheets, Reports and Leave balances tabs.
+- Staff profile → Documents: upload (PDF, Word, image, 10 MB, kind, expiry) and remove, for managers.
+
+### Household operations screens (M3 Batch 3)
+
+All under `/homeconnect/[slug]/` with loading, empty, error, offline, forbidden or plan-locked, and success states,
+and a mobile layout (DataTables become item rows; dialogs become sheets).
+
+- `payroll` (payroll.view, Family plan): tabs Pay periods (period picker, totals, draft notice, lines DataTable,
+  Adjust dialog for bonuses/deductions/advances, Approve pay confirm, Record payment with receipt upload), Pay
+  records (Set pay for staff without one, Change), History (staff filter, CSV export).
+- `budgets` (budgets.view): tabs Budgets (month picker, totals, Chart.js budget-vs-actual by category and six-month
+  trend, category DataTable with Set budget) and Spending report (dates, group by category/property/month, Chart.js,
+  entries DataTable, CSV export, Add a bill).
+- `maintenance`: tabs Schedules (overdue/due-soon alert, property filter, Mark done, Edit, Pause), History (Log a
+  job), Vendors (contact links, linked jobs, archive) and Repair requests (`maintenance/requests`, the Lite screen).
+- `rewards` (staff.manage): tabs Overview (ready to reward, points, recent rewards), Bonuses (propose, approve or
+  decline with payroll access), Reward rules, Recognition (`rewards/recognition`, the Lite screen).
+- `assistant` (`hc.ai`): AI Elements Conversation, Suggestions, PromptInput and one Confirmation per proposal;
+  Reminders card. Refusals link to Staff.
+- Staff profile: login badge and "Invite to log in" / "Resend login invite" (email or text message).
+
+### Hiring, Staff workspace and CampConnect screens (M3 Batch 4)
+
+Each screen has loading, empty, error, offline, forbidden or plan-locked, and success states, and a mobile layout
+(cards and item rows; dialogs become sheets).
+
+- `hiring` (staff.manage, full plan): tabs Staff directory (search, Role, Availability and Provider filters,
+  "Authorized providers only" notice, listing cards with this household's hiring status) and Hiring.
+- `hiring/listings/[id]`: Public listing card (about, roles, availability, area, experience, languages, rate,
+  skills, qualifications, reference count, provider with its authorized date) beside a separate "Your hiring" card,
+  private to the household, with Request contact.
+- `hiring/applications`: a DataTable of this household's hiring records (step, checks, provider, started, status).
+- `hiring/applications/[id]`: hiring steps (Search → … → Household assignment) and a Next step card. Its actions are
+  They agreed or declined, Schedule or Move interview, Record result, Record each check, Make an offer, They accepted
+  or declined, and Assign to household; each one is confirmed. Also on the page: the Candidate card (contact details
+  after consent), Checks, Private notes, History and Stop hiring.
+- `/homeconnect/work` sends the person to the first household they work for. Without a staff login it shows
+  "This workspace is for household staff".
+- `/homeconnect/work/[household]` uses the staff shell, with the switcher listing "Households you work for". Its pages:
+  - Today: check in or out, My Checklist, tasks and shopping.
+  - `tasks` with Today, Upcoming and Done, and `tasks/[id]`.
+  - `schedule`: agenda, week or month across every household.
+  - `messages`.
+  - `requests` (Leave) and `groceries`.
+  - `profile`: my work, working hours and Recognition.
+- `campconnect` (standalone households). Sharing tab, when not connected: a camp picker, approval checkboxes and the
+  never-shared list. When connected: "What is shared", Change what's shared, Disconnect, "Preview: what the camp
+  sees" and History. The "Plan around events" tab (staff.manage) shows 14 day cards with community events, staff
+  shifts and overlap flags.
+- Overview: quick actions (Add staff, Add task, Grocery list, Find staff). Monthly payroll comes from Payroll
+  records. Staff profile: Pay comes from the Payroll record, with a link to change it.
+- Camp `My household` (`/c/[camp]/home-connect`): an "Open HomeConnect" button links to `/homeconnect`.
+

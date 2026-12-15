@@ -8,12 +8,13 @@ import { StatusBadge } from "@/components/shared/display/StatusBadge";
 import { EmptyState } from "@/components/shared/states/EmptyState";
 import { ButtonLink } from "@/components/shared/ButtonLink";
 import type { Invoice } from "@/lib/api/domains/billing/types";
-import { invoiceStatus } from "./BillingScreen";
+import { invoiceStatus } from "../billing-labels";
 import { FilterSelect, Toolbar, useParamNav } from "./kit";
 
 /** BIL-03: invoices with PDF download. */
-export function InvoicesScreen({ base, timeZone, data, query }: { base: string; timeZone: string; data: { items: Invoice[]; total: number; page: number; pageSize: number }; query: { status?: string } }) {
-  const path = `${base}/admin/billing/invoices`;
+/** Also used by standalone HomeConnect billing (M3), which passes its own `path`. */
+export function InvoicesScreen({ base, path: pathProp, timeZone, data, query }: { base: string; path?: string; timeZone: string; data: { items: Invoice[]; total: number; page: number; pageSize: number }; query: { status?: string } }) {
+  const path = pathProp ?? `${base}/admin/billing/invoices`;
   const nav = useParamNav(path, query);
   const pdf = (i: Invoice) => (
     <ButtonLink href={i.pdfUrl} target="_blank" rel="noreferrer" size="sm" variant="outline" aria-label={`Download ${i.number} as PDF`}>

@@ -34,6 +34,10 @@ import { rewardsMock } from "./rewards/mock";
 import { documentsMock } from "./documents/mock";
 import { schoolMock } from "./school/mock";
 import { facilitiesMock } from "./facilities/mock";
+import { householdsMock } from "./households/mock";
+import { householdOpsMock } from "./household-ops/mock";
+import { staffHiringMock } from "./staff-hiring/mock";
+import { campLinkMock } from "./camp-link/mock";
 
 const composedMocks: DomainApis = {
   ...privacyMock,
@@ -67,6 +71,10 @@ const composedMocks: DomainApis = {
   ...documentsMock,
   ...schoolMock,
   ...facilitiesMock,
+  ...householdsMock,
+  ...householdOpsMock,
+  ...staffHiringMock,
+  ...campLinkMock,
 };
 
 /**
@@ -75,7 +83,7 @@ const composedMocks: DomainApis = {
  */
 const WRITE_VERB =
   /^(accept|act|activate|add|appoint|archive|assign|block|cancel|change|check|claim|close|complete|confirm|correct|create|decide|decline|delete|dismiss|edit|escalate|generate|grant|invite|join|leave|mark|move|pin|post|publish|react|release|remove|rename|reopen|reorder|report|request|resend|reset|resolve|respond|retract|retry|reverse|revoke|rsvp|save|send|set|submit|swap|tick|toggle|transfer|unblock|undo|unlink|unmark|unmute|unpin|unreact|update|vote|withdraw)(?=[A-Z]|$)/;
-const EXEMPT = new Set([...Object.keys(adminMock), ...Object.keys(billingMock), ...Object.keys(platformMock)]);
+const EXEMPT = new Set([...Object.keys(adminMock), ...Object.keys(billingMock), ...Object.keys(platformMock), ...Object.keys(householdsMock), ...Object.keys(householdOpsMock), ...Object.keys(staffHiringMock), ...Object.keys(campLinkMock)]);
 
 function guardSuspended(apis: DomainApis): DomainApis {
   const out: Record<string, unknown> = {};

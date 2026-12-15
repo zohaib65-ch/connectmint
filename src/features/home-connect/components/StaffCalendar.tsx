@@ -12,7 +12,7 @@ import { OfflineBanner } from "@/components/shared/states/OfflineBanner";
 import { useOnline } from "@/hooks/use-online";
 import type { StaffCalendarItem } from "@/lib/api/domains/home-connect/types";
 import { cn } from "@/lib/utils";
-import { addDays, fmtDate } from "../labels";
+import { addDays, fmtDate, houseLabel } from "../labels";
 import { HcLiveRefresh } from "./HcClient";
 
 type View = "month" | "week" | "agenda";
@@ -25,7 +25,8 @@ export function StaffCalendar({
   items,
   multiHousehold,
 }: {
-  ctx: { base: string; staffBase: string; timeZone: string; today: string; householdIds: string[]; q: string };
+  /** `workBase`: standalone Staff workspace (M3), household id → /homeconnect/work/[slug]. */
+  ctx: { base: string; staffBase: string; timeZone: string; today: string; householdIds: string[]; q: string; workBase?: Record<string, string>; calendarHref?: string };
   view: View;
   anchor: string;
   range: { from: string; to: string };
@@ -34,18 +35,25 @@ export function StaffCalendar({
 }) {
   const online = useOnline();
   const sep = ctx.q ? "&" : "?";
-  const href = (v: View, d: string) => `${ctx.staffBase}/calendar${ctx.q}${sep}view=${v}&date=${d}`;
+  const href = (v: View, d: string) => `${ctx.calendarHref ?? `${ctx.staffBase}/calendar`}${ctx.q}${sep}view=${v}&date=${d}`;
   const step = view === "month" ? 31 : 7;
   const prev = view === "month" ? `${addDays(`${anchor.slice(0, 7)}-01`, -1).slice(0, 7)}-01` : addDays(anchor, -step);
   const next = view === "month" ? `${addDays(`${anchor.slice(0, 7)}-01`, 32).slice(0, 7)}-01` : addDays(anchor, step);
   const grid = items.map((i) => ({
     id: i.id,
-    title: multiHousehold ? `${i.title} · House ${i.houseNumber}` : i.title,
+    title: multiHousehold ? `${i.title} · ${houseLabel(i.houseNumber)}` : i.title,
     start: i.start,
     end: i.end,
     kind: i.kind,
-    href:
-      i.ref.type === "task"
+    href: ctx.workBase?.[i.householdId]
+      ? i.ref.type === "task"
+        ? `${ctx.workBase[i.householdId]}/tasks/${i.ref.id}${i.ref.occurrenceId ? `?occurrence=${i.ref.occurrenceId}` : ""}`
+        : i.ref.type === "list"
+          ? `${ctx.workBase[i.householdId]}/groceries?list=${i.ref.id}`
+          : i.ref.type === "leave"
+            ? `${ctx.workBase[i.householdId]}/requests`
+            : ctx.workBase[i.householdId]!
+      : i.ref.type === "task"
         ? `${ctx.base}/home-connect/tasks/${i.ref.id}${i.ref.occurrenceId ? `?occurrence=${i.ref.occurrenceId}` : ""}`
         : i.ref.type === "list"
           ? `${ctx.staffBase}/groceries?household=${i.householdId}&list=${i.ref.id}`

@@ -2,6 +2,7 @@
 // templates (HCL-06). Contributors are refused Manager-only writes with 403 forbidden (rule 3).
 import "server-only";
 import { delay } from "../../mock/core";
+import { standalone } from "../../mock/standalone";
 import { store } from "../../mock/store";
 import { conflict, forbidden, notFound, problem, validation } from "../../errors";
 import { occId, type StoredChecklist, type StoredStaff, type StoredTask } from "../../mock/seeds/home-connect";
@@ -17,6 +18,7 @@ import {
   hcDb,
   hcToday,
   hcWeekStart,
+  householdAdults,
   householdWho,
   leaveOn,
   nextId,
@@ -43,6 +45,12 @@ import type { ChecklistInput, EmploymentInput, LeaveRule, Occurrence, Recurrence
 const viewerOf = (w: HouseholdWho): Viewer => ({ kind: "household", personId: w.personId, role: w.role });
 const stale = (current: unknown, what = "This record") => problem(412, "version_mismatch", "Changed by someone else", `${what} changed since you opened it. Review the latest version and try again.`, { current });
 const bad = (field: string, message: string) => validation([{ field, code: "invalid", message }]);
+/** M3: a task's property must be one of the standalone household's properties; camp households have none. */
+function propertyFor(w: HouseholdWho, propertyId: string | undefined): string | undefined {
+  if (!propertyId) return undefined;
+  if (!w.standalone || !standalone()?.properties(w.householdId).includes(propertyId)) throw bad("propertyId", "Choose one of your properties.");
+  return propertyId;
+}
 const WEEKDAY_LONG: Record<string, string> = { mon: "Mondays", tue: "Tuesdays", wed: "Wednesdays", thu: "Thursdays", fri: "Fridays", sat: "Saturdays", sun: "Sundays" };
 
 // ---- Validation shared by tasks and checklists -----------------------------------------------------------------
@@ -319,12 +327,12 @@ export const hcHouseholdMock: Pick<
   async hcPerson(session, campId, personId) {
     await delay();
     const w = householdWho(session, campId);
-    const h = store().households.find((x) => x.id === w.householdId)!;
-    if (h.adultIds.includes(personId)) {
+    const adultIds = householdAdults(w.householdId);
+    if (adultIds.includes(personId)) {
       const db = hcDb();
       const m = db.members.get(`${w.householdId}~${personId}`) ?? { role: "manager" as const, version: 1 };
       const p = store().people.find((x) => x.id === personId)!;
-      const managerCount = h.adultIds.filter((id) => (db.members.get(`${w.householdId}~${id}`)?.role ?? "manager") === "manager").length;
+      const managerCount = adultIds.filter((id) => (db.members.get(`${w.householdId}~${id}`)?.role ?? "manager") === "manager").length;
       return { kind: "member", person: personRef(w.householdId, personId), homeConnectRole: m.role, email: p.directoryVisible || personId === w.personId ? p.email : undefined, isSelf: personId === w.personId, managerCount, version: m.version };
     }
     return staffProfile(staffOf(w, personId), w.manager);
@@ -340,6 +348,8 @@ export const hcHouseholdMock: Pick<
     await delay();
     const w = householdWho(session, campId);
     requireManager(w, "change HomeConnect roles");
+    // Standalone households change family roles in Members (M3), not here.
+    if (w.standalone) throw forbidden("Change family roles in Members.");
     const h = store().households.find((x) => x.id === w.householdId)!;
     if (!h.adultIds.includes(personId)) throw notFound();
     const db = hcDb();
@@ -499,6 +509,7 @@ export const hcHouseholdMock: Pick<
           : occurrencesBetween(w.householdId, addDays(w.today, -30), w.today, v, filter).filter((o) => o.status === "awaiting_verification");
     if (query.assigneeId) items = items.filter((o) => o.assignee.id === query.assigneeId);
     if (query.status) items = items.filter((o) => o.status === query.status);
+    if (query.propertyId) items = items.filter((o) => o.propertyId === query.propertyId);
     return { items };
   },
 
@@ -508,6 +519,7 @@ export const hcHouseholdMock: Pick<
     let rows = [...hcDb().tasks.values()].filter((t) => t.householdId === w.householdId && (query.view === "archived" ? Boolean(t.archivedAt) : !t.archivedAt));
     if (query.assigneeId) rows = rows.filter((t) => t.assigneeId === query.assigneeId);
     if (query.recurrence) rows = rows.filter((t) => t.recurrence.type === query.recurrence);
+    if (query.propertyId) rows = rows.filter((t) => t.propertyId === query.propertyId);
     const items = rows.map(seriesOf).sort((a, b) => (a.nextDue ?? "9999").localeCompare(b.nextDue ?? "9999") || a.title.localeCompare(b.title));
     const page = Math.max(1, query.page ?? 1);
     const pageSize = query.pageSize ?? 20;
@@ -531,6 +543,7 @@ export const hcHouseholdMock: Pick<
         leaveRule: input.recurrence.type === "one_time" ? undefined : input.leaveRule,
         requiresVerification: input.requiresVerification,
         checklistTemplateId: input.checklistTemplateId,
+        propertyId: propertyFor(w, input.propertyId),
         createdById: w.personId,
         createdAt: nowIso(),
         version: 1,
@@ -581,6 +594,7 @@ export const hcHouseholdMock: Pick<
       requiresVerification: patch.requiresVerification ?? t.requiresVerification,
       checklistTemplateId: patch.checklistTemplateId ?? t.checklistTemplateId,
       acknowledgeOutsideHours: patch.acknowledgeOutsideHours,
+      propertyId: patch.propertyId !== undefined ? propertyFor(w, patch.propertyId) : t.propertyId,
     };
     if (patch.scope === "this") {
       const occ = occurrenceOf(t, date, viewerOf(w));
@@ -601,7 +615,7 @@ export const hcHouseholdMock: Pick<
     outsideHoursProblem(w, { ...merged, recurrence: { ...merged.recurrence, startDate: date > merged.recurrence.startDate ? date : merged.recurrence.startDate } });
     const hasPast = datesInRange(t.recurrence, t.recurrence.startDate, addDays(date, -1)).length > 0;
     if (!hasPast) {
-      Object.assign(t, { title: merged.title.trim(), details: merged.details?.trim() || undefined, assigneeId: merged.assigneeId, recurrence: merged.recurrence, leaveRule: merged.recurrence.type === "one_time" ? undefined : merged.leaveRule, requiresVerification: merged.requiresVerification, checklistTemplateId: merged.checklistTemplateId });
+      Object.assign(t, { title: merged.title.trim(), details: merged.details?.trim() || undefined, assigneeId: merged.assigneeId, recurrence: merged.recurrence, leaveRule: merged.recurrence.type === "one_time" ? undefined : merged.leaveRule, requiresVerification: merged.requiresVerification, checklistTemplateId: merged.checklistTemplateId, propertyId: merged.propertyId });
       t.version += 1;
       emitHc(campId, w.householdId, "task.updated", { taskId: t.id, staffIds: [t.assigneeId] });
       return hcHouseholdMock.hcTask(session, campId, t.id, datesInRange(t.recurrence, date, addDays(date, 400))[0] ? occId(t.id, datesInRange(t.recurrence, date, addDays(date, 400))[0]!) : undefined);
@@ -611,7 +625,7 @@ export const hcHouseholdMock: Pick<
     t.version += 1;
     const id = nextId("tsk");
     const start = merged.recurrence.startDate > date ? merged.recurrence.startDate : date;
-    const n: StoredTask = { ...t, id, title: merged.title.trim(), details: merged.details?.trim() || undefined, assigneeId: merged.assigneeId, recurrence: { ...merged.recurrence, startDate: start, endDate: patch.recurrence?.endDate }, leaveRule: merged.leaveRule, requiresVerification: merged.requiresVerification, checklistTemplateId: merged.checklistTemplateId, createdAt: nowIso(), version: 1 };
+    const n: StoredTask = { ...t, id, title: merged.title.trim(), details: merged.details?.trim() || undefined, assigneeId: merged.assigneeId, recurrence: { ...merged.recurrence, startDate: start, endDate: patch.recurrence?.endDate }, leaveRule: merged.leaveRule, requiresVerification: merged.requiresVerification, checklistTemplateId: merged.checklistTemplateId, propertyId: merged.propertyId, createdAt: nowIso(), version: 1 };
     hcDb().tasks.set(id, n);
     emitHc(campId, w.householdId, "task.updated", { taskId: id, staffIds: [n.assigneeId, t.assigneeId] });
     const first = datesInRange(n.recurrence, start, addDays(start, 400))[0];

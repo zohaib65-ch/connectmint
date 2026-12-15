@@ -6,7 +6,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarOffIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { TextareaField } from "@/components/forms/fields";
@@ -45,9 +45,11 @@ export function AttendanceScreen({
   log,
   leave,
   people,
+  extraTabs,
+  extra,
 }: {
   ctx: Ctx;
-  tab: "log" | "leave";
+  tab: "log" | "leave" | (string & {});
   range: { from: string; to: string };
   staffId?: string;
   leaveStatus: "pending" | "decided";
@@ -55,6 +57,9 @@ export function AttendanceScreen({
   log: Page<AttendanceRecord>;
   leave: LeaveRequest[];
   people: HcPerson[];
+  /** M3 full HomeConnect: more tabs (timesheets, reports, balances); `extra` renders when one is open. */
+  extraTabs?: { id: string; label: string }[];
+  extra?: ReactNode;
 }) {
   const online = useOnline();
   const path = usePathname();
@@ -74,8 +79,11 @@ export function AttendanceScreen({
         tabs={[
           { id: "log", label: "Check-in log", href: path },
           { id: "leave", label: "Leave requests", href: `${path}?tab=leave`, count: leaveStatus === "pending" && leave.length ? leave.length : undefined },
+          ...(extraTabs ?? []).map((t) => ({ id: t.id, label: t.label, href: `${path}?tab=${t.id}` })),
         ]}
+        scroll
       />
+      {extraTabs?.some((t) => t.id === tab) ? extra : null}
 
       {tab === "log" ? (
         <>
