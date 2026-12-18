@@ -81,9 +81,20 @@ from all of their roles together.
 
 **Legend:** ✅ full use · 🔸 limited (own items, own committee, or view only) · ❌ not shown
 
+**Short forms used in the tables:**
+
+| Short | Role | Short | Role |
+| --- | --- | --- | --- |
+| **Res** | Resident | **Adm** | Camp admin |
+| **Grd** | Guardian | **BVol** | Bus volunteer |
+| **Mem** | Committee member | **BPer** | Bus personnel |
+| **Chr** | Committee chair | **Stf** | Household staff |
+| **Fin** | Finance officer | **Crw** | Maintenance crew |
+| **Coo** | Coordinator | | |
+
 ### 🏠 Everyday
 
-| Feature | Resident | Guardian | Committee member | Committee chair | Finance officer | Coordinator | Camp admin | Bus volunteer | Bus personnel | Household staff | Maintenance crew |
+| Feature | Res | Grd | Mem | Chr | Fin | Coo | Adm | BVol | BPer | Stf | Crw |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Home, Explore, Notifications | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Calendar | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -98,7 +109,7 @@ from all of their roles together.
 
 ### 🎉 Community
 
-| Feature | Resident | Guardian | Committee member | Committee chair | Finance officer | Coordinator | Camp admin | Bus volunteer | Bus personnel | Household staff | Maintenance crew |
+| Feature | Res | Grd | Mem | Chr | Fin | Coo | Adm | BVol | BPer | Stf | Crw |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | See events and register | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Create and plan events | ❌ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
@@ -114,7 +125,7 @@ from all of their roles together.
 
 ### 💰 Finance
 
-| Feature | Resident | Guardian | Committee member | Committee chair | Finance officer | Coordinator | Camp admin | Bus volunteer | Bus personnel | Household staff | Maintenance crew |
+| Feature | Res | Grd | Mem | Chr | Fin | Coo | Adm | BVol | BPer | Stf | Crw |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Budget dashboard | ❌ | ❌ | ❌ | 🔸 | ✅ | 🔸 | ✅ | ❌ | ❌ | ❌ | ❌ |
 | New request or reimbursement | ❌ | ❌ | 🔸 | ✅ | ❌ | 🔸 | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -123,7 +134,7 @@ from all of their roles together.
 
 ### 🚌 Bus duty
 
-| Feature | Resident | Guardian | Committee member | Committee chair | Finance officer | Coordinator | Camp admin | Bus volunteer | Bus personnel | Household staff | Maintenance crew |
+| Feature | Res | Grd | Mem | Chr | Fin | Coo | Adm | BVol | BPer | Stf | Crw |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Parent bus dashboard and enrollment | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
 | Duty calendar: claim, release, swap shifts | ❌ | 🔸 | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
@@ -135,7 +146,7 @@ or have no school-age children don't see it.</sub>
 
 ### 🏡 Household and maintenance
 
-| Feature | Resident | Guardian | Committee member | Committee chair | Finance officer | Coordinator | Camp admin | Bus volunteer | Bus personnel | Household staff | Maintenance crew |
+| Feature | Res | Grd | Mem | Chr | Fin | Coo | Adm | BVol | BPer | Stf | Crw |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | HomeConnect Lite (own household) | 🔸 | 🔸 | 🔸 | 🔸 | ❌ | 🔸 | 🔸 | 🔸 | ❌ | ❌ | ❌ |
 | Staff workspace (checklist, check in, tasks, leave) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
@@ -148,7 +159,7 @@ Karim is a Contributor (no staff, pay or review rights).</sub>
 
 ### 🛡️ Admin
 
-| Feature | Resident | Guardian | Committee member | Committee chair | Finance officer | Coordinator | Camp admin | Bus volunteer | Bus personnel | Household staff | Maintenance crew |
+| Feature | Res | Grd | Mem | Chr | Fin | Coo | Adm | BVol | BPer | Stf | Crw |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Coordinator dashboard | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Invitations and enrollment codes | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
