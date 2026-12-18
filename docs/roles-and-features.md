@@ -1,465 +1,769 @@
 <div align="center">
 
-# 🧭 CollabMint · Roles and Features
+# 🧭 CollabMint · Who Sees What
 
-**Who can see what, and what they can do**
-
-Every role in the demo, how to sign in as it, and the features it unlocks.
-
-`Camp roles` · `HomeConnect roles` · `Platform admin`
+**Every role · which portal they use · what's in their menu**
 
 </div>
 
----
-
-## 📑 Contents
-
-1. [How to sign in](#-how-to-sign-in)
-2. [All demo accounts](#-all-demo-accounts)
-3. [Feature matrix: camp roles](#-feature-matrix-camp-roles)
-4. [Role cards: what each role sees](#-role-cards)
-5. [Standalone HomeConnect roles](#-standalone-homeconnect-roles)
-6. [Platform admin](#-platform-admin)
-7. [Plans: what each camp plan unlocks](#-plans)
+> **How to read this page**
+> Each role has a card. The card shows the **portal** the person signs in to, the **first screen** they see, and their
+> **sidebar menu** exactly as it appears in the app. Under the menu are the **extra powers** that role has inside
+> those pages. At the end, the [Menu guide](#-menu-guide-whats-inside-each-page) explains what every menu item opens.
 
 ---
 
-## 🔑 How to sign in
+## 🔑 Signing in to the demo
 
-> **1.** Open **`/login`**
-> **2.** Under **Demo accounts**, tap a role button. It fills in the email and password.
-> **3.** Tap **Sign in**. Each role lands on its own home screen.
+1. Open the **Sign in** page.
+2. Under **Demo accounts**, tap a role. The email and password fill in by themselves.
+3. Tap **Sign in**.
 
-| | Password |
+| Account | Password |
 | --- | --- |
-| 🛡️ Camp admin (`stephanie@admin.com`) | `stephanie-admin` |
-| 👥 Every other account | `collabmint-demo` |
-
-The demo camp is **Stephanie**, on the **Plus** plan. People can hold more than one role, and they see every tool
-from all of their roles together.
+| Camp admin | `stephanie-admin` |
+| Everyone else | `collabmint-demo` |
 
 ---
 
-## 👥 All demo accounts
+## 🚪 The portals
 
-### Camp: Stephanie
+CollabMint has five portals. Each person only sees the ones their role allows.
 
-| | Login button | Person | Email | Lands on |
-| :---: | --- | --- | --- | --- |
-| 🏠 | **Resident** | Noor Haddad, House 214 | noor.haddad@alder.example | Home |
-| 🛡️ | **Camp admin** | Aiko Tanaka | stephanie@admin.com | Home (Admin in the menu) |
-| 👨‍👧 | **Guardian** | Marta Kowalski, Children's committee chair | marta.kowalski@alder.example | Home |
-| 🤝 | **Committee member** | Olu Adeyemi, Social committee | olu.adeyemi@alder.example | Home |
-| 🎖️ | **Committee chair** | Daniel Okafor, Social chair and finance officer | daniel.okafor@alder.example | Home |
-| 💰 | **Finance officer** | Hiba Rahman (not a resident) | hiba.rahman@alder.example | Home |
-| 🧩 | **Coordinator** | Samir Tanaka, Social coordinator | samir.tanaka@alder.example | Home |
-| 🚌 | **Bus volunteer** | Karim Haddad, House 214 | karim.haddad@alder.example | Home |
-| 🚍 | **Bus personnel** | Joseph Mutua, Bus 2 | joseph.mutua@alder.example | Home |
-| 🧹 | **Household staff** | Rosa Dela Cruz, works for House 214 | rosa.delacruz@alder.example | Staff workspace |
-| 🔧 | **Maintenance crew** | Ravi Menon | ravi.menon@alder.example | Crew dashboard |
+| | Portal | Who uses it | What it is |
+| :-: | --- | --- | --- |
+| 🏘️ | **Community portal** | People who live or work in a community | The community's app: news, events, chat, bookings, bus, repairs. The demo community is **Stephanie**. |
+| 🛡️ | **Camp admin panel** | The camp admin | The control room for running the community. |
+| 🏡 | **HomeConnect** | Families without a community | Runs one home: staff, tasks, shopping, salaries, budgets. |
+| 🧽 | **Staff workspace** | House staff of HomeConnect families | The worker's own app: today's jobs, schedule, time off. |
+| 🌐 | **Platform console** | CollabMint's own team | Looks after every community using CollabMint. |
 
-### Standalone HomeConnect (no camp)
+### Quick look: role → portal
 
-| | Login button | Person | Email | Lands on |
-| :---: | --- | --- | --- | --- |
-| 👑 | **HomeConnect owner** | Adjoa Asante | adjoa.asante@home.example | `/homeconnect` |
-| 🗂️ | **HomeConnect manager** | Kofi Asante | kofi.asante@home.example | `/homeconnect` |
-| 🧒 | **HomeConnect teen** | Yaw Asante | yaw.asante@home.example | `/homeconnect` |
-| 🏡 | **HomeConnect 2nd household** | Petra Varga | petra.varga@home.example | `/homeconnect` |
-| 🧽 | **Household staff (standalone)** | Lucía Morales | lucia.m@staff.example | `/homeconnect/work` |
-| 🔁 | **Staff for two households** | Zsófia Kiss | zsofia.kiss@staff.example | `/homeconnect/work` |
-
-### Platform
-
-| | Where | Person | Email | Lands on |
-| :---: | --- | --- | --- | --- |
-| 🌐 | `/platform/login` | Morgan Ellis | morgan.ellis@collabmint.example | Platform console |
-
----
-
-## 🧮 Feature matrix: camp roles
-
-**Legend:** ✅ full use · 🔸 limited (own items, own committee, or view only) · ❌ not shown
-
-**Short forms used in the tables:**
-
-| Short | Role | Short | Role |
-| --- | --- | --- | --- |
-| **Res** | Resident | **Adm** | Camp admin |
-| **Grd** | Guardian | **BVol** | Bus volunteer |
-| **Mem** | Committee member | **BPer** | Bus personnel |
-| **Chr** | Committee chair | **Stf** | Household staff |
-| **Fin** | Finance officer | **Crw** | Maintenance crew |
-| **Coo** | Coordinator | | |
-
-### 🏠 Everyday
-
-| Feature | Res | Grd | Mem | Chr | Fin | Coo | Adm | BVol | BPer | Stf | Crw |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Home, Explore, Notifications | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Calendar | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Messages and channels | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Camp Guide and camp map | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| My Account | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Directory (people, households) | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Social wall | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Resident groups | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Feedback (ideas, polls, surveys) | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Documents | 🔸 | 🔸 | 🔸 | ✅ | 🔸 | ✅ | ✅ | 🔸 | 🔸 | 🔸 | 🔸 |
-
-### 🎉 Community
-
-| Feature | Res | Grd | Mem | Chr | Fin | Coo | Adm | BVol | BPer | Stf | Crw |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| See events and register | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Create and plan events | ❌ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Event check-in and attendees | ❌ | ❌ | 🔸 | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Committee directory | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Committee workspace (projects, meetings, volunteers) | ❌ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Edit committee, approve minutes, reports | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Facilities: book | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Facilities: manage hours and approvals | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| School hub | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Rewards | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Staff marketplace | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-
-### 💰 Finance
-
-| Feature | Res | Grd | Mem | Chr | Fin | Coo | Adm | BVol | BPer | Stf | Crw |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Budget dashboard | ❌ | ❌ | ❌ | 🔸 | ✅ | 🔸 | ✅ | ❌ | ❌ | ❌ | ❌ |
-| New request or reimbursement | ❌ | ❌ | 🔸 | ✅ | ❌ | 🔸 | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Approve, pay, allocate, audit | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Finance reports | ❌ | ❌ | ❌ | 🔸 | ✅ | 🔸 | ✅ | ❌ | ❌ | ❌ | ❌ |
-
-### 🚌 Bus duty
-
-| Feature | Res | Grd | Mem | Chr | Fin | Coo | Adm | BVol | BPer | Stf | Crw |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Parent bus dashboard and enrollment | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| Duty calendar: claim, release, swap shifts | ❌ | 🔸 | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| Daily manifest and live bus status | ❌ | 🔸 | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ |
-| Bus coordinator tools (term, routes, roster, approvals) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-
-<sub>Bus duty only shows for households in this term's bus program. Households that declined, use private transport
-or have no school-age children don't see it.</sub>
-
-### 🏡 Household and maintenance
-
-| Feature | Res | Grd | Mem | Chr | Fin | Coo | Adm | BVol | BPer | Stf | Crw |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| HomeConnect Lite (own household) | 🔸 | 🔸 | 🔸 | 🔸 | ❌ | 🔸 | 🔸 | 🔸 | ❌ | ❌ | ❌ |
-| Staff workspace (checklist, check in, tasks, leave) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
-| Report a maintenance issue | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | 🔸 | ❌ |
-| Crew dashboard (assigned jobs) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| Maintenance console, routing, reports | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-
-<sub>HomeConnect Lite: every adult in a household can open it. In House 214, Noor is the Manager (full control) and
-Karim is a Contributor (no staff, pay or review rights).</sub>
-
-### 🛡️ Admin
-
-| Feature | Res | Grd | Mem | Chr | Fin | Coo | Adm | BVol | BPer | Stf | Crw |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Coordinator dashboard | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Invitations and enrollment codes | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Send notices | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Moderation queue | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Users, residents, CSV import | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Branding, content, camp map, policies | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Role permissions and delegations | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Audit log, exports, security, settings | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Subscription, plans, invoices | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-
-> 💡 **Coordinators** get only the tools of their area. The admin chooses the area (Social, Children, Bus,
-> Maintenance, Moderation or Facilities) and can narrow or revoke it. The demo coordinator, Samir, has **Social**.
-
----
-
-## 🪪 Role cards
-
-<details open>
-<summary><b>🏠 Resident</b> · Noor Haddad · <code>noor.haddad@alder.example</code></summary>
-
-<br>
-
-**Who:** a verified adult who lives in the camp. This is the default role.
-
-| ✅ Can | ❌ Cannot |
-| --- | --- |
-| Home, Explore, Calendar, Notifications | Admin tools |
-| Directory of people and households (opted-in profiles) | Finance |
-| Social wall: post, comment, search | Create events (unless on a committee) |
-| Messages, channels, resident groups | Moderation |
-| Committee directory, ask to join | |
-| Events: register, waitlist, QR ticket | |
-| Book facilities, see My bookings | |
-| School hub, Camp Guide, camp map, documents shared with them | |
-| Rewards: earn and redeem points | |
-| Staff marketplace: find verified household staff | |
-| Report maintenance issues and follow them | |
-| Feedback: ideas, votes, polls, surveys | |
-| HomeConnect Lite for their own household | |
-
-*Noor is also a Guardian and the HomeConnect Manager of House 214, so the demo shows the bus dashboard and full
-HomeConnect Lite too.*
-
-</details>
-
-<details>
-<summary><b>👨‍👧 Guardian</b> · Marta Kowalski · <code>marta.kowalski@alder.example</code></summary>
-
-<br>
-
-**Who:** a resident with rights over at least one child. Everything a Resident has, plus:
-
-- 👶 Manage children: profiles, privacy, who can see them
-- 🏫 Child-specific school notices (for example Grade 4)
-- 🚌 Bus duty, if the household joined the bus program: parent dashboard, term enrollment, change requests,
-  "Not riding" before the cutoff, and the bus channel
-
-*Marta is also chair of the Children's committee, so she has the chair tools below for that committee.*
-
-</details>
-
-<details>
-<summary><b>🤝 Committee member</b> · Olu Adeyemi · <code>olu.adeyemi@alder.example</code></summary>
-
-<br>
-
-**Who:** a resident on a committee (Olu is on Social). Everything a Resident has, plus, for their committee:
-
-- 📋 Committee workspace: dashboard, members (read only), projects board, tasks
-- 🗓️ Meetings: agenda, attendance, minutes
-- 🙋 Volunteers: sign-ups for committee needs
-- 🎉 Create and plan events (cannot publish them alone)
-- ✅ Event check-in when made event staff
-- 💸 Submit reimbursements, and see only their own
-
-</details>
-
-<details>
-<summary><b>🎖️ Committee chair</b> · Daniel Okafor · <code>daniel.okafor@alder.example</code></summary>
-
-<br>
-
-**Who:** chair, co-chair or treasurer of a committee (Daniel chairs Social). Everything a Committee member has,
-plus, for their committee:
-
-- ✏️ Edit the committee, manage members and join requests
-- 📝 Approve meeting minutes
-- 🎉 Create events, check-in, registrations and waitlist
-- 💰 Finance: new requests, the committee's budget, expenses and reports
-- 📊 Committee reports
-- 📁 Manage committee documents
-
-*A treasurer gets only the finance request actions. Daniel is also a Finance officer.*
-
-</details>
-
-<details>
-<summary><b>💰 Finance officer</b> · Hiba Rahman · <code>hiba.rahman@alder.example</code></summary>
-
-<br>
-
-**Who:** looks after the camp's money. Hiba is not a resident, so she sees finance and the shared pages only.
-
-- 📊 Budget dashboard for the whole camp
-- ✅ Approval queue: approve or decline requests and reimbursements
-- 🧾 Receipt center, expenses, payments, refunds
-- 📦 Allocations and fiscal-year rollover
-- 🔍 Audit history and reversals
-- 📈 Reports and closeout reconciliation
-- ⚙️ Currencies, exchange rates, approval rules
-
-**Also sees:** Home, Calendar, Messages, Camp Guide, map, Events, Documents.
-**Does not see:** Directory, Social wall, groups, facilities booking, school, rewards.
-
-</details>
-
-<details>
-<summary><b>🧩 Coordinator</b> · Samir Tanaka · <code>samir.tanaka@alder.example</code></summary>
-
-<br>
-
-**Who:** a resident the camp admin has given one area to run. Samir has **Social**. Everything a Resident has,
-plus:
-
-- 🧭 Coordinator dashboard showing all their areas
-- 🎉 Create **and publish** events
-- 👥 Invitations and enrollment codes
-- 📣 Send notices to residents
-- 🗓️ Manage the community calendar
-- 📁 Manage documents
-- 📊 Reports
-- 💸 Finance requests for the Social committee, up to **AED 2,000**
-
-<sub>Other areas: Children (committee and events), Bus (all bus coordinator tools), Maintenance (console),
-Moderation (moderation queue), Facilities (hours, blocks, approvals).</sub>
-
-</details>
-
-<details>
-<summary><b>🛡️ Camp admin</b> · Aiko Tanaka · <code>stephanie@admin.com</code> · password <code>stephanie-admin</code></summary>
-
-<br>
-
-**Who:** runs the camp. Aiko is also a resident, so she has every Resident feature too.
-
-| Area | What the admin can do |
-| --- | --- |
-| 📊 Overview | Admin dashboard, live headcount |
-| 👥 People | Users and roles, residents and households, CSV import, correction requests, invitations and enrollment codes |
-| 🎨 Brand and content | Branding with live preview, Camp Guide and school content, camp map upload and publish, policies |
-| 🔐 Access | Role permissions matrix, appoint coordinators, revoke or narrow delegations |
-| 🏛️ Committees | Committees admin, create committees |
-| 🎉 Events | Create, approve and run any event |
-| 💰 Finance | Full finance, same as a Finance officer |
-| 🏊 Facilities | Hours, blocked dates, approvals, rules, equipment |
-| 🚌 Bus duty | Coordinator dashboard, term planner, rules, routes, release, roster, approvals, notices |
-| 🔧 Maintenance | Coordinator console, email routing, reports |
-| 🧹 Moderation | Wall, groups and feedback moderation queue |
-| 🎁 Rewards and feedback | Redemptions, survey builder, feedback settings |
-| 🧑‍🍳 Staff | Staff directory verification |
-| 🔍 Records | Audit log, data exports, security settings, camp settings |
-| 💳 Billing | Subscription, change plan, invoices |
-
-</details>
-
-<details>
-<summary><b>🚌 Bus volunteer</b> · Karim Haddad · <code>karim.haddad@alder.example</code></summary>
-
-<br>
-
-**Who:** a parent in the bus program who does duty shifts. Everything a Resident and Guardian has, plus:
-
-- 📅 Duty calendar: claim, release and swap shifts (Karim has reached his quota)
-- 🕐 Shift detail: check in, complete, report an incident
-- 📋 Daily manifest for their shift: who boards
-- 📍 Post live bus status and timeline updates
-
-*Karim is also a Contributor in House 214's HomeConnect Lite.*
-
-</details>
-
-<details>
-<summary><b>🚍 Bus personnel</b> · Joseph Mutua · <code>joseph.mutua@alder.example</code></summary>
-
-<br>
-
-**Who:** a driver or attendant, not a resident. Works on **Bus 2** only.
-
-- 📋 Daily manifest for Bus 2
-- 📍 Live status updates for Bus 2
-- 💬 The Bus 2 channel
-
-**Also sees:** Home, Calendar, Messages, Camp Guide, map, Events.
-**Does not see:** Directory, wall, finance, other buses, or any household data.
-
-</details>
-
-<details>
-<summary><b>🧹 Household staff (camp)</b> · Rosa Dela Cruz · <code>rosa.delacruz@alder.example</code></summary>
-
-<br>
-
-**Who:** employed by a household in the camp (Rosa works for House 214). Opens straight into the Staff workspace.
-
-- ✅ **Today:** check in and out, My Checklist
-- 📋 **My tasks:** what the household assigned
-- 🗓️ **Work calendar**
-- 🛒 **Groceries:** the shopper view of the weekly list
-- 🌴 **Leave requests**
-- ⭐ **Recognition** received
-- 🍽️ **Meal plan**, read only, if the household allows it
-- 🔧 Report a maintenance issue for the household
-
-Works offline: ticks and check-ins sync later.
-
-</details>
-
-<details>
-<summary><b>🔧 Maintenance crew</b> · Ravi Menon · <code>ravi.menon@alder.example</code></summary>
-
-<br>
-
-**Who:** camp maintenance staff with their own login. Opens straight into the Crew dashboard.
-
-- 🧰 Jobs assigned to them, with request details, thread and timeline
-- 🔄 Update status and add notes
-
-No access to household, finance or bus data.
-
-</details>
-
----
-
-## 🏡 Standalone HomeConnect roles
-
-Standalone HomeConnect is for households **without a camp**. The full breakdown of every family role, the staff
-workspace and the household plans is in **[standalone-roles.md](standalone-roles.md)**.
-
-| Role | Person | In one line |
+| Role | Portal | First screen after sign in |
 | --- | --- | --- |
-| 👑 Owner | Adjoa Asante | Everything, including family roles and plan and billing |
-| 🗂️ Manager | Kofi Asante | Runs staff, tasks, payroll and budgets; no family roles or billing |
-| 🧑 Adult | Efua Asante | Tasks, groceries, meals, message staff, Household Assistant |
-| 🧒 Teen | Yaw Asante | Tasks, checklists, meals |
-| 👵 Viewer | Abena Owusu | View only, plus meals |
-| 🏡 Owner, Home plan | Petra Varga | Owner features, with payroll and AI behind the upgrade message |
-| 🔗 Owner living in a camp | Ama Osei | CampConnect: share staff times with the camp |
-| 🧽 Household staff | Lucía Morales | Staff workspace: today, tasks, schedule, messages, requests |
-| 🔁 Staff for two households | Zsófia Kiss | Same, switching between two households |
+| 🏠 Resident | 🏘️ Community portal | Home |
+| 👨‍👧 Guardian | 🏘️ Community portal | Home |
+| 🤝 Committee member | 🏘️ Community portal | Home |
+| 🎖️ Committee chair | 🏘️ Community portal | Home |
+| 💰 Finance officer | 🏘️ Community portal | Home |
+| 🧩 Coordinator | 🏘️ Community portal | Home |
+| 🚌 Bus volunteer | 🏘️ Community portal | Home |
+| 🚍 Bus personnel | 🏘️ Community portal | Home |
+| 🧹 Household staff (community) | 🏘️ Community portal | My work |
+| 🔧 Maintenance crew | 🏘️ Community portal | My jobs |
+| 🛡️ Camp admin | 🛡️ Camp admin panel | Overview |
+| 👑 HomeConnect owner | 🏡 HomeConnect | Overview |
+| 🗂️ HomeConnect manager | 🏡 HomeConnect | Overview |
+| 🧑 HomeConnect adult | 🏡 HomeConnect | Overview |
+| 🧒 HomeConnect teen | 🏡 HomeConnect | Overview |
+| 👵 HomeConnect viewer | 🏡 HomeConnect | Overview |
+| 🧽 House staff | 🧽 Staff workspace | Today |
+| 🌐 Platform admin | 🌐 Platform console | Overview |
 
 ---
+
+# 🏘️ Community portal
+
+Everyone in the community gets the same five main menu items. Their role adds more sections below them.
+
+---
+
+## 🏠 Resident
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Noor Haddad, House 214 | `noor.haddad@alder.example` | Community portal | Home |
+
+**🗂️ Sidebar menu**
+
+```text
+MAIN
+   Home · Explore · Calendar · Messages · My Account
+
+HOUSEHOLD
+   Bus duty · My household
+
+COMMUNITY
+   Camp Guide · Camp map · Directory · Social wall · Groups · Committees
+   Events · Facilities · School · Documents · Rewards · Staff marketplace
+   Feedback · Maintenance
+```
+
+**⭐ What they can do there**
+
+- Read community news and see their day on **Home**
+- Sign up for **Events** and get a ticket
+- Chat in **Messages** and **Groups**, post on the **Social wall**
+- Book the pool, hall and courts in **Facilities**
+- Report repairs in **Maintenance** and follow them
+- Earn and spend points in **Rewards**
+- Run their own home and house staff in **My household**
+
+<sub>Bus duty only shows because Noor's children ride the school bus. Families not on the bus don't see it.</sub>
+
+---
+
+## 👨‍👧 Guardian
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Marta Kowalski, House 221 | `marta.kowalski@alder.example` | Community portal | Home |
+
+**🗂️ Sidebar menu**
+
+```text
+MAIN
+   Home · Explore · Calendar · Messages · My Account
+
+HOUSEHOLD
+   Bus duty · My household
+
+COMMUNITY
+   Camp Guide · Camp map · Directory · Social wall · Groups · Committees
+   Events · Facilities · School · Documents · Rewards · Staff marketplace
+   Feedback · Maintenance
+
+FINANCE
+   Finance
+```
+
+**⭐ What they get on top of a Resident**
+
+- Manage their children's details and privacy in **My Account**
+- See school notices for their child's class in **School**
+- Sign children up for the bus, and mark "not riding today" in **Bus duty**
+
+<sub>Marta also chairs the Children's committee, which is why she has **Finance** (to ask for committee money).</sub>
+
+---
+
+## 🤝 Committee member
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Olu Adeyemi, Social committee | `olu.adeyemi@alder.example` | Community portal | Home |
+
+**🗂️ Sidebar menu**
+
+```text
+MAIN
+   Home · Explore · Calendar · Messages · My Account
+
+HOUSEHOLD
+   My household
+
+COMMUNITY
+   Camp Guide · Camp map · Directory · Social wall · Groups · Committees
+   Events · Facilities · School · Documents · Rewards · Staff marketplace
+   Feedback · Maintenance
+
+FINANCE
+   Finance
+```
+
+**⭐ What they get on top of a Resident**
+
+- In **Committees**: open their committee's workspace, projects, meetings and volunteer lists
+- In **Events**: create and plan events (a chair or coordinator publishes them), and check people in
+- In **Finance**: ask to be paid back for money spent for the committee, and see only their own requests
+
+---
+
+## 🎖️ Committee chair
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Daniel Okafor, chairs the Social committee | `daniel.okafor@alder.example` | Community portal | Home |
+
+**🗂️ Sidebar menu**
+
+```text
+MAIN
+   Home · Explore · Calendar · Messages · My Account
+
+HOUSEHOLD
+   Bus duty · My household
+
+COMMUNITY
+   Camp Guide · Camp map · Directory · Social wall · Groups · Committees
+   Events · Facilities · School · Documents · Rewards · Staff marketplace
+   Feedback · Maintenance
+
+FINANCE
+   Finance
+```
+
+**⭐ What they get on top of a Committee member**
+
+- In **Committees**: edit the committee, accept new members, approve meeting notes, see committee reports
+- In **Events**: run check-in, sign-ups and the waiting list
+- In **Finance**: ask for money for the committee, and see the committee's budget and spending
+- In **Documents**: manage the committee's files
+
+<sub>Daniel is also a Finance officer, so his Finance pages show the whole community's money too.</sub>
+
+---
+
+## 💰 Finance officer
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Hiba Rahman (doesn't live in the community) | `hiba.rahman@alder.example` | Community portal | Home |
+
+**🗂️ Sidebar menu**
+
+```text
+MAIN
+   Home · Explore · Calendar · Messages · My Account
+
+COMMUNITY
+   Camp Guide · Camp map · Events · Documents
+
+FINANCE
+   Finance
+```
+
+**⭐ What they can do in Finance**
+
+- See the whole community budget
+- Approve or decline money requests and pay-backs
+- Record payments, refunds and receipts
+- Share the budget between committees, and roll over to the new year
+- See every money change, and undo mistakes
+- Download finance reports
+- Set currencies and approval rules
+
+<sub>Hiba doesn't live in the community, so she has no Directory, Social wall, Groups, Bookings or My household.</sub>
+
+---
+
+## 🧩 Coordinator
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Samir Tanaka, runs **Social** | `samir.tanaka@alder.example` | Community portal | Home |
+
+**🗂️ Sidebar menu**
+
+```text
+MAIN
+   Home · Explore · Calendar · Messages · My Account
+
+HOUSEHOLD
+   My household
+
+COMMUNITY
+   Camp Guide · Camp map · Directory · Social wall · Groups · Committees
+   Events · Facilities · School · Documents · Rewards · Staff marketplace
+   Feedback · Maintenance
+
+FINANCE
+   Finance
+
+COORDINATOR
+   Coordinator dashboard
+```
+
+**⭐ What they get on top of a Resident**
+
+- **Coordinator dashboard**: everything in their area that needs attention
+- In **Events**: create **and publish** events
+- Invite new residents, send notices, manage the calendar and documents
+- See reports for their area
+- In **Finance**: ask for money up to their limit (AED 2,000 in the demo)
+
+<sub>The camp admin picks the area. Other areas are Children, School bus, Repairs, Wall moderation and Shared places,
+and each one adds that area's tools.</sub>
+
+---
+
+## 🚌 Bus volunteer
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Karim Haddad, House 214 | `karim.haddad@alder.example` | Community portal | Home |
+
+**🗂️ Sidebar menu**
+
+```text
+MAIN
+   Home · Explore · Calendar · Messages · My Account
+
+HOUSEHOLD
+   Bus duty · My household
+
+COMMUNITY
+   Camp Guide · Camp map · Directory · Social wall · Groups · Committees
+   Events · Facilities · School · Documents · Rewards · Staff marketplace
+   Feedback · Maintenance
+```
+
+**⭐ What they get in Bus duty**
+
+- See the duty calendar and pick shifts
+- Give a shift away or swap with another parent
+- Check in for a shift and mark it done
+- See the list of children on the bus and tick who got on
+- Post live bus updates ("running 10 minutes late")
+- Report a problem on the bus
+
+---
+
+## 🚍 Bus personnel
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Joseph Mutua, Bus 2 driver | `joseph.mutua@alder.example` | Community portal | Home |
+
+**🗂️ Sidebar menu**
+
+```text
+MAIN
+   Home · Explore · Calendar · Messages · My Account
+
+HOUSEHOLD
+   Bus duty
+
+COMMUNITY
+   Camp Guide · Camp map · Events · Documents
+```
+
+**⭐ What they can do in Bus duty**
+
+- See the list of children on **their bus only** (Bus 2)
+- Post live updates for their bus
+- Chat in their bus's group
+
+<sub>No access to other buses, residents' details or money.</sub>
+
+---
+
+## 🧹 Household staff (community)
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Rosa Dela Cruz, works for House 214 | `rosa.delacruz@alder.example` | Community portal | **My work** |
+
+**🗂️ Sidebar menu**
+
+```text
+MAIN
+   Home · Explore · Calendar · Messages · My Account
+
+COMMUNITY
+   Camp Guide · Camp map · Events · Documents
+
+HOUSEHOLD STAFF
+   My work
+```
+
+**⭐ What they can do in My work**
+
+- Check in on arrival, check out when leaving
+- Tick off today's checklist
+- See tasks from the family
+- See their work calendar
+- Tick off the shopping list
+- Ask for time off
+- See thank-yous from the family
+- See the meal plan, if the family allows it
+
+<sub>Works without internet: ticks and check-ins are sent when the phone is back online.</sub>
+
+---
+
+## 🔧 Maintenance crew
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Ravi Menon | `ravi.menon@alder.example` | Community portal | **My jobs** |
+
+**🗂️ Sidebar menu**
+
+```text
+MAIN
+   Home · Explore · Calendar · Messages · My Account
+
+COMMUNITY
+   Camp Guide · Camp map · Events · Documents
+
+MAINTENANCE CREW
+   My jobs
+```
+
+**⭐ What they can do in My jobs**
+
+- See the repair jobs given to them
+- Read the details and talk with the resident
+- Update the job until it's done
+
+<sub>No access to households, money or the school bus.</sub>
+
+---
+
+# 🛡️ Camp admin panel
+
+## 🛡️ Camp admin
+
+| 👤 Demo person | 📧 Email | 🔑 Password | 📍 Opens on |
+| --- | --- | --- | --- |
+| Aiko Tanaka | `stephanie@admin.com` | `stephanie-admin` | Overview |
+
+The camp admin gets **their own sidebar** with admin tools only.
+
+**🗂️ Sidebar menu**
+
+```text
+MAIN
+   Overview
+
+PEOPLE
+   Residents · Users and roles · Invitations · Committees · Delegations · Permissions
+
+CONTENT
+   Branding · Guide and School · Policies · Camp map · Moderation · Maintenance routing
+
+CAMP
+   Settings · Billing · Data exports · Security
+```
+
+**⭐ What they can do**
+
+| Area | What the admin does there |
+| --- | --- |
+| 📊 **Overview** | Live count of people in the community, and a "needs your attention" list: households to verify, reports to review, staff to approve. Also links to Facilities setup and Bus settings. |
+| 👥 **Residents** | Add, verify, move and remove households. Import from a spreadsheet. Fix details residents asked to change. |
+| 🪪 **Users and roles** | Give people roles, suspend accounts, see last activity |
+| ✉️ **Invitations** | Send invite links and joining codes |
+| 🏛️ **Committees** | See every committee, archive or bring one back |
+| 🧩 **Delegations** | Put a coordinator in charge of an area, change it, or take it back |
+| 🔐 **Permissions** | Decide what each role is allowed to do |
+| 🎨 **Branding** | Change logo and colours with a live preview |
+| 📖 **Guide and School** | Publish Camp Guide pages and school news |
+| 📜 **Policies** | Community rules, with versions |
+| 🗺️ **Camp map** | Upload and publish the community map |
+| 🚩 **Moderation** | Remove posts and comments that were reported |
+| 🔧 **Maintenance routing** | Decide who gets which repair request |
+| ⚙️ **Settings** | Community name, time zone, currency, features on or off |
+| 💳 **Billing** | CollabMint plan, usage, invoices, payment |
+| ⬇️ **Data exports** | Download the community's data |
+| 🔒 **Security** | Sign-in sessions and security settings |
+
+---
+
+# 🏡 HomeConnect
+
+For families who run their home without a community. The demo family is the **Asante household** (Family plan, a
+main house and a lake house). Everyone opens on **Overview**.
+
+At the top of the screen there's a **household switcher**. A person in more than one household picks the one to open.
+
+---
+
+## 👑 Owner
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Adjoa Asante | `adjoa.asante@home.example` | HomeConnect | Overview |
+
+**🗂️ Sidebar menu**
+
+```text
+Overview
+Tasks
+Groceries
+Meals
+Staff
+Find staff
+Attendance and leave
+Checklists
+Payroll
+Budgets
+Maintenance
+Rewards
+Household Assistant
+Properties
+Family
+CampConnect
+Plan and billing
+```
+
+**⭐ What they can do:** everything. The owner is the only one who can add family members, decide what each family
+role can do, and manage the plan and payments.
+
+---
+
+## 🗂️ Manager
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Kofi Asante | `kofi.asante@home.example` | HomeConnect | Overview |
+
+**🗂️ Sidebar menu**
+
+```text
+Overview
+Tasks
+Groceries
+Meals
+Staff
+Find staff
+Attendance and leave
+Checklists
+Payroll
+Budgets
+Maintenance
+Rewards
+Household Assistant
+Properties
+Family
+CampConnect
+```
+
+**⭐ Different from the Owner:** no **Plan and billing**. In **Family** they can look but can't add people or change
+roles.
+
+<sub>Payroll is off for Managers by default. In the demo, the Owner turned it on for Kofi.</sub>
+
+---
+
+## 🧑 Adult
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Efua Asante | `efua.asante@home.example` *(type it in, no button)* | HomeConnect | Overview |
+
+**🗂️ Sidebar menu**
+
+```text
+Overview
+Tasks
+Groceries
+Meals
+Staff
+Checklists
+Maintenance
+Household Assistant
+Properties
+Family
+CampConnect
+```
+
+**⭐ What they can do**
+
+- Create tasks and checklists
+- Manage shopping and approve staff shopping requests
+- Plan meals
+- Message staff (they **can't** hire, change or remove staff)
+- See home repairs
+- Use the AI Household Assistant
+
+<sub>No Find staff, Attendance, Payroll, Budgets, Rewards or Plan and billing.</sub>
+
+---
+
+## 🧒 Teen
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Yaw Asante | `yaw.asante@home.example` | HomeConnect | Overview |
+
+**🗂️ Sidebar menu**
+
+```text
+Overview
+Tasks
+Meals
+Checklists
+Properties
+Family
+CampConnect
+```
+
+**⭐ What they can do:** create and manage tasks and checklists, and plan meals. Everything else is view only.
+
+---
+
+## 👵 Viewer
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Abena Owusu, grandparent | `abena.owusu@home.example` *(type it in, no button)* | HomeConnect | Overview |
+
+**🗂️ Sidebar menu**
+
+```text
+Overview
+Tasks
+Meals
+Properties
+Family
+CampConnect
+```
+
+**⭐ What they can do:** look only. The one thing they can change is meals and their own food preferences.
+
+---
+
+## 🏡 Owner on the smaller plan
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Petra Varga, Varga household | `petra.varga@home.example` | HomeConnect | Overview |
+
+**🗂️ Sidebar menu:** the same as the Owner.
+
+**⭐ Different:** she's on the cheaper **Home** plan. **Payroll**, **Household Assistant**, staff documents and adding
+a second home show an **Upgrade** message instead of the page.
+
+---
+
+## 🔗 Owner who also lives in a community
+
+| 👤 Demo person | 📧 Email | 🚪 Portals | 📍 Opens on |
+| --- | --- | --- | --- |
+| Ama Osei, Osei household | `ama.osei@birch.example` *(type it in, no button)* | HomeConnect **and** Community portal (Birch Hollow) | Overview |
+
+**🗂️ Sidebar menu:** the same as the Owner, plus she can also open her community's portal.
+
+**⭐ Shows CampConnect:** link the home to the community, choose exactly what the community sees (staff working
+times only), preview it, and plan staff shifts around community events. Messages and salaries are never shared.
+
+---
+
+# 🧽 Staff workspace
+
+For house staff who work for HomeConnect families.
+
+---
+
+## 🧽 House staff
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Lucía Morales, works for the Asantes | `lucia.m@staff.example` | Staff workspace | Today |
+
+**🗂️ Sidebar menu**
+
+```text
+Today
+Schedule
+Messages
+Requests
+Profile
+```
+
+**⭐ What they can do**
+
+| Menu | What's inside |
+| --- | --- |
+| ☀️ **Today** | Check in and out, today's checklist, today's tasks and shopping |
+| 📅 **Schedule** | Working days and hours, by day, week or month |
+| 💬 **Messages** | Chat with the family they work for |
+| 📥 **Requests** | Ask for time off, ask for groceries |
+| 👤 **Profile** | Their job details, working hours and thank-yous |
+
+<sub>Works without internet. They never see salaries, budgets or family details.</sub>
+
+---
+
+## 🔁 Staff working for two families
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Zsófia Kiss, works for the Asantes and the Vargas | `zsofia.kiss@staff.example` | Staff workspace | Today |
+
+**🗂️ Sidebar menu:** the same as House staff, plus a **household switcher** at the top to move between the two
+families. **Schedule** shows both families together.
+
+---
+
+# 🌐 Platform console
 
 ## 🌐 Platform admin
 
-**Morgan Ellis** · `morgan.ellis@collabmint.example` · sign in at **`/platform/login`**
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Morgan Ellis, CollabMint team | `morgan.ellis@collabmint.example` | Platform console (sign in at `/platform/login`) | Overview |
 
-CollabMint's own staff. Works outside any camp.
+**🗂️ Sidebar menu**
 
-| Screen | What it does |
+```text
+Overview
+Tenants
+Plans
+Invoices
+Support
+```
+
+| Menu | What's inside |
 | --- | --- |
-| 📊 Overview | Platform-wide numbers |
-| 🏘️ Tenants | Every camp, its onboarding and support actions |
-| 📦 Plans | Plans and the features each one includes |
-| 🧾 Invoices | Subscription invoices for every camp |
-| 🛟 Support | Support operations |
+| 📊 **Overview** | Number of communities, monthly income, what needs attention |
+| 🏘️ **Tenants** | Every community, its setup progress and support actions |
+| 📦 **Plans** | The plans and what each one includes |
+| 🧾 **Invoices** | Subscription invoices for every community |
+| 🛟 **Support** | Support requests |
 
 ---
 
-## 💳 Plans
+# 📖 Menu guide: what's inside each page
 
-A role decides **who** can use a feature. The camp's plan decides **whether the feature is there at all**. When a
-plan doesn't include a feature, people see an upgrade message instead of the page.
+## 🏘️ Community portal
 
-| Feature | Starter | Plus | Premium | Enterprise |
-| --- | :-: | :-: | :-: | :-: |
-| Home, Guide, map, directory, wall, messages, groups | ✅ | ✅ | ✅ | ✅ |
-| Committees, events, documents, feedback, maintenance | ✅ | ✅ | ✅ | ✅ |
-| Finance | ❌ | ✅ | ✅ | ✅ |
-| Facilities, school, rewards, staff marketplace | ❌ | ✅ | ✅ | ✅ |
-| Bus duty | ❌ | ✅ | ✅ | ✅ |
-| HomeConnect Lite and Staff workspace | ❌ | ✅ | ✅ | ✅ |
-| Advanced reports and trends | ❌ | ❌ | ✅ | ✅ |
-| Connect AI assistants | ❌ | ❌ | ✅ | ✅ |
-| Consolidated report across camps, custom policies, SSO | ❌ | ❌ | ❌ | ✅ |
+| Menu item | What's inside |
+| --- | --- |
+| 🏠 **Home** | Today's plan, notices and what's coming up |
+| 🧭 **Explore** | Every tool this person can use, in one list |
+| 📅 **Calendar** | Events, meetings, school days, bus shifts and bookings together |
+| 💬 **Messages** | Private chats, group chats and community announcements |
+| 👤 **My Account** | Profile, privacy, household, notification settings, password |
+| 🚌 **Bus duty** | School bus: rides, live bus status, volunteer shifts, bus chat |
+| 🏡 **My household** | The family's house staff, tasks, checklists, shopping and meals (private to the family) |
+| 📖 **Camp Guide** | About the community, rules, contacts, FAQs |
+| 🗺️ **Camp map** | The community map, zoom and full screen |
+| 📇 **Directory** | Neighbours and households who chose to be listed |
+| 📰 **Social wall** | Posts, questions and polls from neighbours |
+| 🤝 **Groups** | Chat groups for shared interests |
+| 🏛️ **Committees** | Community committees, their members, meetings and projects |
+| 🎉 **Events** | What's on, sign up, tickets |
+| 🏊 **Facilities** | Book the hall, courts, pool and other shared places |
+| 🏫 **School** | School calendar, notices and activities |
+| 📁 **Documents** | Shared folders and files |
+| 🏆 **Rewards** | Points, achievements and prizes |
+| 🧑‍🍳 **Staff marketplace** | Find verified cleaners, cooks, drivers and nannies |
+| 💡 **Feedback** | Ideas, polls and surveys |
+| 🔧 **Maintenance** | Report a repair problem and follow it |
+| 💰 **Finance** | Budgets, money requests, approvals, receipts |
+| 🧩 **Coordinator dashboard** | The areas this person runs, and what needs attention |
+| 🧹 **My work** | Staff only: checklist, check in, tasks, shopping, time off |
+| 🔧 **My jobs** | Repair crew only: the jobs given to them |
 
-**Stephanie is on Plus**, so Connect AI and advanced reports show the upgrade message there. Other demo camps
-for plan checks:
+## 🏡 HomeConnect
 
-| Plan | Camp | Admin | Resident |
-| --- | --- | --- | --- |
-| Starter | Dune Ridge | Rania Haddad | Basil Nasser |
-| Premium | Elm Crossing | Chidi Okafor | Ingrid Lindqvist |
-| Enterprise | Fir Point and Juniper Bay | Laila Mansour | — |
-
-<sub>Sign in as these accounts from the account switcher in the top bar.</sub>
+| Menu item | What's inside |
+| --- | --- |
+| 📊 **Overview** | Staff, tasks, homes, who's working today, monthly salaries, quick buttons |
+| ✅ **Tasks** | One-time and repeating jobs for each home |
+| 🛒 **Groceries** | Shopping lists, pantry stock, repeat orders |
+| 🍽️ **Meals** | Weekly meal plan, food preferences, AI meal ideas |
+| 👥 **Staff** | House staff list, profiles, documents, messages |
+| 🔍 **Find staff** | Search verified agencies and workers, then hire step by step |
+| 🕐 **Attendance and leave** | Who checked in, timesheets, time off |
+| 📋 **Checklists** | Build reusable checklists for staff |
+| 💵 **Payroll** | Salaries, bonuses, deductions, payment records |
+| 🐷 **Budgets** | Budgets by category and spending reports |
+| 🔧 **Maintenance** | Repair schedules, repair history, repair companies |
+| 🏆 **Rewards** | Reward rules, bonuses and thank-yous for staff |
+| ✨ **Household Assistant** | AI helper for lists, reminders and shopping |
+| 🏠 **Properties** | The family's homes, and which staff work at each |
+| 👨‍👩‍👧 **Family** | Family members and what each one is allowed to do |
+| 🔗 **CampConnect** | Link the home to a community and choose what it sees |
+| 💳 **Plan and billing** | The HomeConnect plan and payments |
 
 ---
 
 <div align="center">
-<sub>Source of truth: role grants in <code>src/lib/permissions/keys.ts</code>, routes in
-<a href="screens.md">screens.md</a>, demo people in <code>src/demo-data/people.ts</code>.</sub>
+<sub>Menus are taken from the app itself. Demo community: <b>Stephanie</b> (Plus plan). On the Plus plan the Connect AI
+assistant is not included, so it doesn't appear in any menu.</sub>
 </div>

@@ -13,7 +13,7 @@ There are exactly seven documents. Anything that used to live in another file is
 | [design-system.md](design-system.md) | Tokens, typography, layout, shadcn-only component rules, shared components, forms, copy, the six states |
 | [screens.md](screens.md) | Routes, roles and permissions, and the spec of every screen |
 | [api-contract.md](api-contract.md) | Every endpoint the UI needs, and notes on the mock data. Share this with the backend developer |
-| [roles-and-features.md](roles-and-features.md) | Every role (camp, HomeConnect, platform): demo login, feature matrix and what each role sees |
+| [roles-and-features.md](roles-and-features.md) | Every role: which portal it signs in to, its exact sidebar menu, and what it can do there |
 | [standalone-roles.md](standalone-roles.md) | Standalone HomeConnect: every role, its demo login, and what it can see and do |
 | [testing-and-decisions.md](testing-and-decisions.md) | The 41 acceptance tests mapped to files, how to run tests, the demo script, decisions, open questions |
 
