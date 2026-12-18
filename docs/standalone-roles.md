@@ -1,187 +1,385 @@
-# Standalone HomeConnect: roles and features
+<div align="center">
 
-Standalone HomeConnect is for households that are not part of a camp. A family runs its home, staff, tasks, groceries,
-payroll and budgets in one place. Staff get their own workspace.
+# 🏡 Standalone HomeConnect · Who Sees What
 
-This page lists every standalone role, how to sign in as it in the demo, and what it can see and do.
+**Homes without a community · every role · which portal · what's in their menu**
 
-## How to sign in
+</div>
 
-1. Open `/login`.
-2. Under **Demo accounts**, tap a role button. It fills in the email and password. You can also type any email below with
-   the password `collabmint-demo`.
-3. Family members land on `/homeconnect`. Staff land on `/homeconnect/work`.
+> **What is Standalone HomeConnect?**
+> It's for families who are **not** part of a community and want to run their home on their own: house staff, tasks,
+> shopping, meals, salaries and budgets in one place. House staff get their own app to see their work.
 
-## Demo accounts
+> **How to read this page**
+> Each role has a card. The card shows the **portal** the person signs in to, the **first screen** they see, and their
+> **sidebar menu** exactly as it appears in the app. Under the menu are the things that role **can and can't do**.
+> At the end, the [Menu guide](#-menu-guide-whats-inside-each-page) explains what every menu item opens.
 
-| Role | Person | Email | Household | Plan | Opens at |
-| --- | --- | --- | --- | --- | --- |
-| Owner | Adjoa Asante | adjoa.asante@home.example | Asante household (2 properties) | Family | `/homeconnect` |
-| Manager | Kofi Asante | kofi.asante@home.example | Asante household | Family | `/homeconnect` |
-| Adult | Efua Asante | efua.asante@home.example | Asante household | Family | `/homeconnect` |
-| Teen | Yaw Asante | yaw.asante@home.example | Asante household | Family | `/homeconnect` |
-| Viewer | Abena Owusu | abena.owusu@home.example | Asante household | Family | `/homeconnect` |
-| Owner (second household) | Petra Varga | petra.varga@home.example | Varga household (1 property) | Home, on trial | `/homeconnect` |
-| Owner who also lives in a camp | Ama Osei | ama.osei@birch.example | Osei household, linked to Birch Hollow camp | Home | `/homeconnect` |
-| Household staff | Lucía Morales | lucia.m@staff.example | Works for Asante | — | `/homeconnect/work` |
-| Staff for two households | Zsófia Kiss | zsofia.kiss@staff.example | Works for Asante and Varga | — | `/homeconnect/work` |
+---
 
-Password for every account: `collabmint-demo`.
+## 🔑 Signing in to the demo
 
-The login page has buttons for HomeConnect owner (Adjoa), HomeConnect manager (Kofi), HomeConnect teen (Yaw),
-HomeConnect 2nd household (Petra), Household staff (standalone) (Lucía) and Staff for two households (Zsófia). Sign
-in as Efua, Abena and Ama by typing their email.
+1. Open the **Sign in** page.
+2. Under **Demo accounts**, tap a role. The email and password fill in by themselves.
+3. Tap **Sign in**.
 
-## Family roles at a glance
+**Password for every account:** `collabmint-demo`
 
-✅ = can use it · 👁 = can see it but not change it · ❌ = hidden
+Some accounts have no button on the sign-in page. For those, type the email shown on their card.
 
-| Feature | Owner | Manager | Adult | Teen | Viewer |
-| --- | :---: | :---: | :---: | :---: | :---: |
-| Overview dashboard | ✅ | ✅ | ✅ | ✅ | 👁 |
-| Tasks (create, assign, move between properties) | ✅ | ✅ | ✅ | ✅ | 👁 |
-| Checklists (Checklist Builder) | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Groceries (lists, pantry, approve requests) | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Meals (weekly planner, own nutrition preferences) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Staff list and staff profiles | ✅ | ✅ | 👁 (message only) | ❌ | ❌ |
-| Message staff | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Find staff (directory and hiring) | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Attendance and leave | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Rewards and bonuses | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Payroll | ✅ | ✅ * | ❌ | ❌ | ❌ |
-| Budgets and spending | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Maintenance | ✅ | ✅ | 👁 | ❌ | ❌ |
-| Household Assistant (AI) | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Properties (add, assign staff) | ✅ | ✅ | 👁 | 👁 | 👁 |
-| Family (members list) | ✅ | 👁 | 👁 | 👁 | 👁 |
-| Add family members, change roles, edit role permissions | ✅ | ❌ | ❌ | ❌ | ❌ |
-| CampConnect (link to a camp) | ✅ | ✅ | 👁 | 👁 | 👁 |
-| Plan and billing | ✅ | ❌ | ❌ | ❌ | ❌ |
+---
 
-\* Payroll is not in the Manager role by default. The Asante owner turned it on for Managers, which is why Kofi sees it.
+## 🚪 The two portals
 
-The owner can change what each role may do in **Family → Role permissions**. The table above shows the defaults. Two
-things only the owner can ever do: manage family members and manage plan and billing.
+| | Portal | Who uses it | What it is |
+| :-: | --- | --- | --- |
+| 🏡 | **HomeConnect** | The family | Runs the home: staff, tasks, shopping, meals, salaries, budgets, repairs |
+| 🧽 | **Staff workspace** | House staff | The worker's own app: today's jobs, schedule, messages, time off |
 
-**Meals:** everyone in the household can use the meal planner and set their own nutrition preferences. The owner and
-Manager can also change other people's preferences.
+### 🏠 The demo homes
 
-Some features also need the right plan. See [Plans](#plans) below.
+| Home | Plan | Homes inside it | Who's in it |
+| --- | --- | --- | --- |
+| **Asante household** | Family | Main house, Lake house | Adjoa (Owner), Kofi (Manager), Efua (Adult), Yaw (Teen), Abena (Viewer) |
+| **Varga household** | Home (free trial) | Budapest flat | Petra (Owner) |
+| **Osei household** | Home | Birch Hollow house | Ama (Owner), linked to the Birch Hollow community |
 
-## What each role can do
+### ⚡ Quick look: role → portal
 
-### Owner (Adjoa Asante)
+| Role | Login button | Portal | First screen |
+| --- | --- | --- | --- |
+| 👑 Owner | HomeConnect owner | 🏡 HomeConnect | Overview |
+| 🗂️ Manager | HomeConnect manager | 🏡 HomeConnect | Overview |
+| 🧑 Adult | *(type email)* | 🏡 HomeConnect | Overview |
+| 🧒 Teen | HomeConnect teen | 🏡 HomeConnect | Overview |
+| 👵 Viewer | *(type email)* | 🏡 HomeConnect | Overview |
+| 🏡 Owner on the smaller plan | HomeConnect 2nd household | 🏡 HomeConnect | Overview |
+| 🔗 Owner who also lives in a community | *(type email)* | 🏡 HomeConnect + 🏘️ Community portal | Overview |
+| 🧽 House staff | Household staff (standalone) | 🧽 Staff workspace | Today |
+| 🔁 Staff working for two families | Staff for two households | 🧽 Staff workspace | Today |
 
-The owner can do everything in the household.
+---
 
-- **Overview:** staff, tasks and properties counts, a tasks-by-property chart, who is working today, the plan card and
-  monthly payroll. Quick actions: Add staff, Add task, Grocery list, Find staff.
-- **Tasks and Checklists:** create one-time or recurring tasks at each property, use templates, build checklists.
-- **Groceries:** shopping lists, the pantry with low-stock alerts ("Buy all low items"), recurring orders, approve or
-  decline grocery requests from staff.
-- **Meals:** weekly meal planner, nutrition preferences for each family member, AI meal ideas that can add ingredients
-  to the grocery list.
-- **Staff:** staff list with filters, staff profiles (employment, schedule, documents, messages), change status
-  (active, on leave, ended), invite a staff member to log in.
-- **Find staff:** search the staff directory (verified agencies and workers only), view public profiles, request
-  contact, then follow each hiring record from first contact through interview, checks and offer to assignment.
-  Hiring notes stay private to the household.
-- **Attendance and leave:** daily and weekly timesheets, reports with CSV export, leave requests and balances.
-- **Payroll:** pay records for each staff member, pay periods worked out from timesheets or salary, bonuses,
-  deductions and advances; approve pay and record each payment with a receipt; history with CSV export.
-- **Budgets:** budgets by category against what was spent, spending reports by category, property or month, add bills.
-- **Maintenance:** recurring maintenance schedules with reminders, job history, vendor directory, repair requests.
-- **Rewards:** reward rules and points, propose and approve bonuses (approved bonuses join the next pay period),
-  staff recognition.
-- **Household Assistant:** chat with the AI to draft checklists, reminders and shopping. Each suggestion must be
-  confirmed. It never hires staff or changes staff schedules.
-- **Properties:** add properties and assign staff and tasks to each one.
-- **Family:** add family members, change roles, and choose what each role may do.
-- **CampConnect:** link the household to a camp, choose exactly which calendar items the camp sees, and plan staff
-  shifts around community events.
-- **Plan and billing:** see the plan, switch monthly or annual, pay through secure checkout, download invoices.
+# 🏡 HomeConnect
 
-### Manager (Kofi Asante)
+Everyone in the family opens on **Overview**. At the top of the screen there's a **household switcher**: a person in
+more than one household picks which one to open.
 
-Runs the household day to day. Same as the owner, except:
+---
 
-- Cannot add family members or change roles.
-- Cannot see or change the plan and billing.
-- Payroll is off by default. In the Asante household the owner has turned it on for Managers, so Kofi can see payroll
-  and approve bonuses.
+## 👑 Owner
 
-### Adult (Efua Asante)
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Adjoa Asante, Asante household | `adjoa.asante@home.example` | HomeConnect | Overview |
 
-A grown-up family member who helps with the home but does not manage staff or money.
+**🗂️ Sidebar menu**
 
-- Can: Overview, Tasks, Checklists, Groceries (including approving requests), Meals, message staff, view Maintenance,
-  use the Household Assistant, and view Properties, Family and CampConnect.
-- Cannot: manage staff, Find staff, Attendance and leave, Rewards, Payroll, Budgets, or Plan and billing.
+```text
+Overview
+Tasks
+Groceries
+Meals
+Staff
+Find staff
+Attendance and leave
+Checklists
+Payroll
+Budgets
+Maintenance
+Rewards
+Household Assistant
+Properties
+Family
+CampConnect
+Plan and billing
+```
 
-### Teen (Yaw Asante)
+**⭐ What they can do:** everything in the household.
 
-- Can: Overview, Tasks (create and manage), Checklists, Meals, and view Properties, Family and CampConnect.
-- Cannot: Groceries, Staff, Find staff, Attendance, Payroll, Budgets, Maintenance, Rewards, the Household Assistant,
-  or Plan and billing.
+| ✅ Only the Owner can | |
+| --- | --- |
+| 👨‍👩‍👧 **Family** | Add family members, change their role, and choose what each role is allowed to do |
+| 💳 **Plan and billing** | Change the plan, pay, download invoices |
 
-### Viewer (Abena Owusu)
+---
 
-View-only access, for example for a grandparent.
+## 🗂️ Manager
 
-- Can view: Overview, Tasks, Properties, Family and CampConnect.
-- Can use Meals: plan meals and set their own nutrition preferences.
-- Cannot change anything else, and does not see Staff, Groceries, Checklists, Payroll, Budgets, Maintenance, Rewards
-  or the Assistant.
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Kofi Asante, Asante household | `kofi.asante@home.example` | HomeConnect | Overview |
 
-### Owner on the Home plan (Petra Varga)
+**🗂️ Sidebar menu**
 
-Petra owns a second household, Varga, on the Home plan trial. She has every owner permission, but these features need
-the Family plan, so she sees an upgrade message instead:
+```text
+Overview
+Tasks
+Groceries
+Meals
+Staff
+Find staff
+Attendance and leave
+Checklists
+Payroll
+Budgets
+Maintenance
+Rewards
+Household Assistant
+Properties
+Family
+CampConnect
+```
 
-- Payroll
-- Household Assistant and AI meal ideas
-- Staff documents
-- A second property
+**⭐ What they can do:** run the home day to day, the same as the Owner.
 
-Petra also shows that households are private: if she opens an Asante household link, she gets a "not found" message.
+| ✅ Can | ❌ Can't |
+| --- | --- |
+| Add, manage and hire staff | Add family members or change roles |
+| Tasks, checklists, shopping, meals | Plan and billing (not in the menu) |
+| Attendance, time off, rewards, bonuses | |
+| Payroll and budgets | |
+| Repairs, homes, AI assistant | |
 
-### Owner who also lives in a camp (Ama Osei)
+<sub>Payroll is off for Managers by default. In the demo, the Owner turned it on for Kofi.</sub>
 
-Ama lives in Birch Hollow camp and owns her own Osei household. Use her account to show **CampConnect**: connect
-the household to her camp, approve which items the camp sees (staff times only), preview what the camp sees,
-disconnect, and the "Plan around events" view with community events next to staff shifts. Conversations and payroll
-are never shared with the camp.
+---
 
-## Staff roles
+## 🧑 Adult
 
-Staff do not see the family's screens. They have their own **Staff workspace** at `/homeconnect/work`.
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Efua Asante, Asante household | `efua.asante@home.example` *(type it in, no button)* | HomeConnect | Overview |
 
-| Feature | Household staff (Lucía) | Staff for two households (Zsófia) |
-| --- | :---: | :---: |
-| Today: check in and out, My Checklist, today's tasks, shopping | ✅ | ✅ |
-| Tasks: Today, Upcoming, Done | ✅ | ✅ |
-| Schedule: agenda, week or month | ✅ | ✅ (both households together) |
-| Messages with their employer | ✅ | ✅ |
-| Requests: ask for leave, grocery requests | ✅ | ✅ |
-| Profile: my work, working hours, recognition | ✅ | ✅ |
-| Works offline: check-ins and ticks sync later | ✅ | ✅ |
-| Switch between households | ❌ | ✅ (Asante and Varga) |
+**🗂️ Sidebar menu**
 
-Staff can only message households they work for. They never see payroll, budgets, family members or other staff's
-private details.
+```text
+Overview
+Tasks
+Groceries
+Meals
+Staff
+Checklists
+Maintenance
+Household Assistant
+Properties
+Family
+CampConnect
+```
 
-## Plans
+**⭐ What they can do:** help around the home, without managing staff or money.
 
-| Feature | Home | Family | Estate |
-| --- | :---: | :---: | :---: |
-| Price | $19 a month | $39 a month | $79 a month |
-| Properties | 1 | Up to 3 | Unlimited |
-| Staff | Up to 5 | Up to 15 | Unlimited |
-| Tasks, groceries, meals, staff, attendance, family roles | ✅ | ✅ | ✅ |
-| Find staff and hiring | ✅ | ✅ | ✅ |
+| ✅ Can | ❌ Can't |
+| --- | --- |
+| Create tasks and checklists | Hire, change or remove staff |
+| Shopping lists, and approve staff shopping requests | See attendance or time off |
+| Plan meals | Payroll or budgets |
+| Message staff | Rewards and bonuses |
+| See home repairs | Plan and billing |
+| Use the AI Household Assistant | |
+
+---
+
+## 🧒 Teen
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Yaw Asante, Asante household | `yaw.asante@home.example` | HomeConnect | Overview |
+
+**🗂️ Sidebar menu**
+
+```text
+Overview
+Tasks
+Meals
+Checklists
+Properties
+Family
+CampConnect
+```
+
+**⭐ What they can do**
+
+| ✅ Can | 👁 Can only look at |
+| --- | --- |
+| Create and manage tasks | Overview |
+| Build checklists | Properties |
+| Plan meals | Family |
+| | CampConnect |
+
+<sub>No staff, shopping, money or repairs.</sub>
+
+---
+
+## 👵 Viewer
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Abena Owusu, grandparent, Asante household | `abena.owusu@home.example` *(type it in, no button)* | HomeConnect | Overview |
+
+**🗂️ Sidebar menu**
+
+```text
+Overview
+Tasks
+Meals
+Properties
+Family
+CampConnect
+```
+
+**⭐ What they can do:** look only. The one thing they can change is **Meals**: plan meals and set their own food
+preferences.
+
+---
+
+## 🏡 Owner on the smaller plan
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Petra Varga, Varga household | `petra.varga@home.example` | HomeConnect | Overview |
+
+**🗂️ Sidebar menu:** the same as the Owner.
+
+**⭐ Different:** she's on the cheaper **Home** plan, on a free trial. These pages show an **Upgrade** message
+instead:
+
+| 🔒 Locked on the Home plan | Needs |
+| --- | --- |
+| 💵 Payroll | Family plan |
+| ✨ Household Assistant and AI meal ideas | Family plan |
+| 📄 Staff documents | Family plan |
+| 🏠 Adding a second home | Family plan |
+
+<sub>Petra also shows that homes are private: if she opens a link to the Asante household, she sees "not found".</sub>
+
+---
+
+## 🔗 Owner who also lives in a community
+
+| 👤 Demo person | 📧 Email | 🚪 Portals | 📍 Opens on |
+| --- | --- | --- | --- |
+| Ama Osei, Osei household | `ama.osei@birch.example` *(type it in, no button)* | HomeConnect **and** Community portal (Birch Hollow) | Overview |
+
+**🗂️ Sidebar menu:** the same as the Owner. She can also switch to her community's portal.
+
+**⭐ Shows CampConnect** (the link between her home and her community):
+
+- Connect the home to the community
+- Choose exactly what the community can see (in the demo: staff working times only)
+- Preview what the community sees
+- **Plan around events:** community events next to staff shifts, with clashes flagged
+- Disconnect at any time
+
+<sub>Private messages and salaries are never shared with the community.</sub>
+
+---
+
+# 🧽 Staff workspace
+
+For house staff. They never see the family's pages.
+
+---
+
+## 🧽 House staff
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Lucía Morales, housekeeper for the Asantes | `lucia.m@staff.example` | Staff workspace | Today |
+
+**🗂️ Sidebar menu**
+
+```text
+Today
+Schedule
+Messages
+Requests
+Profile
+```
+
+**⭐ What they can do**
+
+| Menu | What's inside |
+| --- | --- |
+| ☀️ **Today** | Check in and out, today's checklist, today's tasks and shopping |
+| 📅 **Schedule** | Working days and hours, by day, week or month |
+| 💬 **Messages** | Chat with the family they work for |
+| 📥 **Requests** | Ask for time off, ask for groceries |
+| 👤 **Profile** | Their job details, working hours and thank-yous |
+
+<sub>Works without internet: ticks and check-ins are sent when the phone is back online. Staff never see salaries,
+budgets, family members or other staff's details.</sub>
+
+---
+
+## 🔁 Staff working for two families
+
+| 👤 Demo person | 📧 Email | 🚪 Portal | 📍 Opens on |
+| --- | --- | --- | --- |
+| Zsófia Kiss, works for the Asantes and the Vargas | `zsofia.kiss@staff.example` | Staff workspace | Today |
+
+**🗂️ Sidebar menu:** the same as House staff, plus a **household switcher** at the top to move between the two
+families. **Schedule** shows both families together.
+
+---
+
+# 💳 Plans
+
+What the family pays for decides which pages work. Every plan has a **14-day free trial**.
+
+| | 🏠 Home | 🏡 Family | 🏰 Estate |
+| --- | :-: | :-: | :-: |
+| **Price** | $19 / month | $39 / month | $79 / month |
+| **Homes** | 1 | Up to 3 | Unlimited |
+| **Staff** | Up to 5 | Up to 15 | Unlimited |
+| Tasks, shopping, meals, staff, attendance | ✅ | ✅ | ✅ |
+| Family roles | ✅ | ✅ | ✅ |
+| Find and hire staff | ✅ | ✅ | ✅ |
 | Staff documents | ❌ | ✅ | ✅ |
 | Payroll | ❌ | ✅ | ✅ |
-| Household Assistant and AI meal ideas | ❌ | ✅ | ✅ |
-| More than one property | ❌ | ✅ | ✅ |
+| AI Household Assistant and meal ideas | ❌ | ✅ | ✅ |
 
-Every plan has a 14-day free trial. Annual billing costs the same as 10 months.
+<sub>Paying yearly costs the same as 10 months.</sub>
+
+---
+
+# 📖 Menu guide: what's inside each page
+
+## 🏡 HomeConnect
+
+| Menu item | What's inside |
+| --- | --- |
+| 📊 **Overview** | Staff, tasks, homes, who's working today, monthly salaries, quick buttons (Add staff, Add task, Grocery list, Find staff) |
+| ✅ **Tasks** | One-time and repeating jobs for each home |
+| 🛒 **Groceries** | Shopping lists, pantry stock with low-stock alerts, repeat orders |
+| 🍽️ **Meals** | Weekly meal plan, food preferences for each person, AI meal ideas |
+| 👥 **Staff** | House staff list, profiles, documents, messages, status (working, on leave, left) |
+| 🔍 **Find staff** | Search verified agencies and workers, then hire step by step: contact, interview, checks, offer |
+| 🕐 **Attendance and leave** | Who checked in, timesheets, reports, time-off requests and balances |
+| 📋 **Checklists** | Build reusable checklists for staff |
+| 💵 **Payroll** | Salaries, bonuses, deductions, approve pay, record payments |
+| 🐷 **Budgets** | Budgets by category, spending reports, add bills |
+| 🔧 **Maintenance** | Repair schedules with reminders, repair history, repair companies |
+| 🏆 **Rewards** | Reward rules, bonuses and thank-yous for staff |
+| ✨ **Household Assistant** | AI helper for lists, reminders and shopping. Every suggestion needs a yes first |
+| 🏠 **Properties** | The family's homes, and which staff and tasks belong to each |
+| 👨‍👩‍👧 **Family** | Family members, their roles, and what each role can do |
+| 🔗 **CampConnect** | Link the home to a community and choose what it sees |
+| 💳 **Plan and billing** | The plan, trial, payment method and invoices |
+
+## 🧽 Staff workspace
+
+| Menu item | What's inside |
+| --- | --- |
+| ☀️ **Today** | Check in and out, today's checklist, tasks and shopping |
+| 📅 **Schedule** | Working days and hours across every family they work for |
+| 💬 **Messages** | Chat with the families they work for |
+| 📥 **Requests** | Time off and grocery requests |
+| 👤 **Profile** | Job details, working hours, thank-yous |
+
+---
+
+<div align="center">
+<sub>Menus are taken from the app itself. For community roles (residents, committees, camp admin and others), see
+<a href="roles-and-features.md">roles-and-features.md</a>.</sub>
+</div>
