@@ -5,7 +5,7 @@ numbered houses. This repository is the Milestone 2 web frontend (Next.js 16, Re
 
 ## Docs
 
-There are exactly five documents. Anything that used to live in another file is now in one of these.
+There are exactly seven documents. Anything that used to live in another file is now in one of these.
 
 | File | What's in it |
 | --- | --- |
@@ -13,6 +13,8 @@ There are exactly five documents. Anything that used to live in another file is 
 | [design-system.md](design-system.md) | Tokens, typography, layout, shadcn-only component rules, shared components, forms, copy, the six states |
 | [screens.md](screens.md) | Routes, roles and permissions, and the spec of every screen |
 | [api-contract.md](api-contract.md) | Every endpoint the UI needs, and notes on the mock data. Share this with the backend developer |
+| [roles-and-features.md](roles-and-features.md) | Every role (camp, HomeConnect, platform): demo login, feature matrix and what each role sees |
+| [standalone-roles.md](standalone-roles.md) | Standalone HomeConnect: every role, its demo login, and what it can see and do |
 | [testing-and-decisions.md](testing-and-decisions.md) | The 41 acceptance tests mapped to files, how to run tests, the demo script, decisions, open questions |
 
 ## Setup
@@ -508,6 +510,23 @@ Standalone HomeConnect: households that don't need a camp. Routes live under `/h
 keep HomeConnect Lite in their camp, on the same household id. Decisions are in D-082
 ([testing-and-decisions.md](testing-and-decisions.md)); endpoints in [api-contract.md](api-contract.md) § Standalone
 HomeConnect; screens in [screens.md](screens.md) § Standalone HomeConnect.
+
+### Standalone roles
+
+Sign in on `/login` with the role button or the email below. Password for all: `collabmint-demo`. The full list of
+what each role can do is in [standalone-roles.md](standalone-roles.md).
+
+| Role | Login button | Email | Household and plan | What they can do |
+| --- | --- | --- | --- | --- |
+| Owner | HomeConnect owner | adjoa.asante@home.example | Asante, Family plan, 2 properties | Everything: staff, Find staff and hiring, tasks, groceries, meals, attendance, payroll, budgets, maintenance, rewards, Household Assistant, properties, family roles, CampConnect, plan and billing |
+| Manager | HomeConnect manager | kofi.asante@home.example | Asante | Same as owner except family roles and plan and billing (payroll turned on for Managers in Asante) |
+| Adult | (type email) | efua.asante@home.example | Asante | Tasks, checklists, groceries, meals, message staff, view maintenance, Household Assistant |
+| Teen | HomeConnect teen | yaw.asante@home.example | Asante | Tasks, checklists, meals |
+| Viewer | (type email) | abena.owusu@home.example | Asante | View only, plus meals |
+| Owner, second household | HomeConnect 2nd household | petra.varga@home.example | Varga, Home plan trial | Owner features; payroll, Assistant, staff documents and a second property show the upgrade message |
+| Owner who lives in a camp | (type email) | ama.osei@birch.example | Osei, Home plan, linked to Birch Hollow | CampConnect: share staff times with the camp, plan around community events |
+| Household staff | Household staff (standalone) | lucia.m@staff.example | Works for Asante | Staff workspace: Today (check in, checklist, tasks, shopping), Schedule, Messages, Requests, Profile |
+| Staff for two households | Staff for two households | zsofia.kiss@staff.example | Works for Asante and Varga | Staff workspace, switching between both households |
 
 Batch 1: standalone foundation.
 
