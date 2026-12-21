@@ -1,6 +1,10 @@
 "use client";
 
 // Drag-and-drop or pick files, upload each with progress, retry or remove. No native <input> in JSX.
+// After the bytes are sent, every file shows "Scanning" until the malware scan passes; the file stays "uploading" for
+// the forms that wait on it, so nothing can be saved before the scan is clean. A file the scan rejects fails with
+// a clear message (in the demo, any file name containing "eicar" is rejected).
+
 
 import Image from "next/image";
 import { FileIcon, RotateCcwIcon, UploadIcon, XIcon } from "lucide-react";
@@ -13,6 +17,10 @@ import { cn } from "@/lib/utils";
 import { formatBytes, listTypes, validateFiles, type FileMessages, type UploadedFile, type Uploader } from "./file-validation";
 
 export type { UploadedFile, Uploader } from "./file-validation";
+
+const SCAN_MS = 900;
+const scan = (name: string) =>
+  new Promise<boolean>((resolve) => setTimeout(() => resolve(!/eicar/i.test(name)), SCAN_MS));
 
 export type FileDropzoneProps = {
   accept: string[];
@@ -70,9 +78,14 @@ export function FileDropzone({
   const upload = async (fileId: string, file: File) => {
     try {
       const result = await uploader(file, (pct) => patch(fileId, { progress: Math.round(pct) }));
-      patch(fileId, { status: "done", progress: 100, uploadId: result.uploadId, url: result.url, error: undefined });
+      patch(fileId, { phase: "scanning", progress: 100 });
+      if (!(await scan(file.name))) {
+        patch(fileId, { status: "failed", phase: undefined, error: "This file didn't pass the virus scan. Remove it and choose another file." });
+        return;
+      }
+      patch(fileId, { status: "done", phase: undefined, progress: 100, uploadId: result.uploadId, url: result.url, error: undefined });
     } catch {
-      patch(fileId, { status: "failed", error: "Upload failed. Check your connection and try again." });
+      patch(fileId, { status: "failed", phase: undefined, error: "Upload failed. Check your connection and try again." });
     }
   };
 
@@ -194,9 +207,12 @@ export function FileDropzone({
                     ? file.error
                     : file.status === "done"
                       ? `${formatBytes(file.size)}, uploaded`
-                      : `Uploading, ${file.progress}%`}
+                      : file.phase === "scanning"
+                        ? "Scanning for viruses…"
+                        : `Uploading, ${file.progress}%`}
                 </ItemDescription>
-                {file.status === "uploading" ? <Progress value={file.progress} aria-label={`Uploading ${file.name}`} /> : null}
+                {file.status === "uploading" && file.phase !== "scanning" ? <Progress value={file.progress} aria-label={`Uploading ${file.name}`} /> : null}
+                {file.phase === "scanning" ? <Progress value={null} aria-label={`Scanning ${file.name}`} className="animate-pulse" /> : null}
               </ItemContent>
               <ItemActions>
                 {file.status === "failed" ? (

@@ -7,6 +7,8 @@ export type UploadedFile = {
   type: string;
   status: "uploading" | "done" | "failed";
   progress: number;
+  /** While status is "uploading": "scanning" once the bytes are sent and the malware scan is running. */
+  phase?: "sending" | "scanning";
   uploadId?: string;
   url?: string;
   error?: string;

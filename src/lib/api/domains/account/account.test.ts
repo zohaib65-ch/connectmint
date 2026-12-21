@@ -21,48 +21,6 @@ describe("profile", () => {
   });
 });
 
-describe("notification preferences", () => {
-  it("returns Bus duty only for bus households and keeps urgent locked", async () => {
-    const bus = await mockApi.notificationPreferences(await as("resident"), "camp_alder");
-    const noBus = await mockApi.notificationPreferences(await as("residentNoBus"), "camp_alder");
-    expect(bus.categories.some((c) => c.key === "bus")).toBe(true);
-    expect(noBus.categories.some((c) => c.key === "bus")).toBe(false);
-    const s = await as("resident");
-    const saved = await mockApi.updateNotificationPreferences(
-      s,
-      "camp_alder",
-      { categories: bus.categories.map((c) => ({ ...c, inApp: false, push: false })), quietHours: bus.quietHours },
-      bus.etag,
-    );
-    const urgent = saved.categories.find((c) => c.key === "urgent")!;
-    expect([urgent.inApp, urgent.push]).toEqual([true, true]);
-    expect(
-      (await fail(mockApi.updateNotificationPreferences(s, "camp_alder", { categories: [], quietHours: bus.quietHours }, bus.etag))).status,
-    ).toBe(412);
-  });
-  it("rejects equal quiet hours", async () => {
-    const s = await as("resident");
-    const p = await mockApi.notificationPreferences(s, "camp_alder");
-    const r = await fail(
-      mockApi.updateNotificationPreferences(
-        s,
-        "camp_alder",
-        { categories: [], quietHours: { enabled: true, from: "22:00", to: "22:00" } },
-        p.etag,
-      ),
-    );
-    expect(r.status).toBe(422);
-  });
-  it("lists two mutes, one timed, and unmutes", async () => {
-    const s = await as("resident");
-    const mutes = await mockApi.mutes(s, "camp_alder");
-    expect(mutes.length).toBe(2);
-    expect(mutes.filter((m) => m.until).length).toBe(1);
-    await mockApi.unmute(s, "camp_alder", mutes[0]!.id);
-    expect((await mockApi.mutes(s, "camp_alder")).length).toBe(1);
-  });
-});
-
 describe("household", () => {
   it("returns adults only and denies roles without a household", async () => {
     const h = await mockApi.myHousehold(await as("resident"), "camp_alder");

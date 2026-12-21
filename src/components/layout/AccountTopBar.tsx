@@ -5,11 +5,12 @@ import { mock } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const links = [
+  { key: "businesses", label: "Businesses", href: "/business" },
   { key: "households", label: "Households", href: "/homeconnect" },
   { key: "communities", label: "Communities", href: "/communities" },
 ] as const;
 
-/** Top bar for the signed-in, camp-less pages: your households and your communities. */
+/** Top bar for the signed-in, camp-less pages: your businesses, your households and your communities. */
 export function AccountTopBar({ active, user }: { active: (typeof links)[number]["key"]; user: { name: string; email: string } | null }) {
   const initials = user?.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") ?? "";
   return (

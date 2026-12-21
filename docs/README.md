@@ -13,7 +13,7 @@ There are exactly seven documents. Anything that used to live in another file is
 | [design-system.md](design-system.md) | Tokens, typography, layout, shadcn-only component rules, shared components, forms, copy, the six states |
 | [screens.md](screens.md) | Routes, roles and permissions, and the spec of every screen |
 | [api-contract.md](api-contract.md) | Every endpoint the UI needs, and notes on the mock data. Share this with the backend developer |
-| [roles-and-features.md](roles-and-features.md) | Every role: which portal it signs in to, its exact sidebar menu, and what it can do there |
+| [roles-and-features.md](roles-and-features.md) | Every role (camp, HomeConnect, platform): demo login, feature matrix and what each role sees |
 | [standalone-roles.md](standalone-roles.md) | Standalone HomeConnect: every role, its demo login, and what it can see and do |
 | [testing-and-decisions.md](testing-and-decisions.md) | The 41 acceptance tests mapped to files, how to run tests, the demo script, decisions, open questions |
 
@@ -637,3 +637,270 @@ Home plan shows the payroll and assistant PlanGates; Noor's Lite household shows
 
 Demo steps for the four acceptance demos are in `testing-and-decisions.md` § M3 acceptance demos.
 
+
+## Milestone 4
+
+BusinessConnect: standalone business workspaces with their own subscription. UI and mock data only (Batches 1 and 2).
+
+### Batch 1: BusinessConnect foundation
+
+- [x] Standalone portal at `/business/[slug]` with its own shell (CollabMint logo, workspace switcher, location
+      switcher). Nav: Overview, Tasks, Team, Clients, Bookings, Finance, Reports, Messages, Settings; items hide when
+      the role, plan or module doesn't allow them. No camp needed to create a business or invite employees
+- [x] Create-a-business wizard at `/business/new` (business, team, modules, finish); starts a 14-day Business Team trial
+- [x] Workspace switcher (camps, households, businesses) in every shell; `/business` lists every workspace.
+      One sign-in; each workspace's data stays separate (URLs for another business answer 404)
+- [x] Tiers: Business Starter, Team, Pro, Enterprise. Plan page with monthly/yearly, hosted checkout for upgrades,
+      confirmed downgrade that deletes nothing (locked records read-only and exportable for 365 days, extra locations
+      paused), invoices
+- [x] Modules on/off in Settings; plan-locked modules show the plan they need (PlanGate with `biz.` features)
+- [x] Seven roles (Owner, Business Admin, Manager, Employee, Contractor, Finance Officer, Customer Portal) with a
+      22-permission grid; editing the grid needs Business Enterprise
+- [x] Multi-location: add, edit and switch locations; staff, tasks, clients and bookings belong to a location
+- [x] Business Dashboard: KPIs, staff on duty, open tasks, pending approvals, bookings, unread messages, upcoming
+      shifts, invoice status, alerts; "My day" for employees and contractors; portal for customers
+- [x] Employees: profiles, role assignment, onboarding checklist, training, documents, leave, reviews and goals
+- [x] Tasks, Clients, Bookings, Finance (client invoices), Reports (Chart.js + tables + CSV), Messages
+- [x] Demo data: Harbor & Pine Cleaning (2 locations, Business Team, every role) and Lumen Dental Studio (isolation);
+      Ama Osei is in a camp, a household and a business
+- [ ] Inventory, automation and AI modules: switchable, no screens yet (later batch)
+
+### Batch 2: Scheduling, Tasks and Projects, Communication
+
+- [x] One workspace switcher (`WorkspaceSwitcher`) in the camp sidebar, the HomeConnect and Staff workspace header and
+      the BusinessConnect header; the household-only and community-only switchers are gone. Household staff
+      workplaces are listed too
+- [x] Scheduling and attendance at `/business/[slug]/schedule`: rota by week or day, per location (shell switcher) and
+      per person; leave on the calendar; overtime, coverage and late clock-in alerts; rules per business (daily and
+      weekly maximum, rest gap, overtime threshold, minimum staff, open days) checked live in the shift form and
+      enforced by the API (409 `shift_conflict`, attempt recorded as "blocked")
+- [x] Clock in and out (`/schedule/clock`) by scanning the location's QR poster (or typing its code) or in the app;
+      managers see each location's poster
+- [x] Timesheets (`/schedule/timesheets`) from clock-ins: staff send their week, managers approve or send back; CSV
+- [x] Shift swaps (`/schedule/swaps`) with approval; the rules are checked for the person taking the shift
+- [x] Schedule history (`/schedule/history`): saved changes and blocked attempts; CSV
+- [x] Tasks and projects: list and Kanban board (`?view=board`), filters by status, assignee and project (location from
+      the shell), checklists, approval for finished work ("Waiting for approval" column, approve or send back with a
+      note), projects with their own board (`/tasks/projects/[id]`), recurring checklists (`/tasks/checklists`)
+- [x] Communication (`/messages`): channels (managers post, everyone reads), groups, location threads and direct
+      messages with files, voice notes, replies, reactions and polls, on the shared ChatThread, Composer and PollCard.
+      Business conversations stay in the business's store, never in camp or household messaging
+- [x] Dashboard: schedule alerts first; pending approvals count swaps, timesheets and finished tasks; "Clock in or
+      out" in My day
+- [x] Demo data: a week of shifts (blocked conflict in the history), Lina's pending swap to Tomás, last week's
+      timesheets waiting for approval, Marcus's overtime, two projects, three recurring checklists, Announcements and
+      Health and safety channels, the Window crew group, a voice note, a PDF and a poll
+
+### BusinessConnect demo accounts (password `collabmint-demo`)
+
+| Role | Email | Opens |
+| --- | --- | --- |
+| Owner | hassan@harborpine.example | `/business/harbor-pine` |
+| Business Admin | claire@harborpine.example | `/business/harbor-pine` |
+| Manager (Downtown) | marcus@harborpine.example | `/business/harbor-pine` |
+| Employee | sofia@harborpine.example | `/business/harbor-pine` (My day) |
+| Contractor | tomas.silva@contractor.example | `/business/harbor-pine` |
+| Finance Officer | priyanka@harborpine.example | `/business/harbor-pine/finance` |
+| Customer Portal | olivia@grantdental.example | `/business/harbor-pine/portal` |
+| Public directory | (no sign-in) | `/directory` |
+| Camp + household + business | ama.osei@birch.example | camp first; switcher → Harbor & Pine (Marina manager) |
+| Second business owner | jonas@lumendental.example | `/business/lumen-dental` (Starter trial) |
+
+Batch 2 paths to try: `/business/harbor-pine/schedule` (Marcus: overtime, the blocked conflict in History, approve
+timesheets; Claire: approve Lina's swap), `/schedule/clock` (Sofia: scan or type `HP-DT-7Q4K`), `/tasks?view=board`
+(Marcus: approve Sofia's washrooms task), `/tasks/projects`, `/tasks/checklists`, `/messages` (vote in the
+Announcements poll; employees can read the channel but not post).
+
+### Batch 3: Customers, Services and Bookings, Customer Portal, Finance
+
+- [x] "Require QR to clock in" per location (`settings/locations`, off by default); clock-in without scanning is hidden
+      and refused (422) where it's on; job check-ins follow the same setting
+- [x] Customer management: client profiles (`/clients/[id]`: contacts, address, notes, history of bookings, jobs,
+      quotes, invoices and notes; follow-ups), inquiries (`/clients/inquiries`, convert to a client), follow-ups with
+      due dates and overdue alerts (`/clients/follow-ups`), appointments (`/clients/appointments`)
+- [x] Services and bookings: service catalog (`/bookings/services`), bookings calendar (`/bookings?view=calendar`),
+      service requests (`/bookings/requests`: quote, schedule or decline), work orders (`/bookings/jobs`, list or
+      board) with the flow requested → scheduled → dispatched → in progress → completed → verified, dispatch of staff
+      and resources with clash checks (`/bookings/dispatch`), recurring contracts (`/bookings/contracts`), digital
+      forms (`/bookings/forms`) attached to jobs or check-ins, and QR check-in at the job site (job sheet QR)
+- [x] Customer Portal (`/business/[slug]/portal`): own jobs and their status, visits, quotes (accept or decline),
+      invoices, forms to fill in, request a service
+- [x] Finance: quotes (`/finance/quotes`: draft, send, accepted, declined, expired, schedule, convert to invoice),
+      invoices with line items, part payments, overdue and void (`/finance/invoices/[id]`), expenses with receipts
+      and approval (`/finance/expenses`), pay from approved timesheets with overtime (`/finance/pay`). Quotes,
+      invoices and jobs keep an auditable history. Money is integer minor units plus a currency code
+- [x] Demo data: Harbor & Pine's clients (Grant Dental has portal access), 6 active services and 1 inactive, Q-1003
+      accepted and scheduled into booking + WO-502, jobs WO-501–508 in every status, contract CT-01 (weekly) and CT-02
+      (paused), forms "Site safety check" (check-in) and "Customer sign-off" (job), quotes Q-1001–1007 and invoices
+      in every status (HP-2404 partly paid, one overdue), 5 expenses, last week's pay run
+
+Batch 3 paths to try: `/business/harbor-pine/clients/…` (open Grant Dental), `/clients/follow-ups` (one overdue),
+`/bookings?view=calendar`, `/bookings/jobs?view=board` and `/bookings/dispatch` (Marcus), `/bookings/jobs` → Scan
+job QR or type `JOB-504-M9` (Tomás), `/finance/quotes`, `/finance` → HP-2404, `/finance/expenses`, `/finance/pay`
+(Priyanka), `/business/harbor-pine/portal` (Olivia: accept Q-1001, fill in the sign-off form, request a service).
+
+### Batch 4: Inventory, Compliance, Analytics, AI, Recognition, Directory
+
+- [x] Harbor & Pine moves to Business Pro (Inventory and AI switched on); Lumen stays on Starter to show the gates
+- [x] Inventory and purchasing (`/inventory`, Business Pro): stock per location, reorder alerts, use/receive/correct,
+      stock counts, movements (`/inventory/movements`), purchase requests with approval (`/inventory/purchases`:
+      pending → approved → ordered → received, or rejected/cancelled; never approve your own), suppliers
+      (`/inventory/suppliers`); CSV
+- [x] Documents and compliance (`/compliance`): contracts, policies, licences and insurance with versions, access
+      levels and expiry; staff certifications with expiry; overview of expired and expiring with reminders
+- [x] Reports and analytics (`/reports`): attendance, labour cost from approved hours and rates (with overtime), task
+      completion and service profitability; Chart.js + DataTable + CSV each; date range and location filters;
+      consolidated reporting across locations on Business Enterprise (PlanGate below it). The old overview charts
+      stay under `?tab=overview`
+- [x] BusinessConnect AI (`/assistant`, Business Pro): rota suggestions from coverage gaps, conversation and meeting
+      summaries, tasks extracted from messages, reminders; AI Elements patterns; every action confirmed by a person
+- [x] Recognition and rewards (`/team/recognition`): recognitions against company values with points from a monthly
+      allowance, leaderboard, rewards with manager approval, points history
+- [x] Public business directory (`/directory`, `/directory/[slug]`, no sign-in): search by name, service and area;
+      listing settings in `/settings`
+- [x] Demo data: 8 stock items (2 below reorder level), PR-101 pending, 3 suppliers, 7 documents (trade licence
+      expires in 10 days), 6 certifications (Rafael's working-at-height expired), a month of report data, 6
+      recognitions, 4 rewards, reminders, 8 directory listings; AI suggestions are generated by rules on open
+
+Batch 4 paths to try: `/business/harbor-pine/inventory` (Marcus: low-stock alert, request a purchase; Priyanka:
+approve PR-101 in `/inventory/purchases`), `/compliance` (Claire: expired and expiring, Remind), `/reports` (Hassan
+or Priyanka: labour and profitability; consolidated needs Enterprise via `/settings/billing`), `/assistant` (Marcus:
+rota suggestion, summarise "Downtown team", create the extracted tasks), `/team/recognition` (Sofia), `/directory`
+(signed out).
+
+### Batch 5: Connect Marketplace and cross-suite workflows
+
+Shared login doesn't mean shared data: a business sees only what a request or an integration grant allows.
+
+- [x] One Connect Marketplace for all three suites, built on the Batch 4 directory listing and `DirectoryCard`. The
+      provider profile is registered once (the directory listing plus categories, visibility, photos and kind) at
+      `/business/[slug]/marketplace?tab=profile`; visibility is CampConnect, HomeConnect or both; optional
+      verification badge
+- [x] Discovery in CampConnect (`/c/[camp]/marketplace`, the old staff listings move to `/marketplace/staff`) and
+      HomeConnect (`/homeconnect/[h]/services`): search, category, area and verified filters, provider profile with
+      photos and reviews, report a listing
+- [x] Request flow (rules in `connect/rules.ts`): request with a consent step → quote → approve (event vendors:
+      within the coordinator's delegated limit, no Camp Admin step) → schedule and assign staff → updates (shared or
+      internal) → complete → verify → invoice → payment → review; event vendors also close the event budget
+- [x] Integration grants on every side (`/c/[camp]/marketplace/grants`, `/homeconnect/[h]/integrations`,
+      `/business/[slug]/integrations`): source and destination, approved scopes, who authorised, expiry, status,
+      revoke (future exchange stops, history stays), audit history; the M3 shared calendar shows as a grant
+- [x] Moderation queue: camp admins (`/c/[camp]/marketplace/moderation`) and platform staff (`/platform/marketplace`):
+      approve, hide, dismiss reports, verify
+- [x] Transportation: Bus duty → Transport provider (`/c/[camp]/bus/provider`) and the provider's
+      `/business/swift-coaches/transport` (stops, pickup times and rider counts only; drivers, vehicles,
+      maintenance, invoices)
+- [x] Demo data: 4 providers (Harbor & Pine: both suites, verified agency; Saffron Table: CampConnect, reported;
+      Swift Coaches: CampConnect, verification requested; Bright Path Tutoring: HomeConnect, waiting for approval at
+      Stephanie camp), CR-2101 event vendor request at the quote stage, the North loop linked to Swift Coaches, the
+      Asante weekly clean in progress under an active grant, the Varga grant revoked, 9 reviews
+
+Batch 5 paths to try: Samir (`samir.tanaka@alder.example`) → `/c/alder/marketplace?tab=requests` → CR-2101; Hassan
+or Claire → `/business/harbor-pine/marketplace` → CR-2101 → Send quote (AED 1,800) → Samir approves; Lucas
+(`lucas.fernandes@alder.example`) → `/c/alder/bus/provider`; Yusra (`yusra@swiftcoaches.example`) →
+`/business/swift-coaches/transport`; Noor → `/c/alder/marketplace` → Harbor & Pine → Request a quote; Adjoa →
+`/homeconnect/asante-family/services?tab=requests` → CR-2095; Petra → `/homeconnect/varga-family/integrations`;
+Stephanie admin (`stephanie@admin.com`) → `/c/alder/marketplace/moderation`; platform staff → `/platform/marketplace`.
+
+### Batch 6: Notifications, security and handover (final M4 batch)
+
+- [x] One notification module (`notify`) for CampConnect, HomeConnect and BusinessConnect: inbox with read, mark
+      all read, per-category mute and deep links (`/homeconnect/[h]/notifications`,
+      `/business/[slug]/notifications`; the camp keeps NTF-01 at `/c/[camp]/notifications`)
+- [x] Preferences per category and channel (push, in-app, email), quiet hours, instant or digest delivery and the
+      scheduled-delivery list (`…/notifications/settings`; camp: `/c/[camp]/account/notifications`)
+- [x] Devices: push on this device (explain first, then the browser asks; blocked, offline, unsupported and
+      install-first states), every registered device with revoke
+- [x] Install and permission instructions, public: `/help/notifications` (iOS installed app, Android, desktop)
+- [x] Admin per app: templates (with lock-screen text) and the delivery log (`/c/[camp]/notifications/admin`,
+      `/homeconnect/[h]/notifications/admin`, `/business/[slug]/notifications/admin`). Bus alerts reach only the
+      people on that ride
+- [x] Two-step verification: set up with an authenticator app (QR code), backup codes, the code step at sign-in
+      (`/mfa`); required for owners, admins and finance roles. Security pages: `/c/[camp]/account/security`,
+      `/homeconnect/[h]/security`, `/business/[slug]/security`, `/platform/security`
+- [x] Signed file links for downloads; uploads show "Scanning for viruses…" before they count as done
+- [x] Completion: BusinessConnect Automation screen (`/business/[slug]/automation`); accessibility fixes (D-088)
+- [x] Handover: guides, environment variables, dependencies and licences, deployment (below); acceptance demos and
+      the known-issue register in testing-and-decisions.md
+
+Batch 6 paths to try: Adjoa → Notifications; Hassan → Notifications → Templates and log, Security, Automation;
+Priyanka (`priyanka@harborpine.example`) → the code step at sign-in (`123456`); Stephanie → `/c/alder/notifications/admin`.
+
+## Handover
+
+### User guides (short)
+
+**CampConnect (residents, guardians, volunteers).** Home shows today's notices and your next duty. Events: register
+and get your ticket. Bus duty: your children's rides and your volunteer shifts. Marketplace: verified household staff
+and businesses; request a quote (you'll be asked to agree to what's shared). Notifications: the bell, plus Account →
+Notifications for channels, quiet hours and devices. Account → Password and sessions: two-step verification.
+
+**HomeConnect (household members).** Overview has today's staff, tasks and groceries. Owners and managers run staff,
+attendance, payroll and budgets; adults and teens use tasks and meals. Services: book a business and follow its
+shared updates. Integrations: everything the household shares, with revoke. Notifications and Security are in the
+menu for everyone.
+
+**BusinessConnect (team members).** "My day" shows your jobs, shifts and tasks. Clock in on Schedule → Clock. Ask
+for leave and swaps under Schedule. Notifications: your jobs and shifts. Security: two-step verification (required
+for owners, admins and finance).
+
+**Customer Portal.** Your quotes, invoices and service requests for one business only.
+
+### Admin guides (short)
+
+**Camp admin.** Setup and Admin: residents, roles, delegations (spending limits), plan and billing. Marketplace →
+Moderation approves or hides listings for your camp. Notifications → Templates and log shows what was sent and to whom.
+Set up two-step verification within 14 days.
+
+**Household owner.** Family: invite members and set roles. Plan and billing. Integrations: revoke any provider or camp
+link. Notifications → Templates and log.
+
+**Business owner or admin.** Settings: modules, locations, roles and plan. Team: invite people with a role and
+locations. Marketplace → Profile: where your listing shows (CampConnect, HomeConnect or both) and verification.
+Integrations: what camps and households share with you. Automation (Pro): reminders and follow-ups. Notifications →
+Templates and log.
+
+**Platform staff.** `/platform`: tenants, plans, invoices, support, marketplace moderation and verification, security.
+
+### Environment variables (frontend inventory)
+
+| Variable | Used in | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `NEXT_PUBLIC_API_MODE` | `src/lib/api/index.ts` | No | `mock` | `real` switches every domain to the HTTP adapter |
+| `NEXT_PUBLIC_API_URL` | `src/lib/api/http/core.ts` | In real mode | none | Backend base URL with the version path |
+| `NEXT_PUBLIC_WS_URL` | `src/lib/realtime/RealtimeProvider.tsx` | In real mode | none | WebSocket gateway |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | `PushDeviceCard` | For real push | empty | Without it the device registers by id (demo) |
+| `NEXT_PUBLIC_SITE_URL` | `src/app/layout.tsx` | In production | `http://localhost:3000` | Absolute URLs in metadata |
+| `NEXT_PUBLIC_APP_ENV` | `.env.example` | No | `development` | Label only; not read by the code yet |
+| `NODE_ENV` | Next.js | Set by Next | | Secure cookies in production |
+| `PLAYWRIGHT_BASE_URL` | Playwright config | No | | E2E against a deployed site |
+
+All are public (`NEXT_PUBLIC_`), so none may hold a secret. The frontend has no server-side secrets.
+
+### Dependencies and licences
+
+Runtime: `next` 16.4.6, `react` and `react-dom` 19.3, `@base-ui/react`, `@shadcn/react`, `shadcn`,
+`class-variance-authority` (Apache-2.0), `cmdk`, `cn`, `tw-animate-css`, `lucide-react` (ISC), `react-hook-form`,
+`@hookform/resolvers`, `zod`, `date-fns`, `react-day-picker`, `input-otp`, `frimousse`, `react-colorful`,
+`chart.js` 4.6.2, `react-chartjs-2` 6.0.0, `qrcode`. All MIT unless noted.
+
+Development: `typescript` (Apache-2.0), `eslint` and `eslint-config-next`, `prettier`, `tailwindcss` and
+`@tailwindcss/turbopack`, `vitest`, `jsdom`, `@testing-library/react`, `@playwright/test` (Apache-2.0),
+`@axe-core/playwright` (MPL-2.0, test tooling only, not shipped), `@types/*`. All MIT unless noted.
+
+No copyleft licence ships in the bundle. `npm run check:deps` enforces the allowed package list; `npm run
+audit:deps` runs `npm audit` on production dependencies.
+
+### Frontend deployment
+
+1. Node 22.12 or later, npm. `npm ci`.
+2. Set the environment variables above (for a demo: `NEXT_PUBLIC_API_MODE=mock`; for staging or production:
+   `real`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_WS_URL`, `NEXT_PUBLIC_SITE_URL`, and `NEXT_PUBLIC_VAPID_PUBLIC_KEY`
+   for push).
+3. `npm run release:check` (lint, typecheck, dependency and copy checks, tests, strict pending check, audit, build),
+   or at least `npm run lint && npm run typecheck && npm run build`.
+4. `npm run start` (port 3000) behind HTTPS, or deploy to any Next.js 16 host (Node runtime, not static export: the
+   app uses Server Components, Server Actions and the Proxy).
+5. Serve over HTTPS only: secure cookies, service worker and push need it. The Proxy sets the security headers.
+6. Mock mode keeps data in server memory per instance: run one instance for demos, and expect a reset on restart.
+7. After deploying, open `/login` (demo accounts in mock mode) and `/help/notifications`.

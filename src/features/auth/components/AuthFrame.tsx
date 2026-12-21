@@ -14,7 +14,7 @@ export function AuthFrame({ children, aside }: { children: ReactNode; aside?: Re
           <header className="mb-6 self-start lg:hidden">
             <BrandLogo />
           </header>
-          <div className="flex w-full max-w-[440px] flex-col gap-6 lg:my-auto [&>section]:lg:max-w-none">
+          <div className="flex w-full max-w-[540px] flex-col gap-6 lg:my-auto [&>section]:lg:max-w-none">
             {children}
             {aside}
           </div>

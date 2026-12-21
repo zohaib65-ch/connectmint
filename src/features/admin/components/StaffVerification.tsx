@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheckIcon, FileTextIcon, ImageIcon } from "lucide-react";
+import { BadgeCheckIcon } from "lucide-react";
 import { useState } from "react";
 import { NavTabs } from "@/components/shared/data/NavTabs";
 import { Pager } from "@/components/shared/data/Pager";
@@ -14,6 +14,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import type { ListingStatus, Page, StaffListing } from "@/lib/api/domains/admin/types";
 import { adminAction } from "../actions";
 import { TextArea, useAdminWrite } from "./kit";
+import { SignedFileLink } from "@/features/security/components/SecurityScreens";
 
 const badge = { pending: { s: "awaiting_verification", l: "Waiting" }, verified: { s: "verified", l: "Verified" }, rejected: { s: "rejected", l: "Rejected" }, suspended: { s: "revoked", l: "Suspended" } } as const;
 
@@ -53,10 +54,7 @@ export function StaffVerification({ campId, base, timeZone, data, status }: { ca
                   <ul className="flex flex-wrap gap-2">
                     {l.documents.map((d) => (
                       <li key={d.id}>
-                        <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-control border px-3 text-sm hover:bg-muted">
-                          {d.kind === "pdf" ? <FileTextIcon aria-hidden className="size-4" /> : <ImageIcon aria-hidden className="size-4" />}
-                          {d.name}
-                        </a>
+                        <SignedFileLink url={d.url} name={d.name} variant="button" />
                       </li>
                     ))}
                   </ul>

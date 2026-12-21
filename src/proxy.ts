@@ -25,7 +25,7 @@ export function proxy(request: NextRequest) {
     return withHeaders(NextResponse.redirect(new URL(target, request.url)));
   }
 
-  const isProtected = pathname.startsWith("/c/") || pathname === "/communities" || pathname === "/homeconnect" || pathname.startsWith("/homeconnect/");
+  const isProtected = pathname.startsWith("/c/") || pathname === "/communities" || pathname === "/homeconnect" || pathname.startsWith("/homeconnect/") || pathname === "/business" || pathname.startsWith("/business/");
   if (isProtected && !signedIn) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", `${pathname}${search}`);

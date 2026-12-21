@@ -2014,3 +2014,130 @@ endpoints need `assistant.use`. `HouseholdStaff.pay` is removed; pay is read fro
     plus `clashCount`.
   - Backend request: the camp calendar reads the same shared feed, `GET /camps/{campId}/households/{houseId}/shared`.
 
+
+## BusinessConnect (M4 Batch 1)
+
+Mock adapter: `src/lib/api/domains/businesses/`. All paths take the business id; every call checks membership first
+and answers `404` for non-members. Plan-locked calls answer `423 plan_locked` (`feature`), switched-off modules
+`423 module_off`, paused locations `423 location_paused`. Writes take `version` (409 `stale`) or an
+`Idempotency-Key`.
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /me/workspaces` | Camps, households and businesses for the switcher |
+| `GET /me/businesses`, `POST /businesses` | List mine, create (14-day Team trial) |
+| `GET/PATCH /businesses/{id}`, `PUT /businesses/{id}/modules` | Details, viewer role and permissions; modules on/off |
+| `GET /businesses/{id}/dashboard?location=` | Role-shaped dashboard |
+| `POST /businesses/{id}/locations`, `PATCH .../locations/{lid}` | Locations |
+| `GET/POST /businesses/{id}/members`, `GET/PATCH .../members/{mid}` | Team, invite, profile, role, locations |
+| `PUT .../members/{mid}/onboarding/{item}`, `POST .../training`, `PATCH .../training/{tid}`, `POST/DELETE .../documents`, `POST .../reviews`, `POST .../goals` | Employee records |
+| `GET /businesses/{id}/leave`, `POST .../members/{mid}/leave`, `POST .../leave/{lid}/decision` | Leave |
+| `GET/PUT /businesses/{id}/roles/{role}` | Permission grid (PUT needs Enterprise) |
+| `GET /businesses/{id}/shifts` | Shifts (scheduling) |
+| `GET/POST /businesses/{id}/tasks`, `PATCH .../tasks/{tid}` | Tasks |
+| `GET/POST /businesses/{id}/clients` | Clients |
+| `GET/POST /businesses/{id}/bookings`, `PATCH .../bookings/{bid}` | Bookings and services |
+| `GET /businesses/{id}/invoices`, `POST .../invoices/{iid}/paid` | Client invoices |
+| `GET/POST /businesses/{id}/threads`, `GET .../threads/{tid}` (messages, members; marks read), `POST .../threads/{tid}/messages` | Team messaging: channels, groups, location threads, DMs (Batch 2) |
+| `PATCH/DELETE .../messages/{mid}`, `PUT .../messages/{mid}/reactions`, `POST .../threads/{tid}/polls`, `POST .../polls/{pid}/votes` | Edit, delete, react, polls |
+| `GET /businesses/{id}/schedule?from=&to=&location=`, `GET .../schedule/check?…`, `GET .../schedule/history` | Rota, live rule check, history |
+| `POST /businesses/{id}/shifts`, `PATCH/DELETE .../shifts/{sid}` | Shifts; `409 shift_conflict { conflicts[] }` |
+| `GET .../clock`, `POST .../clock/in { locationId, method, code }`, `POST .../clock/out`, `GET .../locations/{lid}/check-in` | Attendance and QR poster |
+| `GET .../timesheets?week=&location=`, `POST .../timesheets/{tsid}/submit`, `POST .../timesheets/{tsid}/decision` | Timesheets |
+| `GET/POST .../swaps`, `POST .../swaps/{wid}/decision`, `POST .../swaps/{wid}/cancel` | Shift swaps |
+| `POST .../tasks/{tid}/review { outcome, note }`, `PUT .../tasks/{tid}/checklist/{item}` | Task approval and checklists |
+| `GET/POST .../projects`, `PATCH .../projects/{pid}` | Projects |
+| `GET/POST .../checklists`, `PATCH .../checklists/{cid}` | Recurring checklists |
+| `GET /businesses/{id}/billing`, `GET .../billing/invoices`, `GET .../billing/preview?plan=` | Subscription, plans, invoices, change preview |
+| `POST /businesses/{id}/billing/checkout`, `POST .../billing/checkout/complete` | Hosted checkout |
+| `POST /businesses/{id}/billing/plan` | Downgrade now; nothing deleted |
+| `GET/PATCH /businesses/{id}/clients/{cid}`, `POST/DELETE .../clients/{cid}/contacts[/{ctid}]`, `POST .../clients/{cid}/notes` | Client profile (Batch 3) |
+| `GET/POST .../follow-ups`, `POST .../follow-ups/{fid}/done` | Follow-ups |
+| `GET/POST .../inquiries`, `POST .../inquiries/{qid}/status`, `POST .../inquiries/{qid}/convert` | Inquiries |
+| `GET/POST .../appointments`, `POST .../appointments/{aid}/status` | Appointments |
+| `GET/POST .../services`, `PATCH .../services/{sid}`, `GET .../resources` | Service catalog, resources |
+| `GET/POST .../jobs`, `GET .../jobs/{jid}`, `POST .../jobs/{jid}/status { status, note, version }` | Work orders |
+| `POST .../jobs/{jid}/dispatch`, `GET .../dispatch/check`, `GET .../dispatch?date=&location=` | Dispatch; `409 dispatch_conflict { conflicts[] }` |
+| `POST .../jobs/{jid}/check-in { method, code, forms }`, `POST .../jobs/{jid}/check-out`, `POST .../jobs/{jid}/forms/{fid}` | Site check-in and forms; `422 qr_required`, `409 form_required` |
+| `GET/POST .../requests`, `POST .../requests/{rid}/decline`, `POST .../requests/{rid}/quote`, `POST .../requests/{rid}/schedule` | Service requests (portal and staff) |
+| `GET/POST .../contracts`, `POST .../contracts/{ctid}/status` | Recurring contracts |
+| `GET/POST .../forms`, `PATCH .../forms/{fid}` | Digital forms |
+| `GET/POST .../quotes`, `GET/PATCH .../quotes/{qid}`, `POST .../quotes/{qid}/send`, `POST .../quotes/{qid}/decision`, `POST .../quotes/{qid}/schedule`, `POST .../quotes/{qid}/invoice` | Quotes |
+| `GET/POST .../invoices`, `GET .../invoices/{iid}`, `POST .../invoices/{iid}/send`, `POST .../invoices/{iid}/payments`, `POST .../invoices/{iid}/void`, `POST .../jobs/{jid}/invoice` | Invoices and payments (`POST .../paid` removed) |
+| `GET/POST .../expenses`, `POST .../expenses/{eid}/decision` | Expenses with receipts |
+| `GET .../pay?week=`, `POST .../pay/{week}/finalise` | Pay from approved timesheets |
+| `GET .../portal` | Customer Portal: own client, jobs, bookings, quotes, invoices, requests, forms to fill |
+
+| `GET .../inventory?location=`, `POST .../inventory/items`, `PATCH .../inventory/items/{iid}`, `POST .../inventory/items/{iid}/movements`, `POST .../inventory/counts` | Stock (Batch 4, Business Pro) |
+| `POST/PATCH .../suppliers[/{sid}]`, `POST .../purchases`, `POST .../purchases/{pid}/{approve,reject,order,receive,cancel}` | Suppliers and purchase requests (403 own approval, 409 wrong status) |
+| `GET .../compliance`, `POST/PATCH .../documents[/{did}]`, `POST/PATCH .../certifications[/{cid}]`, `POST .../compliance/{kind}/{id}/remind` | Documents, versions, certifications, reminders |
+| `GET .../analytics?from=&to=&location=` | Attendance, labour, tasks, profitability; `consolidated` on Enterprise |
+| `GET .../ai`, `POST .../ai/summaries { threadId | notes }`, `POST .../ai/suggestions/{id}/decision { decision, edits }`, `POST/PATCH .../reminders[/{rid}]` | AI assistant (Business Pro); every action confirmed |
+| `GET/POST .../recognition`, `POST .../rewards/{rid}/redeem`, `POST .../redemptions/{id}/decision` | Recognition and rewards |
+| `GET /directory?q=&service=&area=`, `GET /directory/{slug}` (public), `GET/PUT /businesses/{id}/listing` | Business directory |
+
+Money is `{ amountMinor: integer, currency }` everywhere. Quotes, invoices and jobs return `history: AuditEntry[]`
+(`{ at, by, action, from?, to?, note? }`). Writes take `version` (412 on mismatch) and creates take an idempotency key.
+
+## Connect Marketplace and integration grants (M4 Batch 5)
+
+Every call names the caller's side: `/connect/{suite}/{tenantId}` with `suite` = `campconnect`, `homeconnect`,
+`businessconnect` or `platform`. Data crosses tenants only inside a request or a grant: 404 for anything the side
+can't see, 403 for a role that can't act, 409 `grant_revoked` once exchange has stopped, 422 `consent_required`
+without consent. Flow and scopes are data (`src/lib/api/domains/connect/rules.ts`).
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET .../marketplace?q=&category=&area=&verified=`, `GET .../marketplace/{slug}` | Providers visible to this camp or HomeConnect (approved listings only); profile with reviews, the caller's own requests, `canRequest` |
+| `POST .../marketplace/{slug}/reports { reason }` | Report a listing (409 `already_reported`) |
+| `GET .../requests?status=open\|<status>`, `GET .../requests/{id}` | The side's own requests; the provider also gets `assign` options. Each request returns `next[{ action, blockedBy? }]` and `history` |
+| `POST .../requests { providerSlug, kind, title, category, details, scope[], preferredDate, recurring, address?, event?, consent }` | Idempotency-Key. Creates the grant with `REQUEST_SCOPES[kind]` |
+| `POST .../requests/{id}/{submit_quote\|decline\|cancel\|approve_quote\|decline_quote\|assign\|start\|post_update\|complete\|verify\|send_invoice\|record_payment\|close_budget\|review}` | If-Match, Idempotency-Key. `approve_quote` checks the coordinator's delegated limit (403 with the reason) |
+| `GET .../grants`, `POST .../grants/{id}/revoke { reason }` | If-Match. Source, destination, scopes, who authorised, expiry, status, audit events; the M3 shared calendar appears as a grant (`manageHref`) |
+| `GET .../moderation`, `POST .../moderation/{providerId}/{approve\|hide\|dismiss_reports\|verify\|reject_verification} { audience }` | Camp admins: their camp. Platform: HomeConnect, camp reports and verification |
+| `GET/PUT /businesses/{id}/marketplace-profile`, `POST .../marketplace-profile/verification` | Categories (1–3), visibility, photos (≤ 6), kind; optional verification badge |
+| `GET .../transport`, `POST /camps/{campId}/transport-links { routeId, providerSlug, consent }` | Camp: linked routes, providers, unlinked routes. Provider: routes (stops, times, rider counts), drivers, vehicles |
+| `PUT /businesses/{id}/transport-links/{lid}/assignment { driverId, vehicleId }`, `POST /businesses/{id}/vehicles/{vid}/maintenance { kind, note, nextService, status }` | If-Match. Off-road vehicles can't be assigned |
+
+## Notifications (M4 Batch 6)
+
+One service for every app. `{suite}` is `campconnect`, `homeconnect` or `businessconnect`; `{tenantId}` the camp,
+household or business. 404 when the caller isn't a member (nothing crosses apps or tenants), 403 on admin routes
+without the admin role (camp admin, household `staff.manage`, business `workspace.manage`), 409 `stale` on an old
+`If-Match`.
+
+| Method | Path | Body / query | Returns |
+|---|---|---|---|
+| GET | `/notify/{suite}/{tenantId}/inbox` | `filter=all\|unread\|urgent` | `NotifyInbox` (items with category, urgent, `link` relative to the app base, read, muted; unread count excludes muted) |
+| POST | `/notify/{suite}/{tenantId}/inbox/read` | `{ ids: string[] \| "all" }` | `{ unreadCount }` |
+| PUT | `/notify/{suite}/{tenantId}/mutes/{category}` | `{ muted }` | `{ mutedCategories }`; 409 `locked_category` for safety |
+| GET / PUT | `/notify/{suite}/{tenantId}/preferences` | categories × `inApp`, `push`, `email`; `quietHours { enabled, start, end }`; `delivery { mode: instant\|hourly\|daily, dailyAt }` | `NotifyPrefs` with `scheduled[]` (what is held and when it goes); 422 `same_time` |
+| GET | `/me/devices` | | `NotifyDevice[]` (one list for the person, every app) |
+| DELETE | `/me/devices/{id}` | | 204; the device gets no more push |
+| GET | `/notify/{suite}/{tenantId}/admin` | | `{ templates, log, canEdit }` |
+| PUT | `/notify/{suite}/{tenantId}/admin/templates/{id}` | `{ title, body, enabled }` | `NotifyTemplate` |
+| GET | `/notify/businessconnect/{businessId}/automations` | | `{ items: NotifyAutomation[], canEdit }` |
+| PUT | `/notify/businessconnect/{businessId}/automations/{id}` | `{ enabled, offsetHours }` (−720 to 720) | `NotifyAutomation` |
+
+Push payloads must use the template's `lockScreen` text: templates marked `sensitive` (children, health, location)
+never put names or details there. The sender resolves bus audiences per ride (families with riders on it, its
+volunteers, personnel and coordinators) and logs everyone else as `suppressed`. Quiet hours hold non-urgent push and
+email (`held_quiet_hours`); urgent and safety alerts always go.
+
+## Security (M4 Batch 6)
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| GET | `/me/mfa` | | `MfaStatus { enrolled, required, reasons[], method, enrolledOn, backupCodesLeft, graceDaysLeft }` |
+| POST | `/me/mfa/setup` | | `{ secret, otpauthUri, account, qrDataUrl }` |
+| POST | `/me/mfa/confirm` | `{ code }` | `{ status, backupCodes[] }` (shown once); 422 `invalid_code`; 409 `setup_expired` |
+| POST | `/me/mfa/backup-codes` | `{ code }` | a new set; the old set stops working |
+| DELETE | `/me/mfa` | `{ code }` (authenticator or backup) | 204; 409 `mfa_required` for required roles |
+| GET | `/auth/mfa/challenge` | | `{ needed, status }`: `needed` while the session token is "MFA pending" |
+| POST | `/auth/mfa/verify` | `{ code }` (6 digits or one backup code) | `{ verified, backupCodeUsed }`; 422 `invalid_code` |
+| POST | `/files/sign` | `{ url }` | `{ url, expiresAt }`: a signed URL valid for 5 minutes, bound to the caller |
+
+Required roles: camp admin, finance officer, platform admin; business owner, admin, finance; household owner. The
+backend must refuse every other call with an "MFA pending" token (the frontend only routes to `/mfa`). Uploads:
+after the bytes are stored the file is "scanning" until the malware scan passes; a failed scan returns 422
+`infected` and the file can't be attached.

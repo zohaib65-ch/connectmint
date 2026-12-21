@@ -27,4 +27,14 @@ export const RESIDENT_LOGINS = [
   // M3 Batch 4: standalone household staff logins → /homeconnect/work
   { role: "Household staff (standalone)", email: "lucia.m@staff.example" },
   { role: "Staff for two households", email: "zsofia.kiss@staff.example" },
+  // M4 BusinessConnect: standalone businesses → /business
+  { role: "Business owner", email: "hassan@harborpine.example" },
+  { role: "Business admin", email: "claire@harborpine.example" },
+  { role: "Business manager", email: "marcus@harborpine.example" },
+  { role: "Business employee", email: "sofia@harborpine.example" },
+  { role: "Business contractor", email: "tomas.silva@contractor.example" },
+  { role: "Business finance officer", email: "priyanka@harborpine.example" },
+  { role: "Business customer portal", email: "olivia@grantdental.example" },
+  { role: "Camp + household + business", email: "ama.osei@birch.example" },
+  { role: "Business owner (2nd business)", email: "jonas@lumendental.example" },
 ] as const;

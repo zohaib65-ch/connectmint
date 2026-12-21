@@ -20,6 +20,7 @@ import { createFolderAction, deleteDocumentAction, uploadDocumentAction } from "
 import { folderSchema } from "../schemas";
 import { FileTypeIcon, FolderBreadcrumb, UploadFilesDialog } from "@/features/documents/components/LibraryParts";
 import { DialogShell, Unmapped, useDialogForm } from "./common";
+import { useSignedOpen } from "@/features/security/components/SecurityScreens";
 
 type Ctx = { campId: string; committeeId: string; timeZone: string; documentsHref: string; meetingsHref: string };
 
@@ -31,6 +32,7 @@ export function Documents({ ctx, data }: { ctx: Ctx; data: CommitteeDocuments })
   const online = useOnline();
   const [dialog, setDialog] = useState<"upload" | "folder" | null>(null);
   const [versionOf, setVersionOf] = useState<DocFile | null>(null);
+  const openSigned = useSignedOpen();
   const share = async (f: DocFile) => {
     // Members-only link: the library checks committee access when it opens, so sharing never widens access.
     const url = `${window.location.origin}${ctx.documentsHref}?folder=${encodeURIComponent(f.folderId)}`;
@@ -87,8 +89,8 @@ export function Documents({ ctx, data }: { ctx: Ctx; data: CommitteeDocuments })
           <MoreVerticalIcon aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem render={<a href={f.url} target="_blank" rel="noreferrer" />}>View</DropdownMenuItem>
-          <DropdownMenuItem render={<a href={f.url} download={f.name} />}>Download</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => openSigned(f.url)}>View</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => openSigned(f.url)}>Download</DropdownMenuItem>
           <DropdownMenuItem onClick={() => void share(f)}>Share link</DropdownMenuItem>
           {canWrite ? <DropdownMenuItem onClick={() => setVersionOf(f)}>Upload new version (now v{f.currentVersion})</DropdownMenuItem> : null}
         </DropdownMenuContent>

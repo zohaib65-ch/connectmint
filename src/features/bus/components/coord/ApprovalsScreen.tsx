@@ -24,6 +24,7 @@ import { formatInZone } from "@/lib/format/date";
 import { decideApprovalAction } from "../../actions";
 import { approvalStateBadge, approvalTypeLabel, problemText } from "../../labels";
 import { newKey, PlainSelect, useBusAction } from "../BusClient";
+import { SignedFileLink } from "@/features/security/components/SecurityScreens";
 
 type Ctx = { campId: string; timeZone: string };
 type Query = { status: "pending" | "decided"; type?: ApprovalType; page: number };
@@ -191,9 +192,7 @@ function Detail({ ctx, a, codes, back }: { ctx: Ctx; a: ApprovalDetail; codes: R
             <ul className="flex flex-wrap gap-2">
               {a.documents.map((d) => (
                 <li key={d.id}>
-                  <ButtonLink href={d.url} variant="outline" size="sm" className="min-h-11" target="_blank" rel="noopener">
-                    {d.name}
-                  </ButtonLink>
+                  <SignedFileLink url={d.url} name={d.name} variant="button" />
                 </li>
               ))}
             </ul>

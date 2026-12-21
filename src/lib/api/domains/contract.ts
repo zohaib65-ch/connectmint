@@ -34,6 +34,10 @@ import type { HouseholdsApi } from "./households/contract";
 import type { HouseholdOpsApi } from "./household-ops/contract";
 import type { StaffHiringApi } from "./staff-hiring/contract";
 import type { CampLinkApi } from "./camp-link/contract";
+import type { BusinessesApi } from "./businesses/contract";
+import type { ConnectApi } from "./connect/contract";
+import type { NotifyApi } from "./notify/contract";
+import type { SecurityApi } from "./security/contract";
 
 export interface DomainApis extends PrivacyApi, InterestsApi, OnboardingApi, AccountApi, DirectoryApi, GuideApi, CalendarApi, SetupApi,
     MapApi,
@@ -62,4 +66,8 @@ export interface DomainApis extends PrivacyApi, InterestsApi, OnboardingApi, Acc
     HouseholdsApi,
     HouseholdOpsApi,
     StaffHiringApi,
-    CampLinkApi {}
+    CampLinkApi,
+    BusinessesApi,
+    ConnectApi,
+    NotifyApi,
+    SecurityApi {}

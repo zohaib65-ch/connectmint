@@ -37,7 +37,7 @@ function build() {
   }
   return { links, idempotency: new Map<string, unknown>(), seq: 0 };
 }
-const linkDb = defineDomainStore("camp-link", build);
+export const linkDb = defineDomainStore("camp-link", build);
 
 /** Camps where this person is an active resident, with their house number. */
 function residentCamps(personId: string): LinkCamp[] {

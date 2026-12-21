@@ -63,13 +63,17 @@ export async function StaffWorkShellLoader({ params, children }: { params: Promi
     if (e instanceof ApiError && e.status === 401) redirect(next);
     throw e;
   }
-  const r = await getStaffWorkplaces();
+  const [r, wr] = await Promise.all([getStaffWorkplaces(), api.myWorkspaces(session).catch(() => null)]);
   const current = r.ok ? r.data.find((w) => w.slug === slug && w.status !== "ended") : undefined;
   if (!r.ok || !current) return <Plain>{children}</Plain>;
   const toShell = (w: StaffWorkplace) => ({ id: w.householdId, slug: w.slug, name: w.name, planLabel: w.jobTitle ?? jobRoleLabel[w.jobRole], roleLabel: w.status === "on_leave" ? "On leave" : "Staff" });
   const nav = workNav(slug);
   return (
-    <HouseholdShell staff current={toShell(current)} households={r.data.filter((w) => w.status !== "ended").map(toShell)} nav={nav} mobileNav={nav} user={{ name: me.name, email: me.email }} demoAccounts={mock?.demoAccounts() ?? null}>
+    <HouseholdShell
+      staff
+      current={toShell(current)}
+      workspaces={wr ?? r.data.filter((w) => w.status !== "ended").map((w) => ({ kind: "household" as const, id: `staff_${w.householdId}`, name: w.name, href: `/homeconnect/work/${w.slug}`, roleLabel: "Staff", detail: w.jobTitle ?? jobRoleLabel[w.jobRole] }))}
+      nav={nav} mobileNav={nav} user={{ name: me.name, email: me.email }} demoAccounts={mock?.demoAccounts() ?? null}>
       {children}
     </HouseholdShell>
   );

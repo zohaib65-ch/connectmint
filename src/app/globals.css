@@ -300,4 +300,21 @@
   [data-slot="pagination-link"] {
     min-width: 2.75rem;
   }
+  /* Small controls keep their look but get an invisible 44 px hit area (M4 Batch 6 accessibility review). */
+  [data-slot="switch"],
+  [data-slot="checkbox"],
+  [data-slot="radio-group-item"] {
+    position: relative;
+  }
+  [data-slot="switch"]::after,
+  [data-slot="checkbox"]::after,
+  [data-slot="radio-group-item"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
 }

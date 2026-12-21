@@ -7,42 +7,20 @@ import { store } from "../../mock/store";
 import type { AccountApi } from "./contract";
 import {
   breachedPasswords,
-  categoryLabels,
   correctionSeed,
-  MENTIONS_CATEGORIES,
-  muteSeed,
   profileSeed,
   sessionSeed,
   type SeedCorrection,
 } from "@/demo-data/account";
-import type {
-  AuthSession,
-  Correction,
-  Mute,
-  NotificationCategoryKey,
-  NotificationCategoryPreference,
-  NotificationPreferences,
-  QuietHours,
-} from "./types";
+import type { AuthSession, Correction } from "./types";
 
-type StoredPrefs = { categories: NotificationCategoryPreference[]; quietHours: QuietHours; version: number };
-
+const etagOf = (v: number) => `W/"${v}"`;
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 const days = (n: number) => n * 24 * 60;
 
 /** Exported for tests. Rebuilt by "Reset demo data". */
 export const accountDb = defineDomainStore("account", () => ({
   profiles: new Map(Object.entries(profileSeed).map(([id, p]) => [id, { ...p } as { phone?: string; bio?: string; avatarUrl?: string }])),
-  prefs: new Map<string, StoredPrefs>(),
-  mutes: new Map<string, Mute[]>(
-    Object.entries(muteSeed).map(([personId, list]) => [
-      `camp_alder:${personId}`,
-      list.map(({ untilDays, ...m }) => ({
-        ...m,
-        until: untilDays ? new Date(Date.now() + days(untilDays) * 60_000).toISOString() : undefined,
-      })),
-    ]),
-  ),
   corrections: correctionSeed.map((c) => ({ ...c, campId: "camp_alder" })) as (SeedCorrection & { campId: string; createdAt?: string })[],
   sessions: new Map<string, AuthSession[]>(),
   passwords: new Map<string, string>(),
@@ -50,51 +28,6 @@ export const accountDb = defineDomainStore("account", () => ({
   idempotency: new Map<string, Correction>(),
   sequence: 0,
 }));
-
-const etagOf = (v: number) => `W/"${v}"`;
-
-function categoriesFor(campId: string, personId: string): NotificationCategoryKey[] {
-  const s = store();
-  const person = s.people.find((p) => p.id === personId)!;
-  const m = person.memberships.find((x) => x.campId === campId)!;
-  const household = s.households.find((h) => h.id === m.householdId);
-  const roles = m.roles;
-  const keys: NotificationCategoryKey[] = ["announcements", "urgent", "events", "messages"];
-  if (household) keys.push("groups", "wall");
-  if (household || roles.includes("committee_chair") || roles.includes("committee_member")) keys.push("committees");
-  if (household?.busStatus === "enrolled" || roles.includes("bus_volunteer") || m.coordinatorArea === "bus") keys.push("bus");
-  if (household) keys.push("facilities");
-  if (household?.children.length) keys.push("school");
-  keys.push("maintenance");
-  if (household || roles.includes("finance_officer")) keys.push("finance");
-  if (household || roles.includes("household_staff")) keys.push("home_connect");
-  return keys;
-}
-
-function prefsFor(campId: string, personId: string): StoredPrefs {
-  const key = `${campId}:${personId}`;
-  const db = accountDb();
-  let prefs = db.prefs.get(key);
-  if (!prefs) {
-    prefs = {
-      categories: categoriesFor(campId, personId).map((k) => ({
-        key: k,
-        label: categoryLabels[k],
-        inApp: true,
-        push: k === "urgent" || k === "bus" || k === "messages",
-        email: k === "announcements" || k === "finance",
-        ...(MENTIONS_CATEGORIES.includes(k) ? { mentionsOnly: k !== "messages" } : {}),
-        ...(k === "urgent" ? { locked: true } : {}),
-      })),
-      quietHours: { enabled: false, from: "22:00", to: "07:00" },
-      version: 1,
-    };
-    db.prefs.set(key, prefs);
-  }
-  return prefs;
-}
-
-const toPrefs = ({ version, ...rest }: StoredPrefs): NotificationPreferences => ({ ...structuredClone(rest), etag: etagOf(version) });
 
 function residentHousehold(session: Parameters<typeof accessIn>[0], campId: string) {
   const { person, camp } = memberCamp(session, campId);
@@ -172,45 +105,6 @@ export const accountMock: AccountApi = {
     return { id: person.id, name: person.name, email: person.email, ...extra };
   },
 
-  async notificationPreferences(session, campId) {
-    await delay();
-    const { person } = memberCamp(session, campId);
-    return toPrefs(prefsFor(campId, person.id));
-  },
-
-  async updateNotificationPreferences(session, campId, input, ifMatch) {
-    await delay();
-    const { person } = memberCamp(session, campId);
-    const current = prefsFor(campId, person.id);
-    if (ifMatch !== etagOf(current.version))
-      throw problem(412, "precondition_failed", "Settings changed", "Your settings changed on another device. Review them and save again.");
-    const q = input.quietHours;
-    if (q.enabled) {
-      if (!q.from || !q.to)
-        throw validation([{ field: "quietHours.from", code: "required", message: "Choose when quiet hours start and end." }]);
-      if (q.from === q.to)
-        throw validation([{ field: "quietHours.to", code: "same_time", message: "Start and end can't be the same time." }]);
-    }
-    const byKey = new Map(input.categories.map((c) => [c.key, c]));
-    const next: StoredPrefs = {
-      categories: current.categories.map((c) => {
-        const change = byKey.get(c.key);
-        if (!change) return c;
-        return {
-          ...c,
-          inApp: c.locked ? true : change.inApp,
-          push: c.locked ? true : change.push,
-          email: change.email,
-          ...(c.mentionsOnly !== undefined ? { mentionsOnly: Boolean(change.mentionsOnly) } : {}),
-        };
-      }),
-      quietHours: { enabled: q.enabled, from: q.from || current.quietHours.from, to: q.to || current.quietHours.to },
-      version: current.version + 1,
-    };
-    accountDb().prefs.set(`${campId}:${person.id}`, next);
-    return toPrefs(next);
-  },
-
   async addPushSubscription(session, input) {
     await delay();
     const person = personFrom(session);
@@ -225,26 +119,6 @@ export const accountMock: AccountApi = {
     await delay();
     const person = personFrom(session);
     accountDb().pushEndpoints.get(person.id)?.delete(endpoint);
-  },
-
-  async mutes(session, campId) {
-    await delay();
-    const { person } = memberCamp(session, campId);
-    const now = Date.now();
-    return (accountDb().mutes.get(`${campId}:${person.id}`) ?? []).filter((m) => !m.until || Date.parse(m.until) > now);
-  },
-
-  async unmute(session, campId, muteId) {
-    await delay();
-    const { person } = memberCamp(session, campId);
-    const key = `${campId}:${person.id}`;
-    const db = accountDb();
-    const list = db.mutes.get(key) ?? [];
-    if (!list.some((m) => m.id === muteId)) throw notFound();
-    db.mutes.set(
-      key,
-      list.filter((m) => m.id !== muteId),
-    );
   },
 
   async myHousehold(session, campId) {

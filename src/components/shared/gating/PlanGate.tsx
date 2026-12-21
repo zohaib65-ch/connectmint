@@ -5,15 +5,15 @@ import { featurePlan, planLabel, type FeatureKey } from "@/lib/entitlements/plan
 import { EmptyState } from "../states/EmptyState";
 
 export type PlanGateProps = {
-  /** A camp feature key, or a household feature key (with `planName`) for standalone HomeConnect. */
-  feature: FeatureKey | `hc.${string}`;
+  /** A camp feature key, a household feature key (`hc.`) or a business feature key (`biz.`), the last two with `planName`. */
+  feature: FeatureKey | `hc.${string}` | `biz.${string}`;
   featureName: string;
   /** Features the camp has (from the camp record). */
   features: readonly string[];
   isAdmin: boolean;
   billingHref: string;
-  /** Whose plan this is: a camp's (default) or a household's (standalone HomeConnect). */
-  scope?: "camp" | "household";
+  /** Whose plan this is: a camp's (default), a household's (standalone HomeConnect) or a business's (BusinessConnect). */
+  scope?: "camp" | "household" | "business";
   /** The plan that includes the feature, when it isn't a camp feature. */
   planName?: string;
   children: ReactNode;
@@ -23,8 +23,8 @@ export type PlanGateProps = {
 export function PlanGate({ feature, featureName, features, isAdmin, billingHref, scope = "camp", planName, children }: PlanGateProps) {
   if (features.includes(feature)) return <>{children}</>;
   const plan = planName ?? (feature in featurePlan ? planLabel[featurePlan[feature as FeatureKey]] : "a higher");
-  const whose = scope === "household" ? "Your household's" : "Your camp's";
-  const askWho = scope === "household" ? "the household owner" : "your camp admin";
+  const whose = scope === "household" ? "Your household's" : scope === "business" ? "Your business's" : "Your camp's";
+  const askWho = scope === "household" ? "the household owner" : scope === "business" ? "the business owner" : "your camp admin";
   return (
     <EmptyState
       icon={LockKeyholeIcon}

@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { attachReceiptAction, completeListAction, createGroceryAction, purchaseAction, reconcileAction, staffRequestItemAction } from "../actions";
 import { CATEGORIES, categoryLabel, fmtDate, fmtMoney, listBadge, locationLabel, paidByLabel, priorityLabel, problemText, UNITS, unitLabel } from "../labels";
 import { newKey, PlainSelect, useHcAction, useHcOutbox, type HcPayload } from "./HcClient";
+import { SignedFileLink } from "@/features/security/components/SecurityScreens";
 
 // ---- Item form -----------------------------------------------------------------------------------------------
 
@@ -240,9 +241,7 @@ export function ListDetail({ ctx, detail }: { ctx: ListCtx; detail: ShoppingList
                 </span>
                 <span className="flex flex-wrap gap-2">
                   {r.files.map((f) => (
-                    <a key={f.url} href={f.url} target="_blank" rel="noreferrer" className="font-medium text-brand underline-offset-4 hover:underline">
-                      {f.name}
-                    </a>
+                    <SignedFileLink key={f.url} url={f.url} name={f.name} />
                   ))}
                 </span>
               </li>

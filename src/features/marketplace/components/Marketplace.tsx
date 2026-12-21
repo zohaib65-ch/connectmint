@@ -79,8 +79,8 @@ export function Marketplace({
           label="Marketplace"
           active={tab}
           tabs={[
-            { id: "listings", label: "Listings", href: `${ctx.base}/marketplace` },
-            { id: "requests", label: "My requests", href: `${ctx.base}/marketplace?tab=requests`, count: requests.openCount || undefined },
+            { id: "listings", label: "Listings", href: `${ctx.base}/marketplace/staff` },
+            { id: "requests", label: "My requests", href: `${ctx.base}/marketplace/staff?tab=requests`, count: requests.openCount || undefined },
           ]}
         />
         {tab === "listings" && listings && facets ? (
@@ -160,7 +160,7 @@ export function Marketplace({
                 title="No verified listings match these filters"
                 description="Try fewer filters or a different search."
                 action={
-                  <ButtonLink href={`${ctx.base}/marketplace`} variant="outline">
+                  <ButtonLink href={`${ctx.base}/marketplace/staff`} variant="outline">
                     Clear filters
                   </ButtonLink>
                 }

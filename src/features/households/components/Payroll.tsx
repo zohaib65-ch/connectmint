@@ -31,6 +31,7 @@ import { makeUploader } from "@/lib/uploads/upload";
 import { addPayAdjustmentAction, approvePayPeriodAction, createPayPeriodAction, recordPaymentAction, removePayAdjustmentAction, saveSalaryAction } from "../actions";
 import { csvMoney, downloadCsv } from "../csv";
 import { adjustmentKindLabel, fromMinor, payBasisLabel, payCadenceLabel, paymentBadge, paymentMethodLabel, payPeriodBadge, toMinor } from "../labels";
+import { SignedFileLink } from "@/features/security/components/SecurityScreens";
 
 type Ctx = { householdId: string; slug: string; currency: string; today: string };
 type Tab = "period" | "records" | "history";
@@ -175,9 +176,7 @@ function PeriodTab({ ctx, overview, period }: { ctx: Ctx; overview: PayrollOverv
                   {l.payment.receipt ? (
                     <>
                       {" · "}
-                      <a className="underline underline-offset-2" href={l.payment.receipt.url} target="_blank" rel="noreferrer">
-                        Receipt
-                      </a>
+                      <SignedFileLink url={l.payment.receipt.url} name={l.payment.receipt.name ?? "payment"} label="Receipt" />
                     </>
                   ) : null}
                 </span>

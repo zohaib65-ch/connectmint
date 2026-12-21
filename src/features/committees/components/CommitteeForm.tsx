@@ -331,8 +331,8 @@ export function CommitteeForm({
           {parentable ? (
             hasSubs ? (
               <Field data-disabled>
-                <FieldLabel>Parent committee</FieldLabel>
-                <Input disabled value="" placeholder="Not available" aria-describedby="parent-subs" />
+                <FieldLabel htmlFor="parent-subs-input">Parent committee</FieldLabel>
+                <Input id="parent-subs-input" disabled value="" placeholder="Not available" aria-describedby="parent-subs" />
                 <FieldDescription id="parent-subs">This committee has its own subcommittees, so it can&apos;t become a subcommittee.</FieldDescription>
               </Field>
             ) : options.parents.length ? (
@@ -346,8 +346,8 @@ export function CommitteeForm({
               />
             ) : (
               <Field data-disabled>
-                <FieldLabel>Parent committee</FieldLabel>
-                <Input disabled value="" placeholder="No committee to link" aria-describedby="parent-none" />
+                <FieldLabel htmlFor="parent-none-input">Parent committee</FieldLabel>
+                <Input id="parent-none-input" disabled value="" placeholder="No committee to link" aria-describedby="parent-none" />
                 <FieldDescription id="parent-none">No committee to link yet. This committee will stand alone.</FieldDescription>
               </Field>
             )

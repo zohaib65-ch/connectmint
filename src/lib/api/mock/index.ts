@@ -4,6 +4,7 @@
 import "server-only";
 import { isStandaloneScope, standalone, STANDALONE_PREFIX } from "./standalone";
 import { busTopicAllowed } from "../domains/bus/mock";
+import { checkBusinessUploadScope } from "../domains/businesses/mock";
 import { hcTopicAllowed } from "../domains/home-connect/mock";
 import type { CollabMintApi, CoreApi, MockControls, Session } from "../contract";
 import { domainMocks, resetDomainStores } from "../domains/mock";
@@ -318,6 +319,11 @@ const DOCUMENT_TYPES = [
 
 /** Uploads belong to a camp, or (M3) to a standalone household addressed as "hh:<householdId>" (members only). */
 function uploadScope(session: Session, scope: string) {
+  // M4: a business's uploads use the scope "biz:<businessId>"; only its members may upload there.
+  if (scope.startsWith("biz:")) {
+    checkBusinessUploadScope(session, scope.slice(4));
+    return;
+  }
   if (isStandaloneScope(scope)) {
     const r = standalone();
     if (!r) throw notFound();

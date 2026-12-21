@@ -246,9 +246,9 @@ export const sections: Section[] = [
   },
   {
     id: "marketplace",
-    label: "Staff marketplace",
-    title: "Staff marketplace",
-    description: "Verified household staff listings and the staff directory.",
+    label: "Marketplace",
+    title: "Marketplace",
+    description: "The Connect Marketplace: approved businesses, verified household staff and the staff directory.",
     icon: "committees",
     group: "community",
     feature: "marketplace",

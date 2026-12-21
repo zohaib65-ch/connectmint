@@ -1,80 +1,27 @@
 "use client";
 
-// Standalone HomeConnect shell (M3): the CollabMint logo, a household switcher and HomeConnect navigation. No camp
+// Standalone HomeConnect shell (M3): the CollabMint logo, the workspace switcher and HomeConnect navigation. No camp
 // chrome: a household that isn't in any camp uses this shell for everything. Sidebar from 1024px; below that a
 // scrollable section strip plus the BottomNav.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { CheckIcon, ChevronsUpDownIcon, HousePlusIcon, LayoutListIcon } from "lucide-react";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { activeHref, navIcons, type NavItem } from "@/components/layout/nav";
 import { OfflineBanner } from "@/components/shared/states/OfflineBanner";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { WorkspaceSwitcher } from "@/components/layout/WorkspaceSwitcher";
+import type { Workspace } from "@/lib/api/domains/businesses/types";
 import type { DemoAccount } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 export type ShellHousehold = { id: string; slug: string; name: string; planLabel: string; roleLabel: string };
 
-/** `staff`: the Staff workspace (M3 Batch 4) switches between the households the person works for. */
-export function HouseholdSwitcher({ current, households, staff = false }: { current: ShellHousehold; households: ShellHousehold[]; staff?: boolean }) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" className="h-11 max-w-[16rem] justify-between gap-2" />}>
-        <span className="grid min-w-0 text-left leading-tight">
-          <span className="truncate font-medium">{current.name}</span>
-          <span className="truncate text-xs text-muted-foreground">
-            {current.planLabel} · {current.roleLabel}
-          </span>
-        </span>
-        <ChevronsUpDownIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="min-w-64 shadow-popover">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{staff ? "Households you work for" : "Your households"}</DropdownMenuLabel>
-          {households.map((h) => (
-            <DropdownMenuItem key={h.id} render={<Link href={staff ? `/homeconnect/work/${h.slug}` : `/homeconnect/${h.slug}`} />}>
-              <span className="grid flex-1 leading-tight">
-                <span className="font-medium">{h.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {h.planLabel} · {h.roleLabel}
-                </span>
-              </span>
-              {h.id === current.id ? <CheckIcon aria-label="Current household" className="size-4" /> : null}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        {staff ? null : (
-          <DropdownMenuItem render={<Link href="/homeconnect/new" />}>
-            <HousePlusIcon aria-hidden />
-            Create a household
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem render={<Link href="/homeconnect" />}>
-          <LayoutListIcon aria-hidden />
-          {staff ? "All my households and work" : "All households"}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
 export function HouseholdShell({
   current,
-  households,
+  workspaces,
   nav,
   mobileNav,
   user,
@@ -85,7 +32,8 @@ export function HouseholdShell({
 }: {
   staff?: boolean;
   current: ShellHousehold;
-  households: ShellHousehold[];
+  /** Every workspace of the one identity (GET /me/workspaces). */
+  workspaces: Workspace[];
   nav: NavItem[];
   mobileNav: NavItem[];
   user: { name: string; email: string };
@@ -107,7 +55,7 @@ export function HouseholdShell({
         </Link>
         <span className="hidden text-sm font-medium text-primary sm:inline">{staff ? "Staff workspace" : "HomeConnect"}</span>
         <div className="min-w-0 flex-1">
-          <HouseholdSwitcher current={current} households={households} staff={staff} />
+          <WorkspaceSwitcher current={{ id: staff ? `staff_${current.id}` : current.id, name: current.name }} workspaces={workspaces} detail={`${current.planLabel} · ${current.roleLabel}`} />
         </div>
         <AccountMenu initials={user.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("")} name={user.name} email={user.email} accountHref="/homeconnect" currentEmail={user.email} demoAccounts={demoAccounts} />
       </header>

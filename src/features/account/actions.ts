@@ -9,9 +9,9 @@ import { api, ApiError, type Session } from "@/lib/api";
 import type { Problem } from "@/lib/api/problem";
 import { clearSession, getSession } from "@/lib/auth/session";
 import type { ChildrenVisibility, PrivacySettings } from "@/lib/api/domains/privacy/types";
-import type { CorrectionField, NotificationCategoryKey, NotificationPreferences } from "@/lib/api/domains/account/types";
+import type { CorrectionField } from "@/lib/api/domains/account/types";
 import { correctionSchema, interestsSchema, privacySchema } from "@/features/profile-forms/schemas";
-import { notificationSchema, passwordSchema, profileSchema } from "./schemas";
+import { passwordSchema, profileSchema } from "./schemas";
 
 export type AccountResult<T = null> = { ok: true; data: T } | { ok: false; problem: Problem };
 
@@ -80,26 +80,6 @@ export async function saveInterestsAction(campId: string, values: unknown) {
   return run((s) => api.updateMyInterests(s, campId, parsed.data.interests));
 }
 
-export async function saveNotificationPreferencesAction(
-  campId: string,
-  values: unknown,
-  etag: string,
-): Promise<AccountResult<NotificationPreferences>> {
-  const parsed = notificationSchema.safeParse(values);
-  if (!parsed.success) return invalid(parsed.error);
-  return run((s) =>
-    api.updateNotificationPreferences(
-      s,
-      campId,
-      {
-        categories: parsed.data.categories.map((c) => ({ ...c, key: c.key as NotificationCategoryKey })),
-        quietHours: parsed.data.quietHours,
-      },
-      etag,
-    ),
-  );
-}
-
 export async function addPushSubscriptionAction(input: { endpoint: string; p256dh?: string; auth?: string }) {
   if (typeof input?.endpoint !== "string" || !input.endpoint)
     return {
@@ -120,13 +100,6 @@ export async function addPushSubscriptionAction(input: { endpoint: string; p256d
 export async function removePushSubscriptionAction(endpoint: string) {
   return run(async (s) => {
     await api.removePushSubscription(s, endpoint);
-    return null;
-  });
-}
-
-export async function unmuteAction(campId: string, muteId: string) {
-  return run(async (s) => {
-    await api.unmute(s, campId, muteId);
     return null;
   });
 }

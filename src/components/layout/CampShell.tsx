@@ -33,10 +33,11 @@ export async function CampShell({ params, children }: { params: Promise<{ camp: 
   const base = `/c/${camp.slug}`;
   const session = await getSession();
   const isResident = access.roles.some((r) => r.role === "resident");
-  const [notifications, onboarding] = await Promise.all([
-    api.notifications(session, camp.campId).catch(() => ({ unreadCount: 0 })),
+  const [notifications, onboarding, workspaces] = await Promise.all([
+    api.notifyInbox(session, { suite: "campconnect", tenantId: camp.campId }, "unread").catch(() => ({ unreadCount: 0 })),
     // First sign-in (ONB rule 19): residents go through the welcome steps until the required ones are done.
     isResident ? api.onboardingState(session, camp.campId).catch(() => null) : Promise.resolve(null),
+    api.myWorkspaces(session).catch(() => null),
   ]);
   const nextStep = onboarding ? firstIncompleteStep(onboarding) : null;
   if (nextStep) redirect(`${base}/welcome/${nextStep}`);
@@ -46,15 +47,14 @@ export async function CampShell({ params, children }: { params: Promise<{ camp: 
     <RealtimeProvider campId={camp.campId} mode={apiMode}>
       <AppShell
         camp={{ slug: camp.slug, name: camp.name, initials: camp.initials, logoUrl: camp.logoUrl, brandColor: camp.brandColor }}
-        memberships={memberships
-          .filter((m) => m.membershipStatus === "active")
-          .map((m) => ({
-            slug: m.slug,
-            name: m.name,
-            initials: m.initials,
-            logoUrl: m.logoUrl,
-            roleLabel: m.roleLabel,
-          }))}
+        workspaces={{
+          campId: camp.campId,
+          list:
+            workspaces ??
+            memberships
+              .filter((m) => m.membershipStatus === "active")
+              .map((m) => ({ kind: "camp" as const, id: m.campId, name: m.name, href: `/c/${m.slug}/home`, roleLabel: m.roleLabel, detail: "Community" })),
+        }}
         nav={nav}
         banner={
           camp.status !== "active" ? (

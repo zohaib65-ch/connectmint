@@ -8,11 +8,13 @@ import { ensureContrast } from "@/lib/format/color";
 import { AppSidebar } from "./AppSidebar";
 import { BottomNav } from "./BottomNav";
 import { TopBar, type TopBarProps } from "./TopBar";
-import type { CampSummary, Membership, NavModel } from "./nav";
+import type { Workspace } from "@/lib/api/domains/businesses/types";
+import type { CampSummary, NavModel } from "./nav";
 
 export type AppShellProps = {
   camp: CampSummary & { brandColor?: string };
-  memberships: Membership[];
+  /** The shared workspace switcher: this camp's id and every workspace of the signed-in person. */
+  workspaces: { campId: string; list: Workspace[] };
   nav: NavModel;
   topBar: Omit<TopBarProps, "camp" | "searchPages">;
   /** Grace or suspension notice shown above the page. */
@@ -24,7 +26,7 @@ export type AppShellProps = {
  * Sidebar from 1024px, BottomNav below. Branding is scoped to this subtree with inline CSS variables,
  * so one camp's colour can never leak into another (acceptance test 2).
  */
-export function AppShell({ camp, memberships, nav, topBar, banner, children }: AppShellProps) {
+export function AppShell({ camp, workspaces, nav, topBar, banner, children }: AppShellProps) {
   // The brand is used for white text on fills and for text on white, lavender and the lavender-strong pill.
   // Checking against lavender-strong (the darkest of those) guarantees 4.5:1 for all of them.
   const brand = ensureContrast(camp.brandColor ?? BRAND.royal, BRAND.lavenderStrong).color;
@@ -38,7 +40,7 @@ export function AppShell({ camp, memberships, nav, topBar, banner, children }: A
         >
           Skip to content
         </a>
-        <AppSidebar nav={nav} camp={camp} memberships={memberships} user={topBar.user} accountHref={`${topBar.base}/account`} />
+        <AppSidebar nav={nav} camp={camp} workspaces={workspaces} user={topBar.user} accountHref={`${topBar.base}/account`} />
         <SidebarInset id="main" tabIndex={-1} className="min-w-0 bg-background">
           <TopBar camp={camp} searchPages={searchPages} {...topBar} />
           <OfflineBanner />

@@ -17,7 +17,7 @@ export default function StaffDirectoryPage({ params, searchParams }: { params: P
       {async (ctx) => {
         const sp = await searchParams;
         const base = `/c/${ctx.camp.slug}`;
-        const crumbs = [{ label: "Staff marketplace", href: `${base}/marketplace` }];
+        const crumbs = [{ label: "Marketplace", href: `${base}/marketplace` }, { label: "Individual staff", href: `${base}/marketplace/staff` }];
         const q = { q: str(sp.q, 80), role: str(sp.role, 40), language: str(sp.language, 40) };
         const page = pageParam(sp.page);
         const res = await getStaffDirectory(ctx.camp.campId, { ...q, page });

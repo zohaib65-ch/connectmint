@@ -14609,3 +14609,125 @@ Each screen has loading, empty, error, offline, forbidden or plan-locked, and su
   records. Staff profile: Pay comes from the Payroll record, with a link to change it.
 - Camp `My household` (`/c/[camp]/home-connect`): an "Open HomeConnect" button links to `/homeconnect`.
 
+
+## BusinessConnect (M4 Batch 1)
+
+- `/business`: your businesses as cards (plan, role, locations, people), Create a business, and your other
+  workspaces (camps, households). Empty: "You're not in a business yet".
+- `/business/new`: wizard with four steps (business, team, modules, finish). Owner only when resuming `?id=`.
+- `/business/[slug]` shell: CollabMint logo, workspace switcher, location switcher (when there's more than one
+  location), plan banner (trial, past due, downgrade). Phone: bottom nav with five items.
+- Overview: KPIs that link to their lists, charts (bookings next 7 days, revenue), staff on duty, upcoming shifts,
+  open tasks, pending leave with Approve and Decline, bookings today, unread messages, invoice status, alerts. "My
+  day" for employees and contractors; the portal (my bookings and invoices) for customers.
+- `team`: People (filters by role, status, location; CSV; Invite), Leave, Shifts. `team/[memberId]`: Profile,
+  Onboarding, Training, Documents, Leave, Performance.
+- `tasks`, `clients`, `bookings` (`?new=1` opens the add dialog), `finance` (`?status=`), `reports` (charts with tables,
+  CSV), `messages` (`?thread=`).
+
+### Batch 2
+
+- Every shell (camp sidebar, HomeConnect, Staff workspace, BusinessConnect) uses the one workspace switcher.
+- `schedule`: tabs Rota, Clock in, Timesheets (when the module is on), Swaps, History (managers). Rota: week grid
+  (people down the side, days across) or day view (per location, time bars); phone: one card per day. Prev, this
+  week/today, next; Person filter; Add shift. Alerts (overtime, coverage, late) above; the rules in a disclosure
+  below. Shift dialog: who, location, date, start, end, note, with the rule check as you type (Save is off while a
+  rule blocks). Staff tap their own future shift to ask for a swap.
+- `schedule/clock`: clock in (scan the QR poster or clock in without scanning) or out; today's clock-ins; managers
+  see each location's check-in poster (QR and code). `?location=` presets the site.
+- `schedule/timesheets` (`?week=`): StatGroup (managers), table with scheduled, worked, overtime, late, status;
+  Hours dialog; Approve or Send back (note); staff Send for approval; CSV.
+- `schedule/swaps`: pending cards with the rule check for the person taking it (Approve off while blocked), Decline;
+  staff ask and cancel; decided table.
+- `schedule/history`: saved changes and blocked attempts, filter, CSV.
+- `tasks` (`?view=board`, `?status=`, `?assignee=`, `?project=`): tabs Tasks, Projects, Recurring checklists. List or
+  four-column board (To do, In progress, Waiting for approval, Done; columns scroll sideways on phones). Task dialog:
+  details, checklist, approval note, Start, Mark done or Send for approval, Approve, Send back, Reopen.
+- `tasks/projects`: project cards with progress and counts; New project. `tasks/projects/[projectId]`: summary,
+  status, the project's board or list, Add task.
+- `tasks/checklists`: recurring checklists (repeats, assignee, next, latest run, on/off); New checklist.
+- `messages`: list grouped as Channels, Groups, Locations, Direct messages; New (DM for everyone; group and channel
+  for managers). Conversation: ChatThread with replies, reactions, edit, delete, polls (PollCard); Composer with
+  files, voice notes and a poll button; read-only note in channels for people who can't post; People dialog.
+- `settings` (General and modules), `settings/locations`, `settings/roles` (grid; read-only below Enterprise),
+  `settings/billing` (plan cards, monthly/yearly, checkout, downgrade confirm with what's lost and kept, invoices).
+
+### Batch 3
+
+- `settings/locations`: "Require QR to clock in" switch per location; `schedule/clock` hides "Clock in without
+  scanning" there.
+- `clients`: tabs Clients, Inquiries, Follow-ups (overdue count), Appointments. Table adds Owed (finance) and
+  follow-up badges; names open `clients/[clientId]` (`?tab=overview|history|notes`): summary StatGroup, contacts,
+  address, follow-ups, history timeline, notes; Edit, New quote, Request work.
+- `clients/inquiries` (`?new=1`), `clients/follow-ups`, `clients/appointments`: tables with filters and dialogs.
+- `bookings`: tabs Bookings, Jobs, Dispatch, Requests, Contracts, Services, Forms. `?view=calendar&week=`: week grid
+  of jobs, visits and appointments (one list per day on phones).
+- `bookings/jobs` (`?view=board`, `?status=`, `?new=1`, `?checkin=`): list or six-column board; Scan job QR.
+  `bookings/jobs/[jobId]`: progress steps, next-status buttons (blocked reason shown), dispatch dialog with live
+  clash check, check-in (QR or app), check-in forms, check-out, forms, job QR card, check-ins, invoice job, history.
+- `bookings/dispatch` (`?date=`): per person and resource lanes with the day's jobs; unassigned jobs; Dispatch.
+- `bookings/requests`, `bookings/contracts`, `bookings/services`, `bookings/forms` (form builder).
+- `finance`: tabs Invoices, Quotes, Expenses, Pay. Invoices table adds Owed and Partly paid; New invoice.
+  `finance/invoices/[invoiceId]`: lines and totals, payments, Send, Record a payment (part or full), Void (reason),
+  links, history. `finance/quotes` and `finance/quotes/[quoteId]`: line editor, Send, Client accepted/declined,
+  Schedule the work, Convert to invoice, history. `finance/expenses`: StatGroup, filters, receipt upload, approve or
+  send back, CSV. `finance/pay` (`?week=`): StatGroup, waiting timesheets, per-person lines, Finalise, CSV.
+- `portal`, `portal/quotes`, `portal/invoices`, `portal/request`: the Customer Portal (customers are redirected
+  from the overview). Jobs with progress steps, forms to fill, visits, requests; quotes to accept or decline;
+  invoices with what's owed; request a service.
+
+### Batch 4
+
+- `inventory`: tabs Stock, Movements, Purchases, Suppliers. Stock: reorder alert with "Request a purchase",
+  StatGroup, category and low-stock filters, table (Use for everyone; Receive, Edit for managers), Add item, Count
+  stock (one location at a time), CSV. Movements: filter, table, CSV. Purchases: approval alert, status filter,
+  table; request dialog (quantities per item at a location, preset from low items); detail dialog with lines,
+  allowed steps (blocked reason shown) and history. Suppliers: table, add and edit.
+- `compliance` (`?tab=overview|documents|certifications`): StatGroup, expired and expiring lists with Remind;
+  documents table with kind and status filters, detail dialog (versions, new version, access, expiry, history),
+  upload dialog; certifications table, add and renew (staff add their own).
+- `reports`: tabs Analytics and Business overview. Analytics: date range (presets) and location filter, StatGroup,
+  four ChartCards each with a DataTable and CSV, consolidated section or PlanGate.
+- `assistant` (`?tab=suggestions|summaries|reminders`): Confirmation cards; summaries with conversation picker,
+  Suggestions chips, AiTurn answers, editable task Confirmations, PromptInput for meeting notes; reminders list
+  with checkboxes and Add reminder.
+- `team/recognition` (`?tab=feed|rewards|history`, `?give=1`): StatGroup, feed and monthly leaderboard, give dialog,
+  rewards with redeem and manager approval, points history. Team tabs link to it.
+- `settings`: Business directory card (listed, summary, areas, contact).
+- `/directory` (public): search, service and area filters, cards; `/directory/[slug]`: summary, services, areas,
+  contact.
+
+### Batch 5: Connect Marketplace and cross-suite workflows
+
+- Camp `marketplace` (tabs Businesses, My requests, Individual staff, Integrations, Moderation for admins):
+  search, category, area and verified filters; DirectoryCard grid with verified, category and contact-only badges
+  and ratings. `marketplace/providers/[slug]`: badges, summary, photos, services and areas, reviews; Request a quote
+  (details step, then the consent step listing what is and isn't shared); Report this listing. `marketplace/requests/
+  [id]`: status, "exchange stopped" alert after revocation, step bar (blocked reasons shown), request and scope,
+  schedule, updates, history; event budget with the approval limit, quote, invoice, review, grant scopes.
+  `marketplace/staff`: the MKT-01 staff listings. `marketplace/grants`, `marketplace/moderation`.
+- Bus duty `bus/provider` (Coordinator tab "Transport provider"): what the provider sees, driver and vehicle, invoices,
+  Link a route (with consent).
+- HomeConnect `services` (tabs Find services, Requests, Integrations), `services/providers/[slug]`,
+  `services/requests/[id]` (same screens; household requests add the address and a recurring contract),
+  `integrations` (includes the CampConnect shared calendar).
+- BusinessConnect `marketplace` (tabs Requests, Profile and visibility), `marketplace/requests/[id]` (send quote,
+  schedule and assign staff and resources, shared or internal updates, invoice), `integrations`, `transport` (routes,
+  assign driver and vehicle, drivers, vehicles and maintenance log).
+- Platform `marketplace`: moderation queue with verification requests.
+- Every screen: loading skeleton, empty state, error and denied states (ProblemView / BusinessProblem /
+  HouseholdProblem / PageState), offline writes blocked with a toast, DataTable cards on phones, dialogs as drawers.
+
+### Batch 6: Notifications, security and completion
+
+| Screen | Route | States |
+|---|---|---|
+| NTF-S1 Notification centre (HomeConnect, BusinessConnect) | `/homeconnect/[h]/notifications`, `/business/[slug]/notifications` | Loading; empty per filter ("You're all caught up", "Nothing urgent"); 404 neutral; offline banner (delivery not guaranteed); mute per category; mobile list |
+| NTF-S2 Notification settings and devices | `…/notifications/settings`; camp ACC-04 adds the device list | Locked safety channels; quiet hours (TimeSelect); digest; scheduled list (empty text); explain-first push dialog; blocked, offline, unsupported, install-first; revoke device dialog |
+| NTF-S3 Templates and delivery log (admins) | `/c/[camp]/notifications/admin`, `…/notifications/admin` | 403 PermissionDenied for non-admins; lock-screen column with "No details"; edit template dialog; log with Delivered, Queued, Held: quiet hours, Failed, Not sent |
+| NTF-S4 Install and allow notifications | `/help/notifications` (public) | Static; iOS, Android and desktop steps; privacy note |
+| SEC-01 Two-step verification card | `/c/[camp]/account/security`, `/homeconnect/[h]/security`, `/business/[slug]/security`, `/platform/security` | Off, On, Required (grace days), low backup codes; setup dialog (start, QR and key, code, backup codes); new codes; turn off (refused when required); offline |
+| AUTH-10 Code step at sign-in | `/mfa` | Loading; wrong code; backup code toggle (none left); offline; server error with retry; already verified → onward |
+| SEC-02 Signed file link | in place of raw file links | Preparing (spinner), offline (disabled with reason), error toast |
+| SEC-03 Upload scanning | every `FileDropzone` | Uploading %, Scanning for viruses…, failed scan, retry |
+| BIZ-AUTO Automation | `/business/[slug]/automation` | Plan gate below Pro; module off; 403 without `workspace.manage`; empty; toggle; timing dialog with preview |

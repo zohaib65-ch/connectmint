@@ -4,6 +4,7 @@
 import { BRAND } from "@/lib/brand-colors";
 import type { PlanKey } from "@/lib/entitlements/plans";
 import type { RoleKey } from "@/lib/api/types";
+import { businessPeople } from "./businesses";
 import { householdPeople } from "./households";
 
 export type SeedCamp = {
@@ -810,10 +811,22 @@ export const people: SeedPerson[] = [
   },
   // M3 standalone HomeConnect (no camp): src/demo-data/households.ts
   ...householdPeople,
+  // M4 standalone BusinessConnect (no camp): src/demo-data/businesses.ts
+  ...businessPeople,
 ];
 
 /** Account switcher entries (mock mode). Keys match docs/api-contract.md § Staging seed where they overlap. */
 export const demoAccounts: { key: string; personId: string; description: string }[] = [
+  { key: "bizOwner", personId: "u_biz_hassan", description: "BusinessConnect owner, Harbor & Pine Cleaning (no camp, Business Team, 2 locations): dashboard, team, plan and billing, modules, roles" },
+  { key: "bizAdmin", personId: "u_biz_claire", description: "Business admin, Harbor & Pine: everything except plan and billing" },
+  { key: "bizManager", personId: "u_biz_marcus", description: "Manager, Harbor & Pine Downtown: team, leave approvals, tasks and bookings for Downtown only" },
+  { key: "bizEmployee", personId: "u_biz_sofia", description: "Employee, Harbor & Pine Downtown: My day, own profile, onboarding and training, leave requests" },
+  { key: "bizContractor", personId: "u_biz_tomas", description: "Contractor, Harbor & Pine (both locations): own jobs, shifts and tasks only" },
+  { key: "bizFinance", personId: "u_biz_priyanka", description: "Finance officer, Harbor & Pine: revenue, invoice status, finance and reports" },
+  { key: "bizCustomer", personId: "u_biz_olivia", description: "Customer Portal, Grant Dental Group (client of Harbor & Pine): own bookings and invoices only" },
+  { key: "bizSwitcher", personId: "u_ama", description: "One identity in three workspaces: Birch Hollow camp, Osei household and Harbor & Pine (Marina manager)" },
+  { key: "bizTransport", personId: "u_biz_yusra", description: "BusinessConnect owner, Swift Coaches (transport provider): North loop bus route from Stephanie camp (rider counts only), drivers, vehicle maintenance, invoices" },
+  { key: "bizSecond", personId: "u_biz_jonas", description: "BusinessConnect owner, Lumen Dental Studio (Business Starter trial; plan gates; isolation checks)" },
   { key: "hcOwner", personId: "u_adjoa", description: "HomeConnect owner, Asante household (no camp, Family plan, 2 properties): Find staff and hiring (Grace at checks, Amelia awaiting consent), payroll, budgets, maintenance, rewards, Household Assistant" },
   { key: "hcManager", personId: "u_kofi", description: "HomeConnect manager, Asante household: approves bonuses, sees payroll and budgets" },
   { key: "hcAdult", personId: "u_efua", description: "HomeConnect adult member, Asante household (no staff management, payroll or budgets; uses the Household Assistant)" },

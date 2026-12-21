@@ -20,8 +20,10 @@ import {
 } from "@/components/ui/sidebar";
 import { InitialsAvatar } from "@/components/shared/media/InitialsAvatar";
 import { BrandLogo } from "./BrandLogo";
-import { CommunitySwitcher } from "./CommunitySwitcher";
-import { activeHref, navIcons, type CampSummary, type Membership, type NavItem, type NavModel } from "./nav";
+import { CampLogoTile } from "./CampLogoTile";
+import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
+import type { Workspace } from "@/lib/api/domains/businesses/types";
+import { activeHref, navIcons, type CampSummary, type NavItem, type NavModel } from "./nav";
 
 function NavList({ items, active }: { items: NavItem[]; active?: string }) {
   return (
@@ -54,13 +56,14 @@ function NavList({ items, active }: { items: NavItem[]; active?: string }) {
 export function AppSidebar({
   nav,
   camp,
-  memberships,
+  workspaces,
   user,
   accountHref,
 }: {
   nav: NavModel;
   camp: CampSummary;
-  memberships: Membership[];
+  /** camp.id plus every workspace of the one identity, for the shared switcher. */
+  workspaces: { campId: string; list: Workspace[] };
   user: { name: string };
   accountHref: string;
 }) {
@@ -81,7 +84,7 @@ export function AppSidebar({
           <BrandLogo className="h-9 group-data-[collapsible=icon]:hidden" />
           <BrandLogo variant="icon" className="hidden size-7 group-data-[collapsible=icon]:block" />
         </Link>
-        <CommunitySwitcher current={camp} memberships={memberships} />
+        <WorkspaceSwitcher variant="sidebar" current={{ id: workspaces.campId, name: camp.name }} workspaces={workspaces.list} detail="Switch workspace" mark={<CampLogoTile camp={camp} size="sm" />} />
       </SidebarHeader>
       <SidebarContent className="overscroll-contain pt-1">
         <SidebarGroup>

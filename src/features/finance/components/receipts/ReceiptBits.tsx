@@ -4,9 +4,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { CopyIcon, ExternalLinkIcon, FileTextIcon } from "lucide-react";
+import { CopyIcon, FileTextIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { ButtonLink } from "@/components/shared/ButtonLink";
 import { MediaViewer } from "@/components/shared/feeds/MediaViewer";
 import { MoneyText } from "@/components/shared/display/MoneyText";
 import { StatusBadge } from "@/components/shared/display/StatusBadge";
@@ -15,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import type { PossibleDuplicate, Receipt, ReceiptSummary } from "@/lib/api/domains/finance/types";
 import { receiptStatusBadge } from "../../labels";
+import { SignedFileLink } from "@/features/security/components/SecurityScreens";
 
 const isPdf = (r: Pick<ReceiptSummary, "contentType">) => r.contentType === "application/pdf";
 
@@ -59,10 +59,7 @@ export function ReceiptPreview({ receipt }: { receipt: Pick<Receipt, "id" | "fil
             <FileTextIcon aria-hidden className="size-8 text-muted-foreground" />
           </div>
         )}
-        <ButtonLink href={receipt.url} target="_blank" rel="noreferrer" variant="outline" className="h-11">
-          <ExternalLinkIcon aria-hidden />
-          Open PDF
-        </ButtonLink>
+        <SignedFileLink url={receipt.url} name={receipt.fileName} label="Open PDF" variant="button" />
       </div>
     );
   }

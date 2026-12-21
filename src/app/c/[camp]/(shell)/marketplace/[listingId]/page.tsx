@@ -19,7 +19,7 @@ export default function ListingPage({ params }: { params: Promise<{ camp: string
       {async (ctx) => {
         const { listingId } = await params;
         const base = `/c/${ctx.camp.slug}`;
-        const crumbs = [{ label: "Staff marketplace", href: `${base}/marketplace` }];
+        const crumbs = [{ label: "Marketplace", href: `${base}/marketplace` }, { label: "Individual staff", href: `${base}/marketplace/staff` }];
         const [res, emergencyContacts] = await Promise.all([getListing(ctx.camp.campId, listingId), getEmergencyContacts(ctx.camp.campId)]);
         if (!res.ok)
           return (

@@ -51,8 +51,8 @@ export function ListingView({
     return (
       <PermissionDenied
         reason="This listing isn't available. It may have been withdrawn, or its verification has expired."
-        backHref={`${ctx.base}/marketplace`}
-        backLabel="Back to marketplace"
+        backHref={`${ctx.base}/marketplace/staff`}
+        backLabel="Back to staff listings"
       />
     );
 

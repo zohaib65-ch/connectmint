@@ -20,7 +20,7 @@ import { camps, households, people } from "@/demo-data/people";
 /** Bump when the store's shape changes; an older in-memory store is rebuilt instead of crashing pages. */
 // Bump when demo seed accounts or other core seed data change so dev hot reloads
 // rebuild the globalThis store and expose the current demo credentials.
-const STORE_VERSION = 5;
+const STORE_VERSION = 11;
 
 function build() {
   const clone = <T>(v: T): T => structuredClone(v);

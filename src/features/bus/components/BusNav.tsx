@@ -16,7 +16,7 @@ export function BusNav({ ctx, active }: { ctx: BusCtx; active: "overview" | "dut
   return <NavTabs label="Bus duty" tabs={tabs} active={active} scroll />;
 }
 
-export type CoordTab = "programme" | "approvals" | "roster" | "term" | "rules" | "routes" | "release" | "notices";
+export type CoordTab = "programme" | "approvals" | "roster" | "term" | "rules" | "routes" | "release" | "notices" | "provider";
 
 /** Coordinator sub-navigation (BUS-09…16). */
 export function CoordNav({ ctx, active, pending }: { ctx: BusCtx; active: CoordTab; pending?: number }) {
@@ -30,6 +30,7 @@ export function CoordNav({ ctx, active, pending }: { ctx: BusCtx; active: CoordT
     { id: "routes", label: "Routes and buses", href: `${c}/routes` },
     { id: "release", label: "Shift release", href: `${c}/release` },
     { id: "notices", label: "Notices", href: `${c}/notices` },
+    { id: "provider", label: "Transport provider", href: `${ctx.busBase}/provider` },
   ];
   return <NavTabs label="Coordinator" tabs={tabs} active={active} scroll />;
 }

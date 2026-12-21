@@ -49,6 +49,7 @@ import {
   BanknoteIcon,
   PiggyBankIcon,
   AwardIcon,
+  BarChart3Icon,
   type LucideIcon,
 } from "lucide-react";
 
@@ -103,6 +104,8 @@ export const navIcons = {
   today: SunIcon,
   profile: UserRoundIcon,
   requests: InboxIcon,
+  // BusinessConnect (M4).
+  reports: BarChart3Icon,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIconName = keyof typeof navIcons;

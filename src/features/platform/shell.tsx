@@ -19,6 +19,8 @@ const tabs = [
   { id: "plans", label: "Plans", href: "/platform/plans" },
   { id: "invoices", label: "Invoices", href: "/platform/invoices" },
   { id: "support", label: "Support", href: "/platform/support" },
+  { id: "marketplace", label: "Marketplace", href: "/platform/marketplace" },
+  { id: "security", label: "Security", href: "/platform/security" },
 ];
 
 /** Signed-out visitors go to login. Non-staff get the neutral 404 denial from the API (PageState). */
@@ -52,7 +54,7 @@ export function PlatformFrame<T>({ active, title, description, result, children,
         </div>
         {staff ? (
           <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
-            <NavTabs label="Platform sections" tabs={tabs} active={active} />
+            <NavTabs label="Platform sections" tabs={tabs} active={active} scroll />
           </div>
         ) : null}
       </header>

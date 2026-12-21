@@ -1170,3 +1170,285 @@ Compared item by item with *CollabMint M3 — Frontend Work Breakdown*.
 | 20 | CampConnect coordination, approval UI, nothing private shared | Done (Batch 4; the camp calendar doesn't show the shared feed yet, see decision 20) |
 | 21 | Acceptance demos | Done (steps above) |
 
+
+### D-083: BusinessConnect foundation (M4 batch 1, 2026-12-20)
+
+1. **Routes.** `/business` (all workspaces), `/business/new` (wizard), `/business/[slug]/...`. The slug `new` is
+   reserved. API calls use the business id; pages pass the slug and the mock resolves either.
+2. **Isolation.** Every call checks membership first. A non-member, an invited or an ended member gets the same `404`
+   whether the business exists or not. Business messaging is its own domain; nothing is shared with camps or
+   households. Uploads use the scope `biz:<id>`.
+3. **New business.** Starts on a 14-day Business Team trial with tasks, clients, bookings and messaging switched on.
+   The creator is the Owner. The person needs no camp.
+4. **Plans (D-M4-01).** Starter: tasks, clients, bookings, messaging; 1 location, 5 people, 1 manager. Team: adds
+   scheduling, timesheets, invoicing, reports; 3 locations, 25 people, 1 manager per location. Pro: adds inventory,
+   automation, AI, multiple managers. Enterprise: adds advanced permissions, integrations, consolidated reporting,
+   no limits. Prices are mock (AED/GBP shown in the business currency).
+5. **Upgrade and downgrade (D-M4-02).** Upgrades (and any change without a saved card) go through the hosted checkout
+   stand-in `/provider/checkout?business=`. Downgrades with a saved card are confirmed on the page and apply now
+   (`409 use_downgrade` if checkout is used). Nothing is deleted: locked features' records are read-only and
+   exportable for 365 days; locations over the new limit are **paused** (readable, no new work, `423 location_paused`).
+   Upgrading again restores the modules that were on.
+6. **Gating.** Plan feature missing → `423 plan_locked` and PlanGate; module switched off → `423 module_off` and a
+   "switch it on in Settings" state. Nav items hide in both cases.
+7. **Roles (D-M4-03).** Seven roles; the permission grid has 22 permissions. Owner and Customer Portal are fixed.
+   "Manage billing" is owner-only. Custom grids need Business Enterprise; on smaller plans the grid is read-only
+   and the defaults apply. A customer is invited with a client record and sees only that client's bookings and
+   invoices.
+8. **Location scope.** Owner, Business Admin and Finance Officer see every location; everyone else sees their own.
+   The location switcher is saved in a cookie per business (`cm_bizloc_<id>`); "All locations" clears it.
+9. **Dashboard.** One call shaped by role: owner widgets for managers and up, "My day" for employees and contractors,
+   the portal for customers. Every number links to the list behind it.
+10. **Finance.** Client invoices only; "Mark paid" records a payment taken outside CollabMint. Clients never pay in
+    the app in this batch.
+11. **Not built yet.** Inventory, automation and AI toggle on and off but have no screens; timesheets is a plan
+    feature without a screen. Consolidated reporting and integrations are plan labels only.
+
+D-083's six decisions were approved as built on 2026-12-20.
+
+### D-084: Scheduling, tasks and projects, communication (M4 batch 2, 2026-12-20)
+
+1. **One switcher.** `WorkspaceSwitcher` is the only workspace switcher: the camp sidebar (`variant="sidebar"`), the
+   HomeConnect and Staff workspace header and the BusinessConnect header. `CommunitySwitcher` and
+   `HouseholdSwitcher` were removed. `GET /me/workspaces` also lists household staff workplaces
+   (`/homeconnect/work/<slug>`, role "Staff"). Each shell falls back to its own list if the call fails.
+2. **Rules are data.** Each business has `ScheduleRules` (Harbor & Pine: 10 h a day, 48 h a week, overtime after
+   40 h, 11 h rest, 2 people per location on Mon–Fri, late after 10 min). The shift form checks them live
+   (`GET /schedule/check`). The API blocks overlaps, approved leave, daily and weekly maximums, the rest gap and people
+   from another location (`409 shift_conflict` with `conflicts[]`). Pending leave only warns. Every blocked attempt
+   is written to the history as "blocked".
+3. **Rota visibility.** People with `team.view` (managers, employees) see their locations' whole rota; contractors
+   only their own shifts. Pending leave shows to managers and to the person.
+4. **Clock-in.** The poster at each location carries a QR code of its check-in code (e.g. `HP-DT-7Q4K`). Scanning it
+   or typing the code clocks in with method `qr`, and a code from another location is refused. **"Clock in without
+   scanning" (method `app`) is also allowed. Say if a business should be able to require QR.** One open clock-in per
+   person; a shift is linked when the clock-in is within an hour before its start. Shifts over 6 h get a 30 min break.
+5. **Timesheets.** One per person per week (Monday to Sunday), built from clock-ins. Statuses: not sent → waiting for
+   approval → approved, or sent back with a note (required). People can't approve their own. Overtime is worked hours
+   over the threshold. Managers open on last week by default.
+6. **Swaps.** A person asks to hand one of their future shifts to a named colleague at the same location (open offers
+   are not in this batch). A manager approves it once the rules pass for the colleague; a blocking conflict disables
+   approval, and the API refuses it and records the block.
+7. **Tasks.** Status adds `review` ("Waiting for approval"). A task can need approval: when its assignee (or a manager
+   finishing their own task) marks it done, it goes to review; another manager approves it or sends it back with a
+   note (back to in progress). Every checklist item must be ticked before finishing. The board columns come from
+   `BOARD_COLUMNS`. A board move happens through the task's dialog; there's no drag and drop yet.
+8. **Projects.** Belong to one location, with an optional client and lead. Staff see projects they lead or have a task
+   in. A project can't be finished while it has open tasks.
+9. **Recurring checklists.** Daily, chosen weekdays or monthly (day 1–28). Each due date creates a task with the items
+   when the tasks or checklists are next read, catching up at most 7 runs. Pausing stops new runs; resuming starts
+   from today.
+10. **Communication.** Kinds: channel (every staff member reads; only `team.manage` or `workspace.manage` post), group
+    (chosen people), location (everyone at the location, plus owner, admin and finance), direct (two people; reopening
+    returns the same thread). Only managers create groups and channels. Messages carry files and voice notes (uploads
+    scope `biz:<id>`, purpose `chat_media`), replies, reactions and polls. People edit and delete their own messages;
+    owners and admins can also delete. Customers have no messaging. Seeded voice notes and files are placeholders in
+    mock mode.
+11. **Not in this batch.** Drag-and-drop on the board, open shift offers, manager-entered clock-ins, payroll export
+    beyond CSV, and message search.
+
+Answers (2026-12-20): (1) add "Require QR to clock in", default off; done per location. (2–5) approved as built.
+(3) open shift offers, manager-entered clock-ins and message search are out of M4 scope.
+
+### D-085: Customers, services and bookings, Customer Portal, finance (M4 batch 3, 2026-12-20)
+
+1. **QR per location.** `BusinessLocation.qrRequired` (default false). When on, `POST .../clock/in` with method `app`
+   is refused (`422 qr_required` on `code`) and job check-ins at that location need the job's QR code.
+2. **Estimates are quotes.** One entity, `Quote`, under Finance → Quotes, also reachable from requests and client
+   profiles. Statuses: draft → sent → accepted or declined; expired after `validUntil`; invoiced after conversion.
+   An accepted quote can be scheduled (creates a booking and a work order) and converted to a draft invoice.
+3. **Work orders.** Statuses requested, scheduled, dispatched, in progress, completed, verified (plus cancelled).
+   Allowed moves are data (`JOB_FLOW`), each with the reason it is blocked. Completing needs the required staff
+   forms; verifying needs a manager who didn't work the job. The customer sign-off form is not required to complete.
+4. **Dispatch.** Staff and resources for a date and time. Inactive people, another location, approved leave and
+   double-booking (people or resources) are refused with `409 dispatch_conflict { conflicts[] }`; the dialog checks
+   live and Save stays off while a clash exists.
+5. **Appointments are not jobs.** Client meetings, calls and surveys, shown on the bookings calendar beside jobs.
+6. **Recurring contracts** generate their visits (a booking and a job each) 14 days ahead; paused contracts stop.
+7. **Forms.** Fields: short text, long text, yes/no, choice, number, date, signature (typed name). Attached to a
+   job (staff or customer audience) or to check-in. Check-in forms must be filled before the check-in is saved
+   (`409 form_required`).
+8. **Invoices.** Line items with tax in basis points; totals in minor units. Status is derived: draft, sent, partly
+   paid, paid, overdue (sent and past due with a balance), void (with a reason, only with no payments). Payments are
+   recorded, never taken. Every change is in `history`.
+9. **Expenses.** Anyone with finance or bookings.manage records them (with a receipt upload); `finance.manage`
+   approves or sends back, never their own. Managers see their own; finance sees all.
+10. **Pay.** Computed from approved timesheets only: regular hours, overtime over the weekly threshold at the business
+    multiplier (1.5), the person's hourly rate. Unapproved timesheets are listed, not paid. Finalising locks a
+    snapshot. Pay itself happens outside CollabMint.
+11. **Visibility.** Managers (`bookings.manage`) see quotes and expenses without `finance.view`; invoices and pay
+    need `finance.view`. The Customer Portal sees only its own client's jobs, visits, quotes, invoices and requests.
+12. **Demo data.** Harbor & Pine keeps the 8 clients from Batch 1 rather than 6; Grant Dental has portal access.
+13. **Not in this batch.** Online payment, drag-and-drop dispatch, signature drawing, and emailing quotes or invoices
+    (sending marks them sent).
+
+Answers (2026-12-20): all five D-085 decisions approved as built.
+
+### D-086: Inventory, compliance, analytics, AI, recognition, directory (M4 batch 4, 2026-12-20)
+
+1. **Harbor & Pine is on Business Pro** so Inventory and AI can be demoed; Lumen stays on Starter for the gates.
+   Consolidated reporting needs Enterprise: upgrade in `/settings/billing` (mock checkout) to see it.
+2. **New permissions** (data, in the role grid): `inventory.view` (staff except contractors), `inventory.manage`
+   (owner, admin, manager), `purchasing.approve` (owner, admin, finance), `documents.view` (staff except
+   contractors), `documents.manage` (owner, admin, manager). Employees can record stock they use.
+3. **Purchase flow is data** (`PURCHASE_FLOW`): pending → approved or rejected (note required) → ordered → received
+   (adds the stock); pending or approved → cancelled. Nobody approves their own request.
+4. **Documents and compliance are not a switchable module.** Every plan has them. Access levels: everyone,
+   managers, finance, owners. A new file is a new version; old versions stay. Certifications remind 30 days
+   ahead; documents use their own reminder window. Reminders go to the certificate holder or to the owner.
+5. **Analytics data.** A deterministic month of history (attendance, tasks, jobs, expenses) is seeded for
+   Harbor & Pine; labour cost treats those days as approved timesheets and applies overtime over the weekly
+   threshold at 1.5×. Labour and profitability need `finance.view`.
+6. **AI is rule-based in mock mode.** Rota: a coverage gap in the next 7 days becomes a 08:00–16:00 shift for the
+   first colleague the schedule rules allow. Summaries: sentences with "?" are questions, "booked/agreed/yes" are
+   decisions, "can you/please/need to" are actions. Tasks keep the quote they came from. Reminders come from
+   expiring compliance and unordered low stock. Accepting runs the normal API, with its rules.
+7. **Recognition.** 100 points a month to give, up to 50 per person per recognition, never to yourself. Points buy
+   rewards; a manager approves (never their own); a decline gives the points back.
+8. **Directory.** Public, no sign-in, at `/directory`. Businesses opt in from Settings; services come from the
+   active catalogue. Six directory-only sample businesses fill it out; Batch 5's marketplace reuses the listing.
+9. **Not in this batch.** Barcode scanning, supplier emails, e-signatures for policies, real AI models.
+
+Answers (M4 batch 5 brief): all six D-086 decisions approved as built.
+
+### D-087: Connect Marketplace and cross-suite workflows (M4 batch 5, 2026-12-21)
+
+1. **One marketplace, one profile.** The Connect Marketplace reads the Batch 4 directory listing (description, areas,
+   contacts, active services) plus a marketplace profile (categories, visibility, photos, kind, verification). The
+   public directory and both suites read the same store; nothing is copied.
+2. **Individual staff stay separate.** The camp's verified household-staff listings (MKT-01..03) and household hiring
+   are about people, not businesses: they keep their data and move to `/c/[camp]/marketplace/staff` as a tab of the
+   one marketplace. Businesses are the Connect Marketplace.
+3. **In-app requests need CollabMint.** Providers not on CollabMint (Saffron Table, Bright Path) are contact-only:
+   email and phone, nothing shared from the app. Harbor & Pine and Swift Coaches take requests.
+4. **Swift Coaches is a new seeded business** (Business Team, owner Yusra Haddad, 3 drivers, 3 vehicles) so the
+   provider side of the transport workflow can be demoed. The Transport nav item shows for businesses whose industry is
+   Transport.
+5. **Consent creates the grant.** Sending a request or linking a route asks for consent to a fixed list of scopes per
+   kind (`REQUEST_SCOPES`, `TRANSPORT_SCOPES`); without it the API answers 422 `consent_required`. Grants last a year
+   unless revoked. Either side can revoke (source: the authoriser, a household member with `staff.manage` or a camp
+   admin; destination: `workspace.manage`). After revocation the provider loses the address and route details, no
+   step can be taken (409 `grant_revoked`), and both sides keep the history. The requester can still review and close
+   an event budget.
+6. **Who sees what.** Providers see the requester's first name and initial (residents), the household name
+   (households) or the event (committees); the address only while the grant is active. Requesters see first names of
+   assigned staff, never equipment, and only updates the provider marks as shared. A resident's request is private
+   to them (not other residents, not camp admins); event vendor requests are shared with coordinators and camp
+   admins. Transport providers get stop names, pickup times and rider counts, never names, ages, grades or guardians.
+7. **Delegated limits.** A coordinator approves a vendor quote at or below their limit (`connectSpendLimits`: Samir
+   AED 2,000) with no Camp Admin step; above it the step is blocked with the reason and a camp admin approves. Camp
+   admins have no limit. Approving commits the quote to the event budget.
+8. **Moderation.** CampConnect visibility is moderated per camp by camp admins; HomeConnect visibility and
+   verification are moderated by CollabMint platform staff, who also see camp reports. Anything never moderated is
+   approved. Hidden listings keep their requests and history.
+9. **Bus duty is unchanged.** Enrolment, manifests, volunteer duties and notifications stay in CampConnect; the
+   provider assigns a driver and a vehicle (not one that is off the road), and those are shared back under the grant.
+10. **Business permissions reuse existing keys.** Marketplace requests: `bookings.view` and `bookings.manage`; profile
+    and revoking: `workspace.manage`; drivers, vehicles and maintenance: `schedule.manage`.
+11. **Not in this batch.** Real payments, provider messaging threads per request (updates cover it), photo uploads
+    to storage (photo names only), and rider counts per day.
+
+Answers (M4 batch 6 brief): all six D-087 decisions approved as built.
+
+### D-088: Shared notifications, security, completion (M4 batch 6, 2026-12-21)
+
+1. **One notification module, keyed by tenant.** `notify` (contract, mock, `features/notify`) serves all three apps.
+   Inbox, mutes and preferences are stored per suite + tenant + person, and every call resolves membership first (404
+   otherwise), so a person never sees another app's or tenant's notifications. Devices belong to the person and are
+   listed in every app.
+2. **CampConnect keeps NTF-01 and ACC-04.** The camp inbox (real-time, urgent filter, per-item mutes) and its
+   preference matrix were already built on the camp notification API, so they stay. From the shared module, the camp
+   gets the device list with revoke (ACC-04), the explain-first push flow and the templates and delivery log for camp
+   admins (`/c/[camp]/notifications/admin`). HomeConnect and BusinessConnect use the shared inbox and settings.
+3. **Push privacy.** Each template has fixed lock-screen text. Templates about children, health or location show only
+   a general line ("Bus update from Stephanie"). Bus alerts are seeded only for the people on that ride (families
+   with riders, volunteers, personnel and coordinators); the delivery log shows a non-rider as "Not sent".
+4. **Permission flow.** "Turn on push" opens an explanation first; only "Continue" asks the browser. Blocked, offline,
+   unsupported and "install first" (iOS) each have their own message and a link to `/help/notifications` (public).
+5. **Two-step verification.** Required for camp admins, finance officers and platform admins, and for business
+   owners, admins and finance and household owners, with 14 days' grace (a reminder on the Security page, no forced
+   setup at sign-in, so existing demo logins still work). Anyone enrolled gets the code step after a password or demo
+   sign-in (`/mfa`). Demo mode accepts `123456` as the authenticator code; backup codes work once. Required roles
+   can't turn it off (409 `mfa_required`). Enforcement on every request is the backend's job (the session token is
+   "MFA pending" until verified); the frontend only routes.
+6. **Signed file links.** Files open through `SignedFileLink` / `useSignedOpen`: each click asks the server for a
+   5-minute signed URL. Used for business compliance, member documents, receipts, payroll receipts, staff
+   verification documents, bus approval documents, grocery receipts and committee documents.
+7. **Upload scanning.** Every `FileDropzone` upload shows "Scanning for viruses…" after the bytes are sent and stays
+   "uploading" for the forms that wait on it, so nothing saves before the scan passes. In demo mode a file name
+   containing `eicar` fails the scan. BusinessConnect compliance uses its own simple file picker without the scan step
+   (see the known-issue register).
+8. **Automation module completed.** BusinessConnect Automation (Business Pro) had no screen. It now lists five
+   reminders and follow-ups (booking reminder, quote follow-up, overdue invoice, certificate expiry, review request)
+   with on/off and timing. They send through the shared templates and each person's quiet hours. Harbor & Pine has
+   the module switched on.
+9. **Accessibility review fixes.** Switches, checkboxes and radios get an invisible 44 px hit area on touch screens
+   (buttons, tabs and menu items already had it). Two disabled "Parent committee" inputs got linked labels. Muted
+   notifications no longer fade their text. Every icon-only button, image, input, select and radio group otherwise
+   has an accessible name, and the colour tokens pass AA (muted text 5.9:1 on lavender).
+
+## M4 acceptance demos (Batch 6)
+
+Password `collabmint-demo` for every account. Sign in at `/login`.
+
+| # | Criterion | Account | Steps |
+|---|---|---|---|
+| 1 | A business creates a standalone workspace and invites employees without any camp | Leila (`leila.rahimi@example.com`, no camp) | `/business/new` → name, industry, plan → Create. Team → Invite → email and role → Send. The workspace has no camp link anywhere. |
+| 2 | A user with several memberships switches context without leaking data or permissions | Ama (`ama.osei@birch.example`) | Header switcher → Birch Hollow (resident), Osei household (owner), Harbor & Pine (Marina manager). In Harbor & Pine she sees Marina only, no billing; the household's staff and the camp's residents never appear there. Opening `/business/harbor-pine/settings/billing` shows the permission message. |
+| 3 | A delegated coordinator approves vendor quotes within the limit without the Camp Admin | Hassan (`hassan@harborpine.example`), then Samir (`samir.tanaka@alder.example`) | Hassan: Marketplace → CR-2101 → Send quote AED 1,800. Samir: `/c/alder/marketplace?tab=requests` → CR-2101 → Approve quote (no admin step). A quote over AED 2,000 shows the blocked reason. |
+| 4 | A household requests services and sees only approved status updates | Adjoa (`adjoa.asante@home.example`) | `/homeconnect/asante-family/services?tab=requests` → CR-2095: only updates Harbor & Pine marked as shared, staff first names only. Hassan's view of the same request shows the internal notes too. |
+| 5 | A provider can't see camp member lists or unrelated household data | Hassan | `/c/alder/directory` and `/homeconnect/varga-family` show the neutral "not available" page. CR-2101 shows the event and requester, no member list; Swift Coaches (Yusra) sees rider counts only on `/business/swift-coaches/transport`. |
+| 6 | A listing is published selectively to CampConnect and HomeConnect | Hassan, Noor (`noor.haddad@alder.example`), Adjoa | Hassan: Marketplace → Profile → untick HomeConnect → Save. Adjoa's Services no longer lists Harbor & Pine; Noor still sees it at `/c/alder/marketplace`. Saffron Table is CampConnect only. |
+| 7 | Schedules prevent configured conflicts and record approved changes | Claire (`claire@harborpine.example`) | Schedule → Add shift for a member already on shift, or over 10 h a day → blocking conflict, can't save. Schedule → Swaps → approve a swap; Schedule → History records who approved it and when. |
+| 8 | Quotes, invoices and work orders keep auditable state transitions | Claire or Priyanka (`priyanka@harborpine.example`, code `123456`) | Finance → Quotes → open one → send or accept: the history lists each change. Same on an invoice (send, mark paid, void with reason) and a job (assign, start, complete). |
+| 9 | A downgrade enforces entitlements without unapproved deletion | Hassan | Settings → Plan and billing → move to Business Team → confirm the listed features (inventory, AI, automation). Those pages now show the plan gate; the banner says records are kept and exportable until the retention date. Upgrading restores them. |
+| 10 | A revoked grant stops future exchange | Adjoa, then Hassan | Adjoa: Integrations → Harbor & Pine weekly clean → Revoke → reason. Status "Revoked", history kept. Hassan: CR-2095 says exchange stopped, the address is hidden, no steps. Petra (`petra.varga@home.example`) shows an already-revoked grant. |
+
+**Agreement demos.**
+
+- **Camp vendor workflow:** criterion 3, then Hassan assigns staff, starts and completes the job, then sends the invoice. Samir verifies, records the payment and closes the event budget.
+- **Transportation workflow:** Lucas (`lucas.fernandes@alder.example`): Bus duty → Coordinator → Transport provider → link South loop (consent screen). Yusra (`yusra@swiftcoaches.example`): Transport → assign a driver and vehicle (Minibus 3 is refused while off the road) → log maintenance.
+- **Household service requests:** criterion 4. Adjoa sends a new request from Services → Harbor & Pine → Request a quote (consent step).
+- **Scoped grants and revocation:** criterion 10. Every grant lists source, destination, scopes, who authorised it, expiry and status, with an audit history. Ama's Osei Integrations page shows the M3 calendar grant.
+- **Invoices and status updates across suites:** CR-2101 and CR-2095. Shared updates and invoices show on both sides; internal notes stay with the provider.
+
+**Batch 6 demos.**
+
+- **Notifications:** Adjoa → Notifications: filters, mark all read, mute Services, open an item (deep link). Settings and devices: quiet hours, daily digest (scheduled list updates), explain-first push, revoke "MacBook". Templates and log (owner only). Hassan → Notifications → Templates and log. Stephanie (`stephanie@admin.com`) → `/c/alder/notifications/admin`: the bus alert goes to riders only, and Priya is "Not sent". Priya (`priya.nair@alder.example`, House 305) has no bus alert in her inbox; Noor has it.
+- **Two-step verification:** sign in as Priyanka → code step → `123456` or a backup code (`7KQ2-M9XD`). Hassan → Security → Set up → QR code → `123456` → backup codes shown once.
+- **Signed links and scanning:** Hassan → Compliance → open a document (a new tab with `?expires=…&sig=…`). Any upload shows "Scanning for viruses…"; a file named `eicar.txt` fails.
+- **Automation:** Hassan → Automation → switch on Review request → Timing → 2 days after.
+
+## Frontend completion check (M2, M3, M4; Batch 6)
+
+`npm run check:pending` is clean: every route renders a finished screen.
+
+| Milestone | Status | Notes |
+|---|---|---|
+| M2 CampConnect | Done | Every screen in screens.md is built. Batch 6 adds two-step verification (ACC-06), the device list (ACC-04), notification templates and log for camp admins, signed file links and upload scanning. |
+| M3 HomeConnect | Done | See the M3 checklist above. Batch 6 adds Notifications, Security and the camp calendar shown as a grant (Batch 5). |
+| M4 BusinessConnect and Connect | Done | Batches 1 to 5, plus the Automation screen (it was the only module that could be switched on without a screen), Notifications and Security. |
+| Cross-suite | Done | One marketplace, grants, workflows (Batch 5); one notification module and one MFA and file-link module (Batch 6). |
+
+Not done (outside frontend scope): committing to the company GitHub, the staging deployment and the Exhibit A mapping stay with the client under the hands-off git rule; real push delivery needs the backend and a VAPID key.
+
+## Known-issue register
+
+| # | Area | Issue | Impact | Workaround or owner |
+|---|---|---|---|---|
+| K-1 | MFA | The frontend routes to `/mfa` after sign-in but doesn't block other pages until the code is entered. | Mock only; the backend must refuse an "MFA pending" token. | Backend. |
+| K-2 | MFA | Demo mode accepts `123456` for any authenticator; real TOTP checking is the backend's. | Demo only. | Backend. |
+| K-3 | Notifications | CampConnect has two preference stores: ACC-04 (camp API) and the shared module (used by HomeConnect and BusinessConnect). | Camp preferences don't show in other apps, which is intended per tenant. | Merge when the backend offers one notification service. |
+| K-4 | Notifications | Push is mocked: "Turn on push" registers the device without a VAPID key, and nothing is delivered. | No real push in demo. | Set `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and the backend sender. |
+| K-5 | Uploads | BusinessConnect compliance uploads use their own file picker without the scanning step. | The scan status isn't shown there. | Move them to `FileDropzone`. |
+| K-6 | Files | Signed URLs are made by the mock with an HMAC; the mock file paths don't check the signature. | Demo only. | Backend storage. |
+| K-7 | Data | The mock store lives in server memory and resets on restart (`STORE_VERSION` 11). | Demo changes don't persist. | Intended for mock mode. |
+| K-8 | Tests | The e2e test for the map still clicks "Reset zoom" (now "Fit to screen", D-061). | One e2e test fails until updated. | Client (no-testing rule). |
+| K-9 | Calendar | The camp calendar doesn't show the shared household feed (M3 decision 20). | Visible on the household side only. | Later. |
+
+## D-089 — M4 final fixes (D-088 follow-up)
+
+- D-088 items 2, 3, 4 and 6 approved as built.
+- **One notification store:** the camp inbox (`/c/[camp]/notifications`) and preferences (`/c/[camp]/account/notifications`) now use the shared notify module (`NotifyCenter`, `NotifySettings`) like HomeConnect and BusinessConnect. The camp-only NotificationCenter, NotificationMatrix, MuteList, their actions and the account-domain `notificationPreferences`/`mutes` endpoints were removed. The camp bell count reads `notifyInbox`. K-5 is closed.
+- **Compliance uploads:** BusinessConnect compliance documents and certifications use the shared FileDropzone ("Scanning for viruses…" before save) and signed links.
+- Demo: Noor → `/c/alder/notifications` and Account → Notifications; Hassan → Compliance → Upload a document.
