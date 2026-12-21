@@ -129,7 +129,7 @@ export function StaffList({ household, staff, properties, query }: { household: 
       sortable: true,
       sortValue: (s) => s.name,
       cell: (s) => (
-        <Link href={`${base}/staff/${s.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link href={`${base}/staff/${s.id}`} className="font-medium text-primary link-text">
           {s.name}
         </Link>
       ),
@@ -511,7 +511,7 @@ export function StaffProfile({
                           ) : (
                             <span className="text-muted-foreground">No pay record yet.</span>
                           )}
-                          <Link href={`/homeconnect/${household.slug}/payroll?tab=records`} className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+                          <Link href={`/homeconnect/${household.slug}/payroll?tab=records`} className="text-sm font-medium text-brand link-text">
                             {salary ? "Change in Payroll" : "Set pay in Payroll"}
                           </Link>
                         </span>

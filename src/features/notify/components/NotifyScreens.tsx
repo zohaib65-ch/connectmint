@@ -8,6 +8,7 @@
 // - InstallGuide: how to install the app and allow notifications on iOS, Android and desktop browsers.
 
 import Link from "next/link";
+import { LocalTime } from "@/components/shared/display/LocalTime";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BellIcon, BellOffIcon, CheckCheckIcon, LaptopIcon, LockIcon, MonitorSmartphoneIcon, SmartphoneIcon, WifiOffIcon } from "lucide-react";
@@ -32,7 +33,7 @@ import type { NotifyAdminView, NotifyChannel, NotifyDelivery, NotifyDevice, Noti
 import { cn } from "@/lib/utils";
 import { notifyMuteAction, notifyPrefsAction, notifyReadAction, notifyTemplateAction, revokeDeviceAction } from "../actions";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const when = (iso: string) => <LocalTime value={iso} />;
 const channelLabel: Record<NotifyChannel, string> = { inApp: "In-app", push: "Push", email: "Email" };
 const deliveryStatus: Record<NotifyDelivery["status"], { key: "completed" | "queued" | "scheduled" | "sync_failed" | "skipped"; label: string }> = {
   delivered: { key: "completed", label: "Delivered" },
@@ -436,7 +437,7 @@ export function InstallGuide() {
         ))}
       </div>
       <p className="text-sm text-muted-foreground">
-        Questions? See <Link href="/help/notifications#privacy" className="text-primary underline-offset-4 hover:underline">what notifications show on a locked phone</Link>.
+        Questions? See <Link href="/help/notifications#privacy" className="text-primary link-text">what notifications show on a locked phone</Link>.
       </p>
       <section id="privacy" aria-labelledby="privacy-h" className="rounded-card border bg-card p-4 text-sm">
         <h2 id="privacy-h" className="font-heading text-base font-semibold">What a locked phone shows</h2>

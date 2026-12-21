@@ -69,7 +69,7 @@ export function MediaViewer({ items, open, onOpenChange, index, onIndexChange, d
             <a
               href={item.downloadUrl ?? item.src}
               download
-              className="inline-flex h-11 items-center gap-1.5 rounded-control px-3 text-sm underline-offset-4 hover:underline"
+              className="inline-flex h-11 items-center gap-1.5 rounded-control px-3 text-sm link-text"
             >
               <DownloadIcon aria-hidden className="size-4" />
               Download

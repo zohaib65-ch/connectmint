@@ -45,7 +45,7 @@ export function AllocationTable({
   });
   const name = (a: Allocation) =>
     rowHref ? (
-      <Link href={rowHref(a)} className="underline-offset-4 hover:underline" onClick={(e) => e.stopPropagation()}>
+      <Link href={rowHref(a)} className="link-text" onClick={(e) => e.stopPropagation()}>
         {a.name}
       </Link>
     ) : (

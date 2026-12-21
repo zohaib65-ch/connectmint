@@ -97,7 +97,7 @@ export function ApprovalQueue({
       id: "reference",
       header: "Reference",
       cell: (r) => (
-        <Link href={href(r)} className="font-medium tabular underline-offset-2 hover:underline">
+        <Link href={href(r)} className="font-medium tabular link-text">
           {r.reference}
         </Link>
       ),

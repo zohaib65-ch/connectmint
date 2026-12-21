@@ -94,7 +94,7 @@ export function StaffHome({ ctx, employer, ws, recognition }: { ctx: StaffUiCtx;
       <SectionCard
         title="Due today"
         action={
-          <Link href={`${ctx.staffBase}/tasks${ctx.q}`} className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+          <Link href={`${ctx.staffBase}/tasks${ctx.q}`} className="text-sm font-medium text-brand link-text">
             All tasks
           </Link>
         }
@@ -139,7 +139,7 @@ export function StaffHome({ ctx, employer, ws, recognition }: { ctx: StaffUiCtx;
         <SectionCard
           title="Recent recognition"
           action={
-            <Link href={`${ctx.staffBase}/recognition${ctx.q}`} className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+            <Link href={`${ctx.staffBase}/recognition${ctx.q}`} className="text-sm font-medium text-brand link-text">
               All
             </Link>
           }

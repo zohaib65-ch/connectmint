@@ -159,7 +159,7 @@ export function PropertiesScreen({ household, properties, staff, tasks, selected
                     <Item key={s.id} size="sm" className="px-0">
                       <ItemContent>
                         <ItemTitle>
-                          <Link href={`${base}/staff/${s.id}`} className="text-primary underline-offset-4 hover:underline">
+                          <Link href={`${base}/staff/${s.id}`} className="text-primary link-text">
                             {s.name}
                           </Link>
                         </ItemTitle>

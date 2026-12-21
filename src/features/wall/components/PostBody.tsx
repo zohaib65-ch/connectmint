@@ -24,7 +24,7 @@ export function PostBody({
       {body.split(pattern).map((part, i) => {
         const person = names.find((m) => `@${m.name}` === part);
         return person ? (
-          <Link key={i} href={profileHref(ctx, person.id)} className="font-medium text-primary underline-offset-2 hover:underline">
+          <Link key={i} href={profileHref(ctx, person.id)} className="font-medium text-primary link-text">
             {part}
           </Link>
         ) : (

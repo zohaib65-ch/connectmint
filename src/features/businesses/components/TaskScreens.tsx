@@ -459,7 +459,7 @@ export function ProjectsScreen({ business: b, projects, members, clients, locati
               <li key={p.id} className="flex flex-col gap-3 rounded-card border bg-card p-4 shadow-card">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="font-heading font-semibold">
-                    <Link href={`${base}/tasks/projects/${p.id}`} className="underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+                    <Link href={`${base}/tasks/projects/${p.id}`} className="link-text focus-visible:outline-2 focus-visible:outline-ring">
                       {p.name}
                     </Link>
                   </h2>

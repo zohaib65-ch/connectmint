@@ -172,7 +172,7 @@ export function InlineCitation({
           </PopoverDescription>
         </PopoverHeader>
         <p className="text-sm">{citation.excerpt}</p>
-        <Link href={`${campBase}${citation.href}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+        <Link href={`${campBase}${citation.href}`} className="text-sm font-medium text-primary link-text">
           Open the source
         </Link>
       </PopoverContent>

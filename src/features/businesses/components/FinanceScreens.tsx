@@ -65,7 +65,7 @@ export function FinanceScreen({ business: b, base, invoices, today, initialStatu
   const overdue = invoices.filter((i) => i.status === "overdue");
   const paidMonth = invoices.filter((i) => i.status === "paid" && i.issuedOn.startsWith(month));
   const columns: DataColumn<ClientInvoice>[] = [
-    { id: "number", header: "Invoice", cell: (i) => <Link href={`${base}/finance/invoices/${i.id}`} className="font-medium text-primary underline-offset-4 hover:underline">{i.number}</Link> },
+    { id: "number", header: "Invoice", cell: (i) => <Link href={`${base}/finance/invoices/${i.id}`} className="font-medium text-primary link-text">{i.number}</Link> },
     { id: "client", header: "Client", cell: (i) => i.clientName },
     { id: "location", header: "Location", cell: (i) => locationName(b, i.locationId), hideOnMobile: b.locations.length < 2 },
     { id: "issued", header: "Issued", sortable: true, sortValue: (i) => i.issuedOn, cell: (i) => fmtDate(i.issuedOn, "dayMonth"), hideOnMobile: true },

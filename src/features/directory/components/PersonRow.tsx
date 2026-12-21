@@ -16,7 +16,7 @@ export function PersonRow({ person, base }: { person: PersonCard; base: string }
         <ItemTitle>
           <Link
             href={`${base}/directory/people/${person.id}`}
-            className="font-medium underline-offset-4 hover:underline after:absolute after:inset-0"
+            className="font-medium link-text after:absolute after:inset-0"
           >
             {person.name}
           </Link>

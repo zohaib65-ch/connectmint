@@ -161,7 +161,7 @@ export function HouseholdDashboard({ ctx, summary, templates }: { ctx: Ctx; summ
             <SectionCard
               title="Today’s tasks"
               action={
-                <Link href={`${b}/tasks`} className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+                <Link href={`${b}/tasks`} className="text-sm font-medium text-brand link-text">
                   All tasks
                 </Link>
               }
@@ -185,7 +185,7 @@ export function HouseholdDashboard({ ctx, summary, templates }: { ctx: Ctx; summ
             <SectionCard
               title="Groceries to review"
               action={
-                <Link href={`${b}/groceries`} className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+                <Link href={`${b}/groceries`} className="text-sm font-medium text-brand link-text">
                   Grocery manager
                 </Link>
               }
@@ -224,7 +224,7 @@ export function HouseholdDashboard({ ctx, summary, templates }: { ctx: Ctx; summ
                 <ul className="mt-4 grid gap-1 text-sm">
                   {summary.groceries.activeLists.map((l) => (
                     <li key={l.id}>
-                      <Link href={`${b}/groceries?tab=lists&list=${l.id}`} className="underline-offset-4 hover:underline">
+                      <Link href={`${b}/groceries?tab=lists&list=${l.id}`} className="link-text">
                         {l.title}
                       </Link>{" "}
                       <span className="text-muted-foreground">
@@ -239,7 +239,7 @@ export function HouseholdDashboard({ ctx, summary, templates }: { ctx: Ctx; summ
             <SectionCard
               title="This week’s meals"
               action={
-                <Link href={`${b}/meals`} className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+                <Link href={`${b}/meals`} className="text-sm font-medium text-brand link-text">
                   Meal plan
                 </Link>
               }
@@ -277,7 +277,7 @@ export function HouseholdDashboard({ ctx, summary, templates }: { ctx: Ctx; summ
             <SectionCard
               title="Today’s check-ins"
               action={
-                <Link href={`${b}/attendance`} className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+                <Link href={`${b}/attendance`} className="text-sm font-medium text-brand link-text">
                   Log
                 </Link>
               }
@@ -290,7 +290,7 @@ export function HouseholdDashboard({ ctx, summary, templates }: { ctx: Ctx; summ
                       <PersonAvatar person={s.person} />
                       <ItemContent>
                         <ItemTitle>
-                          <Link href={`${b}/people/${s.person.id}`} className="underline-offset-4 hover:underline">
+                          <Link href={`${b}/people/${s.person.id}`} className="link-text">
                             {s.person.name}
                           </Link>
                         </ItemTitle>
@@ -316,7 +316,7 @@ export function HouseholdDashboard({ ctx, summary, templates }: { ctx: Ctx; summ
                         {leaveTypeLabel[l.type]} · {fmtRange(l.startDate, l.endDate)}
                       </p>
                       {manage ? (
-                        <Link href={`${b}/attendance?tab=leave&leave=${l.id}`} className="font-medium text-brand underline-offset-4 hover:underline">
+                        <Link href={`${b}/attendance?tab=leave&leave=${l.id}`} className="font-medium text-brand link-text">
                           Review
                         </Link>
                       ) : null}
@@ -331,7 +331,7 @@ export function HouseholdDashboard({ ctx, summary, templates }: { ctx: Ctx; summ
             <SectionCard
               title="Recent recognition"
               action={
-                <Link href={`${b}/recognition`} className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+                <Link href={`${b}/recognition`} className="text-sm font-medium text-brand link-text">
                   Give recognition
                 </Link>
               }

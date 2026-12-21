@@ -266,7 +266,7 @@ export function MeetingCenter({ campId, committeeId, meetingsHref, timeZone, tab
                       </>
                     ) : null}
                   </span>
-                  <Link href={`${meetingsHref}/${a.meeting.id}?tab=actions`} className="text-sm text-primary underline-offset-4 hover:underline">
+                  <Link href={`${meetingsHref}/${a.meeting.id}?tab=actions`} className="text-sm text-primary link-text">
                     {a.meeting.title}, <DateText value={a.meeting.startsAt} format="date" timeZone={timeZone} />
                   </Link>
                 </li>

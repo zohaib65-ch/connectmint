@@ -196,7 +196,7 @@ export function Volunteers({ ctx, view, range, opportunities, volunteers, events
                         <span>
                           <Link
                             href={`${ctx.base}/events/${e.event.id}`}
-                            className="font-medium text-primary underline-offset-4 hover:underline"
+                            className="font-medium text-primary link-text"
                           >
                             {e.event.title}
                           </Link>

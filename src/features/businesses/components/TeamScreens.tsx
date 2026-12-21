@@ -133,7 +133,7 @@ function People({ business: b, members, clients, inviting }: { business: Busines
       sortable: true,
       sortValue: (m) => m.name,
       cell: (m) => (
-        <Link href={`${base}/team/${m.id}`} className="font-medium underline-offset-4 hover:underline">
+        <Link href={`${base}/team/${m.id}`} className="font-medium link-text">
           {m.name}
           {m.isSelf ? <span className="text-muted-foreground"> (you)</span> : null}
         </Link>
@@ -207,7 +207,7 @@ function People({ business: b, members, clients, inviting }: { business: Busines
 function LeaveTable({ business: b, leave }: { business: Business; leave: LeaveRequest[] }) {
   const approver = can(b, "leave.approve");
   const columns: DataColumn<LeaveRequest>[] = [
-    { id: "who", header: "Person", cell: (l) => <Link href={`/business/${b.slug}/team/${l.memberId}?tab=leave`} className="font-medium underline-offset-4 hover:underline">{l.memberName}</Link> },
+    { id: "who", header: "Person", cell: (l) => <Link href={`/business/${b.slug}/team/${l.memberId}?tab=leave`} className="font-medium link-text">{l.memberName}</Link> },
     { id: "kind", header: "Kind", cell: (l) => leaveKindLabel[l.kind] },
     { id: "dates", header: "Dates", cell: (l) => `${fmtDate(l.from, "dayMonth")}${l.to !== l.from ? ` to ${fmtDate(l.to, "dayMonth")}` : ""} · ${l.days} ${l.days === 1 ? "day" : "days"}` },
     { id: "note", header: "Note", cell: (l) => l.note ?? "—", hideOnMobile: true },
@@ -239,7 +239,7 @@ function Shifts({ business: b, shifts }: { business: Business; shifts: BusinessS
             {list.map((s) => (
               <li key={s.id} className="flex min-h-11 flex-wrap items-center justify-between gap-2 py-2">
                 <span>
-                  <Link href={`/business/${b.slug}/team/${s.memberId}`} className="font-medium underline-offset-4 hover:underline">
+                  <Link href={`/business/${b.slug}/team/${s.memberId}`} className="font-medium link-text">
                     {s.memberName}
                   </Link>
                   <span className="block text-sm text-muted-foreground">

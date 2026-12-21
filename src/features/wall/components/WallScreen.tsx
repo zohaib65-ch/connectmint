@@ -297,7 +297,7 @@ export function WallScreen({ ctx, feed, events: initialEvents, query, initialEve
             {pinned.map(card)}
           </section>
         ) : null}
-        <Link href={`/c/${ctx.slug}/events`} className="text-sm font-medium text-primary underline-offset-2 hover:underline">
+        <Link href={`/c/${ctx.slug}/events`} className="text-sm font-medium text-primary link-text">
           See what&apos;s on in Events
         </Link>
       </aside>

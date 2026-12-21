@@ -158,7 +158,7 @@ export function PushDeviceCard({ installHref = "/help/notifications" }: { instal
           </Button>
         ) : null}
         {state === "needs_install" || state === "unsupported" ? (
-          <Link href={installHref} className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
+          <Link href={installHref} className="inline-flex min-h-11 items-center text-sm font-medium text-primary link-text">
             How to install the app and allow notifications
           </Link>
         ) : null}

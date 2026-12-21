@@ -149,7 +149,7 @@ export function Allocations(p: AllocationsProps) {
           </section>
           <p className="text-sm text-muted-foreground">
             Need the year&apos;s full picture?{" "}
-            <Link href={`${p.base}/finance/reports?${fyQ}`} className="text-primary underline-offset-4 hover:underline">
+            <Link href={`${p.base}/finance/reports?${fyQ}`} className="text-primary link-text">
               Open reports
             </Link>
           </p>

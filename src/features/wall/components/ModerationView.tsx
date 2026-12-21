@@ -100,7 +100,7 @@ export function ModerationView({ slug, campId, timeZone, data, status, source, s
       id: "excerpt",
       header: "Excerpt",
       cell: (r) => (
-        <Link href={open(r.id)} scroll={false} className="line-clamp-2 max-w-[28rem] font-medium underline-offset-2 hover:underline">
+        <Link href={open(r.id)} scroll={false} className="line-clamp-2 max-w-[28rem] font-medium link-text">
           {r.excerpt}
         </Link>
       ),
@@ -228,7 +228,7 @@ export function ModerationView({ slug, campId, timeZone, data, status, source, s
             <ItemContent>
               <ItemTitle className="flex items-center gap-2">
                 <Icon aria-hidden className="size-4 shrink-0" />
-                <Link href={open(r.id)} scroll={false} className="line-clamp-2 underline-offset-2 hover:underline">
+                <Link href={open(r.id)} scroll={false} className="line-clamp-2 link-text">
                   {r.excerpt}
                 </Link>
               </ItemTitle>
@@ -400,7 +400,7 @@ function ModerationDetailSheet({
                 {detail.source === "wall" && detail.postId && detail.contentState === "live" ? (
                   <Link
                     href={`/c/${slug}/wall/${detail.postId}`}
-                    className="text-sm font-medium text-primary underline-offset-2 hover:underline"
+                    className="text-sm font-medium text-primary link-text"
                   >
                     View on the wall
                   </Link>
@@ -408,7 +408,7 @@ function ModerationDetailSheet({
                 {detail.source === "directory_profile" ? (
                   <Link
                     href={`/c/${slug}/directory/people/${encodeURIComponent(detail.targetId)}`}
-                    className="text-sm font-medium text-primary underline-offset-2 hover:underline"
+                    className="text-sm font-medium text-primary link-text"
                   >
                     View profile
                   </Link>

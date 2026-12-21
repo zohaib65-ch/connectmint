@@ -53,7 +53,7 @@ export function OccurrenceList({ items, ctx, people, showAssignee = true, showDa
               {showAssignee ? <PersonAvatar person={o.assignee} className="mt-0.5" /> : null}
               <ItemContent className="min-w-0">
                 <ItemTitle className="flex flex-wrap items-center gap-2">
-                  <Link href={`${ctx.detailBase}/${o.taskId}?occurrence=${o.id}`} className="underline-offset-4 hover:underline">
+                  <Link href={`${ctx.detailBase}/${o.taskId}?occurrence=${o.id}`} className="link-text">
                     {o.title}
                   </Link>
                   <StatusBadge status={badge.status} label={badge.label} size="sm" />

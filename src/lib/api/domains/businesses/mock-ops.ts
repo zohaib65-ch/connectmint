@@ -74,7 +74,7 @@ type StoredListing = { listed: boolean; summary: string; areas: string[]; email?
 
 type OpsCtx = { now: number; dayOf: (businessId: string, d: number) => string; tzOf: (businessId: string) => string };
 
-export function buildOps({ now, dayOf, tzOf }: OpsCtx) {
+export function buildOps({ now, dayOf, tzOf, nameOf }: OpsCtx & { nameOf: (id: string | undefined) => string }) {
   const at = (businessId: string, d: number, hour = 10) => zonedToUtc(dayOf(businessId, d), `${String(hour).padStart(2, "0")}:00`, tzOf(businessId));
   const suppliers = new Map(seedSuppliers.map((s) => [s.id, { ...s, version: 1 } as StoredSupplier]));
   const items = new Map<string, StoredItem>();
@@ -94,11 +94,11 @@ export function buildOps({ now, dayOf, tzOf }: OpsCtx) {
   const purchases = new Map<string, StoredPurchase>();
   for (const [id, number, businessId, supplierId, locationId, lines, status, by, daysAgo, note] of seedPurchases) {
     const on = dayOf(businessId, -daysAgo);
-    const history: AuditEntry[] = [{ id: `au_${id}_1`, at: at(businessId, -daysAgo, 9), by: memberName(by) || "Former member", to: "pending", note: "Requested" }];
+    const history: AuditEntry[] = [{ id: `au_${id}_1`, at: at(businessId, -daysAgo, 9), by: nameOf(by) || "Former member", to: "pending", note: "Requested" }];
     const approver = businessId === "biz_harbor" ? "Priyanka Nair" : "Jonas Berg";
     if (status !== "pending") history.push({ id: `au_${id}_2`, at: at(businessId, -daysAgo, 15), by: approver, from: "pending", to: status === "rejected" ? "rejected" : "approved", note: status === "rejected" ? note : undefined });
-    if (status === "ordered" || status === "received") history.push({ id: `au_${id}_3`, at: at(businessId, -daysAgo + 1, 10), by: memberName(by), from: "approved", to: "ordered" });
-    if (status === "received") history.push({ id: `au_${id}_4`, at: at(businessId, -daysAgo + 3, 11), by: memberName(by), from: "ordered", to: "received" });
+    if (status === "ordered" || status === "received") history.push({ id: `au_${id}_3`, at: at(businessId, -daysAgo + 1, 10), by: nameOf(by), from: "approved", to: "ordered" });
+    if (status === "received") history.push({ id: `au_${id}_4`, at: at(businessId, -daysAgo + 3, 11), by: nameOf(by), from: "ordered", to: "received" });
     purchases.set(id, {
       id,
       number,
@@ -119,7 +119,7 @@ export function buildOps({ now, dayOf, tzOf }: OpsCtx) {
 
   const docs = new Map<string, StoredDoc>();
   for (const [id, businessId, title, kind, access, locationId, issuer, reference, expires, reminderDays, versions] of seedBizDocuments) {
-    const vs: DocumentVersion[] = versions.map(([name, daysAgo, by, note], i) => ({ number: i + 1, name, url: "/mock/admin/invoice-sample.pdf", uploadedOn: dayOf(businessId, -daysAgo), by: memberName(by), note }));
+    const vs: DocumentVersion[] = versions.map(([name, daysAgo, by, note], i) => ({ number: i + 1, name, url: "/mock/admin/invoice-sample.pdf", uploadedOn: dayOf(businessId, -daysAgo), by: nameOf(by), note }));
     docs.set(id, {
       id,
       businessId,

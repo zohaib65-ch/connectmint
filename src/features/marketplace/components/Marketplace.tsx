@@ -45,7 +45,7 @@ export function MultiToggle({
         className="flex-wrap justify-start"
       >
         {options.map((o) => (
-          <ToggleGroupItem key={o.value} value={o.value} aria-label={o.ariaLabel} className="min-h-11 px-3">
+          <ToggleGroupItem key={o.value} value={o.value} className="min-h-11 px-3">
             {o.label}
           </ToggleGroupItem>
         ))}

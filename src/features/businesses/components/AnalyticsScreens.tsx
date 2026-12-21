@@ -64,10 +64,10 @@ export function AnalyticsScreen({ business: b, data: d, locationParam, consolida
     <div className="space-y-6">
       <Toolbar>
         <div className="flex flex-wrap items-end gap-3">
-          <div className="w-40">
+          <div className="w-full sm:w-56">
             <DateInput id="an-from" label="From" value={from} onChange={setFrom} />
           </div>
-          <div className="w-40">
+          <div className="w-full sm:w-56">
             <DateInput id="an-to" label="To" value={to} onChange={setTo} />
           </div>
           <Button variant="outline" onClick={() => nav({ from, to })} disabled={!from || !to || from > to}>

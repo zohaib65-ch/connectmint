@@ -30,7 +30,7 @@ export default function BusinessReportsPage({ params, searchParams }: { params: 
           return (
             <div className="space-y-6">
               <PageHeader title="Reports" description="Attendance, labour cost, task completion and service profitability." />
-              <NavTabs label="Reports" active="analytics" tabs={tabs} />
+              <NavTabs label="Reports" active="analytics" tabs={tabs} scroll />
               <AnalyticsScreen business={b} data={a.data} locationParam={loc ?? shellLocation ?? undefined} consolidatedGate={<BusinessPlanGate business={b} feature="consolidated_reporting" />} today={localDateInZone(new Date(), b.timeZone)} />
             </div>
           );
@@ -47,7 +47,7 @@ export default function BusinessReportsPage({ params, searchParams }: { params: 
         return (
           <div className="space-y-6">
             <PageHeader title="Reports" description={location ? "For the location you picked. Switch to all locations in the top bar." : "Across all the locations you can see."} />
-            <NavTabs label="Reports" active="overview" tabs={tabs} />
+            <NavTabs label="Reports" active="overview" tabs={tabs} scroll />
             <ReportsScreen
               business={b}
               dashboard={d.data}

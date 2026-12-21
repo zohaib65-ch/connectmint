@@ -291,7 +291,7 @@ export function ProjectDetail({
 
   const depLink = (d: { id: string; title: string; status: Project["status"] }) => (
     <li key={d.id} className="flex items-center justify-between gap-2">
-      <Link href={`${href}/projects/${d.id}`} className="hover:underline">
+      <Link href={`${href}/projects/${d.id}`} className="link-text">
         {d.title}
       </Link>
       <ProjectStatusBadge status={d.status} />

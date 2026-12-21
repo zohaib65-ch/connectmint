@@ -21,7 +21,7 @@ export function FilterChips({ chips, clearHref }: { chips: Chip[]; clearHref: st
           </Link>
         </Badge>
       ))}
-      <Link href={clearHref} className="inline-flex min-h-11 items-center px-2 text-sm font-medium underline-offset-4 hover:underline">
+      <Link href={clearHref} className="inline-flex min-h-11 items-center px-2 text-sm font-medium link-text">
         Clear filters
       </Link>
     </div>

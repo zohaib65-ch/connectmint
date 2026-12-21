@@ -132,12 +132,12 @@ function ContactsCard({ overview }: { overview: SchoolOverview }) {
               <p className="font-semibold">{c.label}</p>
               {c.name ? <p className="text-muted-foreground">{c.name}</p> : null}
               {c.email ? (
-                <a href={`mailto:${c.email}`} className="text-primary underline-offset-4 hover:underline">
+                <a href={`mailto:${c.email}`} className="text-primary link-text">
                   {c.email}
                 </a>
               ) : null}
               {c.phone ? (
-                <a href={`tel:${c.phone}`} className="block text-primary underline-offset-4 hover:underline">
+                <a href={`tel:${c.phone}`} className="block text-primary link-text">
                   {c.phone}
                 </a>
               ) : null}
@@ -539,7 +539,7 @@ function ActivitiesTab({
                             {open.contact.email ? (
                               <>
                                 {" · "}
-                                <a href={`mailto:${open.contact.email}`} className="text-primary underline-offset-4 hover:underline">
+                                <a href={`mailto:${open.contact.email}`} className="text-primary link-text">
                                   {open.contact.email}
                                 </a>
                               </>

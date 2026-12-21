@@ -79,7 +79,7 @@ export function QuotesScreen({ business: b, quotes, clients, services, creating,
   const decided = quotes.filter((q) => ["accepted", "invoiced", "declined", "expired"].includes(q.status));
   const toSchedule = quotes.filter((q) => (q.status === "accepted" || q.status === "invoiced") && !q.jobId);
   const columns: DataColumn<Quote>[] = [
-    { id: "number", header: "Quote", cell: (q) => <span className="flex flex-col"><Link href={`/business/${b.slug}/finance/quotes/${q.id}`} className="font-medium text-primary underline-offset-4 hover:underline">{q.number}</Link><span className="text-sm text-muted-foreground">{q.title}</span></span> },
+    { id: "number", header: "Quote", cell: (q) => <span className="flex flex-col"><Link href={`/business/${b.slug}/finance/quotes/${q.id}`} className="font-medium text-primary link-text">{q.number}</Link><span className="text-sm text-muted-foreground">{q.title}</span></span> },
     { id: "client", header: "Client", sortable: true, sortValue: (q) => q.clientName, cell: (q) => q.clientName },
     { id: "issued", header: "Issued", sortable: true, sortValue: (q) => q.issuedOn, cell: (q) => fmtDate(q.issuedOn, "dayMonth"), hideOnMobile: true },
     { id: "valid", header: "Valid until", sortable: true, sortValue: (q) => q.validUntil, cell: (q) => <span className={q.status === "expired" ? "text-destructive" : undefined}>{fmtDate(q.validUntil, "dayMonth")}</span>, hideOnMobile: true },
@@ -253,7 +253,7 @@ export function QuoteDetail({ business: b, quote: q, clients, services, members,
               <div>
                 <dt className="text-muted-foreground">Client</dt>
                 <dd>
-                  <Link href={`${base}/clients/${q.clientId}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                  <Link href={`${base}/clients/${q.clientId}`} className="font-medium text-primary link-text">
                     {q.clientName}
                   </Link>
                 </dd>
@@ -271,7 +271,7 @@ export function QuoteDetail({ business: b, quote: q, clients, services, members,
                 <div>
                   <dt className="text-muted-foreground">From</dt>
                   <dd>
-                    <Link href={`${base}/bookings/requests`} className="text-primary underline-offset-4 hover:underline">
+                    <Link href={`${base}/bookings/requests`} className="text-primary link-text">
                       A service request
                     </Link>
                   </dd>
@@ -281,7 +281,7 @@ export function QuoteDetail({ business: b, quote: q, clients, services, members,
                 <dt className="text-muted-foreground">Job</dt>
                 <dd>
                   {q.jobId ? (
-                    <Link href={`${base}/bookings/jobs/${q.jobId}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                    <Link href={`${base}/bookings/jobs/${q.jobId}`} className="font-medium text-primary link-text">
                       {q.jobNumber}
                     </Link>
                   ) : (
@@ -293,7 +293,7 @@ export function QuoteDetail({ business: b, quote: q, clients, services, members,
                 <dt className="text-muted-foreground">Invoice</dt>
                 <dd>
                   {q.invoiceId && can(b, "finance.view") ? (
-                    <Link href={`${base}/finance/invoices/${q.invoiceId}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                    <Link href={`${base}/finance/invoices/${q.invoiceId}`} className="font-medium text-primary link-text">
                       {q.invoiceNumber}
                     </Link>
                   ) : q.invoiceNumber ? (
@@ -500,7 +500,7 @@ export function InvoiceDetail({ business: b, invoice: i, today }: { business: Bu
                 <dt className="text-muted-foreground">Client</dt>
                 <dd>
                   {can(b, "clients.view") ? (
-                    <Link href={`${base}/clients/${i.clientId}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                    <Link href={`${base}/clients/${i.clientId}`} className="font-medium text-primary link-text">
                       {i.clientName}
                     </Link>
                   ) : (
@@ -518,7 +518,7 @@ export function InvoiceDetail({ business: b, invoice: i, today }: { business: Bu
                 <div>
                   <dt className="text-muted-foreground">Quote</dt>
                   <dd>
-                    <Link href={`${base}/finance/quotes/${i.quoteId}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                    <Link href={`${base}/finance/quotes/${i.quoteId}`} className="font-medium text-primary link-text">
                       {i.quoteNumber}
                     </Link>
                   </dd>
@@ -528,7 +528,7 @@ export function InvoiceDetail({ business: b, invoice: i, today }: { business: Bu
                 <div>
                   <dt className="text-muted-foreground">Job</dt>
                   <dd>
-                    <Link href={`${base}/bookings/jobs/${i.jobId}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                    <Link href={`${base}/bookings/jobs/${i.jobId}`} className="font-medium text-primary link-text">
                       {i.jobNumber}
                     </Link>
                   </dd>
@@ -819,7 +819,7 @@ export function PayScreen({ business: b, run: r, today }: { business: Business; 
           </AlertTitle>
           <AlertDescription>
             <p>Only approved timesheets are paid: {r.waiting.map((w) => w.memberName).join(", ")}.</p>
-            <Link href={`/business/${b.slug}/schedule/timesheets?week=${r.weekStart}`} className="font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={`/business/${b.slug}/schedule/timesheets?week=${r.weekStart}`} className="font-medium text-primary link-text">
               Open timesheets for this week
             </Link>
           </AlertDescription>

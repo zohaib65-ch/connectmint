@@ -193,7 +193,7 @@ export function JobsScreen({
       header: "Job",
       cell: (j) => (
         <span className="flex flex-col">
-          <Link href={`/business/${b.slug}/bookings/jobs/${j.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+          <Link href={`/business/${b.slug}/bookings/jobs/${j.id}`} className="font-medium text-primary link-text">
             {j.number} · {j.title}
           </Link>
           <span className="text-sm text-muted-foreground">{j.clientName}</span>
@@ -467,7 +467,7 @@ export function JobDetail({ business: b, job: j, members, resources, scannedCode
             <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               <Info label="Client">
                 {can(b, "clients.view") ? (
-                  <Link href={`${base}/clients/${j.clientId}`} className="text-primary underline-offset-4 hover:underline">
+                  <Link href={`${base}/clients/${j.clientId}`} className="text-primary link-text">
                     {j.clientName}
                   </Link>
                 ) : (
@@ -486,7 +486,7 @@ export function JobDetail({ business: b, job: j, members, resources, scannedCode
               {j.quoteNumber ? (
                 <Info label="Quote">
                   {can(b, "finance.view") || manage ? (
-                    <Link href={`${base}/finance/quotes/${j.quoteId}`} className="text-primary underline-offset-4 hover:underline">
+                    <Link href={`${base}/finance/quotes/${j.quoteId}`} className="text-primary link-text">
                       {j.quoteNumber}
                     </Link>
                   ) : (
@@ -496,7 +496,7 @@ export function JobDetail({ business: b, job: j, members, resources, scannedCode
               ) : null}
               {j.invoiceId && can(b, "finance.view") ? (
                 <Info label="Invoice">
-                  <Link href={`${base}/finance/invoices/${j.invoiceId}`} className="text-primary underline-offset-4 hover:underline">
+                  <Link href={`${base}/finance/invoices/${j.invoiceId}`} className="text-primary link-text">
                     Open the invoice
                   </Link>
                 </Info>
@@ -689,7 +689,7 @@ export function DispatchScreen({ business: b, board, members, resources, today }
             {board.unscheduled.map((j) => (
               <li key={j.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <span>
-                  <Link href={`/business/${b.slug}/bookings/jobs/${j.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                  <Link href={`/business/${b.slug}/bookings/jobs/${j.id}`} className="font-medium text-primary link-text">
                     {j.number} · {j.title}
                   </Link>
                   <span className="block text-sm text-muted-foreground">
@@ -717,7 +717,7 @@ export function DispatchScreen({ business: b, board, members, resources, today }
             {board.jobs.map((j) => (
               <li key={j.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <span>
-                  <Link href={`/business/${b.slug}/bookings/jobs/${j.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                  <Link href={`/business/${b.slug}/bookings/jobs/${j.id}`} className="font-medium text-primary link-text">
                     {j.number} · {j.title}
                   </Link>
                   <span className="block text-sm text-muted-foreground">
@@ -819,7 +819,7 @@ export function RequestsScreen({ business: b, requests, clients, services, membe
   const [open, setOpen] = useState(creating && manage);
   const rows = requests.filter((r) => status === "all" || r.status === status);
   const columns: DataColumn<ServiceRequest>[] = [
-    { id: "what", header: "Request", cell: (r) => <span className="flex flex-col"><span className="font-medium">{r.number} · {r.serviceName}</span><Link href={`/business/${b.slug}/clients/${r.clientId}`} className="text-sm text-primary underline-offset-4 hover:underline">{r.clientName}</Link></span> },
+    { id: "what", header: "Request", cell: (r) => <span className="flex flex-col"><span className="font-medium">{r.number} · {r.serviceName}</span><Link href={`/business/${b.slug}/clients/${r.clientId}`} className="text-sm text-primary link-text">{r.clientName}</Link></span> },
     { id: "details", header: "Details", cell: (r) => <span className="flex flex-col"><span className="line-clamp-2">{r.details}</span>{r.declineReason ? <span className="text-sm text-muted-foreground">Declined: {r.declineReason}</span> : null}</span> },
     { id: "pref", header: "Wanted", cell: (r) => (r.preferredDate ? `${fmtDate(r.preferredDate, "weekday")}, ${preferredTimeLabel[r.preferredTime].toLowerCase()}` : preferredTimeLabel[r.preferredTime]), hideOnMobile: true },
     { id: "from", header: "From", cell: (r) => <span className="flex flex-col"><span>{r.source === "portal" ? "Customer Portal" : r.by}</span><span className="text-sm text-muted-foreground">{formatInZone(r.createdAt, "datetime", b.timeZone)}</span></span>, hideOnMobile: true },
@@ -1001,7 +1001,7 @@ export function ContractsScreen({ business: b, contracts, clients, services, mem
                   <span className="block font-heading font-semibold">
                     {c.number} · {c.serviceName}
                   </span>
-                  <Link href={`/business/${b.slug}/clients/${c.clientId}`} className="text-sm text-primary underline-offset-4 hover:underline">
+                  <Link href={`/business/${b.slug}/clients/${c.clientId}`} className="text-sm text-primary link-text">
                     {c.clientName}
                   </Link>
                 </span>
@@ -1021,7 +1021,7 @@ export function ContractsScreen({ business: b, contracts, clients, services, mem
                     {c.upcoming.map((u) => (
                       <li key={u.date}>
                         {u.jobId ? (
-                          <Link href={`/business/${b.slug}/bookings/jobs/${u.jobId}`} className="inline-flex min-h-11 items-center rounded-control border px-2 text-sm text-primary underline-offset-4 hover:underline sm:min-h-8">
+                          <Link href={`/business/${b.slug}/bookings/jobs/${u.jobId}`} className="inline-flex min-h-11 items-center rounded-control border px-2 text-sm text-primary link-text sm:min-h-8">
                             {fmtDate(u.date, "weekday")} · {u.jobNumber}
                           </Link>
                         ) : (

@@ -406,7 +406,7 @@ function RedeemDialog({ ctx, item, balance, onClose }: { ctx: Ctx; item: Catalog
 
 function History({ ctx, ledger, query, onHowTo }: { ctx: Ctx; ledger: { items: LedgerEntry[]; total: number }; query: { page: number; pageSize: number; filtered: boolean }; onHowTo: () => void }) {
   const byId = new Map(ledger.items.map((e) => [e.id, e]));
-  const description = (e: LedgerEntry) => (e.source.href ? <Link href={e.source.href} className="font-medium underline-offset-4 hover:underline">{e.source.label}</Link> : <span className="font-medium">{e.source.label}</span>);
+  const description = (e: LedgerEntry) => (e.source.href ? <Link href={e.source.href} className="font-medium link-text">{e.source.label}</Link> : <span className="font-medium">{e.source.label}</span>);
   const status = (e: LedgerEntry) => {
     if (e.reversedByEntryId) return <StatusBadge status="corrected" label="Reversed" size="sm" />;
     if (e.reversesEntryId) {

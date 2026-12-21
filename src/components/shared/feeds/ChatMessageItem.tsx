@@ -271,7 +271,7 @@ export function ChatMessageItem({
                 <AttachmentContent>
                   <AttachmentTitle>
                     {file.url ? (
-                      <a href={file.url} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+                      <a href={file.url} target="_blank" rel="noopener noreferrer" className="link-text">
                         {file.name}
                       </a>
                     ) : (

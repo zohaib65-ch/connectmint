@@ -282,7 +282,7 @@ export function BusinessDashboardScreen({ business: b, data: d }: { business: Bu
                   <Alert variant={a.tone === "danger" ? "destructive" : "default"} className="h-full">
                     <Icon aria-hidden />
                     <AlertTitle>
-                      <Link href={a.href} className="underline-offset-4 hover:underline">
+                      <Link href={a.href} className="link-text">
                         {a.title}
                       </Link>
                     </AlertTitle>

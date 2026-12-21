@@ -138,7 +138,7 @@ export function TasksScreen({
               id: "title",
               header: "Task",
               cell: (t) => (
-                <Link href={`${ctx.hcBase}/tasks/${t.id}`} className="font-medium underline-offset-4 hover:underline">
+                <Link href={`${ctx.hcBase}/tasks/${t.id}`} className="font-medium link-text">
                   {t.title}
                 </Link>
               ),

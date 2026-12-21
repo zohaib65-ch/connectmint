@@ -108,7 +108,7 @@ export function AppSidebar({
               size="lg"
               tooltip={user.name}
               isActive={pathname.startsWith(accountHref)}
-              render={<Link href={accountHref} aria-label={`${user.name}, my account`} />}
+              render={<Link href={accountHref} />}
               className="rounded-card group-data-[collapsible=icon]:!p-0"
             >
               <InitialsAvatar name={user.name} size={32} />

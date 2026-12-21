@@ -135,7 +135,7 @@ export function DelegationDetail({ campId, base, timeZone, d, people }: { campId
           <ul className="divide-y">
             {d.assistants.map((a) => (
               <li key={a.id} className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm">
-                <a className="font-medium hover:underline" href={`${base}/admin/delegations/${a.id}`}>
+                <a className="font-medium link-text" href={`${base}/admin/delegations/${a.id}`}>
                   {a.name}
                 </a>
                 <StatusBadge status={delegationStatus[a.status].s} label={delegationStatus[a.status].l} size="sm" />

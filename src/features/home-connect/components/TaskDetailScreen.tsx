@@ -157,7 +157,7 @@ export function TaskDetailScreen({ ctx, detail, people, templates, properties }:
               <ul className="grid gap-1 text-sm">
                 {[...detail.previous, ...detail.next].map((x) => (
                   <li key={x.id} className="flex items-center justify-between gap-2">
-                    <Link href={`${ctx.detailBase}/${task.id}?occurrence=${x.id}`} className="underline-offset-4 hover:underline">
+                    <Link href={`${ctx.detailBase}/${task.id}?occurrence=${x.id}`} className="link-text">
                       {fmtDate(x.dueDate, "weekday")}
                     </Link>
                     <StatusBadge status={occurrenceBadge[x.status].status} label={occurrenceBadge[x.status].label} size="sm" />

@@ -258,7 +258,7 @@ export function ExpenseDetail({ campId, base, timeZone, today, baseCurrency, exp
                     </AttachmentMedia>
                     <AttachmentContent>
                       <AttachmentTitle>
-                        <Link href={`${base}/finance/receipts?tab=all&receipt=${r.id}`} className="underline-offset-2 hover:underline">
+                        <Link href={`${base}/finance/receipts?tab=all&receipt=${r.id}`} className="link-text">
                           {r.vendor}
                         </Link>
                       </AttachmentTitle>

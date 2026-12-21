@@ -194,7 +194,7 @@ export function ExpenseTable({
       id: "reference",
       header: "Reference",
       cell: (e) => (
-        <Link href={href(e)} scroll={false} className="font-medium tabular underline-offset-2 hover:underline">
+        <Link href={href(e)} scroll={false} className="font-medium tabular link-text">
           {e.reference}
         </Link>
       ),

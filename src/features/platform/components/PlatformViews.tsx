@@ -95,7 +95,7 @@ export function OverviewView({ data }: { data: PlatformOverview }) {
           <ul className="divide-y">
             {data.attention.map((a) => (
               <li key={a.tenantId}>
-                <Link href={`/platform/tenants/${a.tenantId}`} className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm hover:underline">
+                <Link href={`/platform/tenants/${a.tenantId}`} className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm link-text">
                   <span className="font-medium">{a.name}</span>
                   <span className="text-muted-foreground">{a.reason}</span>
                 </Link>
@@ -249,7 +249,7 @@ export function TenantDetailView({ t }: { t: TenantDetail }) {
             <ul className="divide-y text-sm">
               {t.tickets.map((k) => (
                 <li key={k.id} className="flex items-center justify-between gap-2 py-2">
-                  <Link className="hover:underline" href={`/platform/support?ticket=${k.id}`}>{k.subject}</Link>
+                  <Link className="link-text" href={`/platform/support?ticket=${k.id}`}>{k.subject}</Link>
                   <StatusBadge status={ticketStatus[k.status].s} label={ticketStatus[k.status].l} size="sm" />
                 </li>
               ))}
@@ -333,7 +333,7 @@ export function InvoicesView({ data, query }: { data: Paged<PlatformInvoice>; qu
   const nav = useParamNav("/platform/invoices", query);
   const cols: DataColumn<PlatformInvoice>[] = [
     { id: "number", header: "Invoice", cell: (i) => <span className="font-medium">{i.number}</span> },
-    { id: "tenant", header: "Tenant", cell: (i) => <Link className="hover:underline" href={`/platform/tenants/${i.tenantId}`}>{i.tenantName}</Link> },
+    { id: "tenant", header: "Tenant", cell: (i) => <Link className="link-text" href={`/platform/tenants/${i.tenantId}`}>{i.tenantName}</Link> },
     { id: "date", header: "Date", hideOnMobile: true, cell: (i) => <DateText value={i.issuedOn} format="dateLong" timeZone={UTC} /> },
     { id: "amount", header: "Amount", align: "end", cell: (i) => <MoneyText value={i.amount} /> },
     { id: "status", header: "Status", cell: (i) => <StatusBadge status={invStatus[i.status].s} label={invStatus[i.status].l} size="sm" /> },

@@ -312,7 +312,7 @@ function StaffProfileView({ ctx, profile, history }: { ctx: Ctx; profile: StaffP
               <ul className="grid gap-2 text-sm">
                 {profile.tasks.map((t) => (
                   <li key={t.id}>
-                    <Link href={`${ctx.hcBase}/tasks/${t.id}`} className="font-medium underline-offset-4 hover:underline">
+                    <Link href={`${ctx.hcBase}/tasks/${t.id}`} className="font-medium link-text">
                       {t.title}
                     </Link>
                     <span className="text-muted-foreground"> · {recurrenceText(t.recurrence)}</span>

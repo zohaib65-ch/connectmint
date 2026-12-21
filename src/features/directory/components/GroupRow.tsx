@@ -22,7 +22,7 @@ export function GroupRow({ group, base }: { group: DirectoryGroup; base: string 
       </ItemMedia>
       <ItemContent className="min-w-0">
         <ItemTitle>
-          <Link href={href} className="font-medium underline-offset-4 hover:underline after:absolute after:inset-0">
+          <Link href={href} className="font-medium link-text after:absolute after:inset-0">
             {group.name}
           </Link>
         </ItemTitle>

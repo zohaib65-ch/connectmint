@@ -365,7 +365,7 @@ export function GroupsHome({ campId, base, timeZone, tab, q, category, list, cat
                   <GroupAvatar group={g} size={52} />
                   <div className="min-w-0 flex-1">
                     {g.visibility === "public" ? (
-                      <Link href={`${groupsBase}/${g.id}`} className="block truncate font-semibold hover:underline">
+                      <Link href={`${groupsBase}/${g.id}`} className="block truncate font-semibold link-text">
                         {g.name}
                       </Link>
                     ) : (

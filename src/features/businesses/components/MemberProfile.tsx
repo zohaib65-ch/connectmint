@@ -3,6 +3,7 @@
 // Staff profile (M4 module 2): profile and role assignment, onboarding, training, documents, leave and performance.
 // Colleagues see the profile card only; the member themselves and people with "Manage profiles" see the rest.
 
+import { PageHeader } from "@/components/layout/PageHeader";
 import { useMemo, useState } from "react";
 import { FileTextIcon, GraduationCapIcon, ListChecksIcon, PencilIcon, PlaneIcon, StarIcon, TargetIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { FileDropzone } from "@/components/forms/FileDropzone";
@@ -115,8 +116,8 @@ function ProfileCard({ business: b, m }: { business: Business; m: BusinessMember
           { label: "Locations", value: locs.length ? locs.join(", ") : "Another location" },
           { label: "Employment", value: employmentLabel[m.employment] },
           { label: m.status === "invited" ? "Starts" : "Started", value: fmtDate(m.startDate, "long") },
-          { label: "Email", value: <a href={`mailto:${m.email}`} className="underline-offset-4 hover:underline">{m.email}</a> },
-          ...(m.phone ? [{ label: "Phone", value: <a href={`tel:${m.phone}`} className="underline-offset-4 hover:underline">{m.phone}</a> }] : []),
+          { label: "Email", value: <a href={`mailto:${m.email}`} className="link-text">{m.email}</a> },
+          ...(m.phone ? [{ label: "Phone", value: <a href={`tel:${m.phone}`} className="link-text">{m.phone}</a> }] : []),
           ...(m.detail?.emergencyContact ? [{ label: "Emergency contact", value: m.detail.emergencyContact }] : []),
         ]}
       />
@@ -518,6 +519,7 @@ export function MemberProfile({ business: b, member: m, tab, today }: { business
   const active = tabs.some((t) => t.id === tab) ? tab : "profile";
   return (
     <div className="space-y-4">
+      <PageHeader title={m.name} description={m.jobTitle} breadcrumbs={[{ label: "Team", href: `/business/${b.slug}/team` }]} />
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge {...memberStatusBadge[m.status]} />
         {m.isSelf ? <Badge variant="outline">You</Badge> : null}

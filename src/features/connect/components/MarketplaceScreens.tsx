@@ -6,6 +6,7 @@
 // BusinessConnect: each side sees only what the request and its grant allow.
 
 import Link from "next/link";
+import { LocalTime } from "@/components/shared/display/LocalTime";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BadgeCheckIcon, CalendarIcon, FlagIcon, ImageIcon, InboxIcon, LockIcon, MailIcon, PhoneIcon, SearchIcon, ShieldCheckIcon, StarIcon, StoreIcon } from "lucide-react";
@@ -36,7 +37,7 @@ import { actionDanger, actionLabel, actionNeedsForm, kindLabel, providerKindLabe
 /** Where the screens live for this side, and which kinds of request the viewer may send. */
 export type ConnectCtx = { side: ConnectSide; base: string; kinds: RequestKind[]; today: string };
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const when = (iso: string) => <LocalTime value={iso} />;
 
 export function Stars({ value, count }: { value: number; count?: number }) {
   if (count === 0) return <span className="text-xs text-muted-foreground">No reviews yet</span>;
@@ -168,13 +169,13 @@ export function ProviderView({ ctx, provider: p }: { ctx: ConnectCtx; provider: 
                 {p.email ? (
                   <li className="flex items-center gap-2">
                     <MailIcon aria-hidden className="size-4 text-muted-foreground" />
-                    <a href={`mailto:${p.email}`} className="text-primary underline-offset-4 hover:underline">{p.email}</a>
+                    <a href={`mailto:${p.email}`} className="text-primary link-text">{p.email}</a>
                   </li>
                 ) : null}
                 {p.phone ? (
                   <li className="flex items-center gap-2">
                     <PhoneIcon aria-hidden className="size-4 text-muted-foreground" />
-                    <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="text-primary underline-offset-4 hover:underline">{p.phone}</a>
+                    <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="text-primary link-text">{p.phone}</a>
                   </li>
                 ) : null}
               </ul>
@@ -186,7 +187,7 @@ export function ProviderView({ ctx, provider: p }: { ctx: ConnectCtx; provider: 
             <ul className="space-y-2">
               {p.myRequests.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center justify-between gap-2">
-                  <Link href={`${ctx.base}/requests/${r.id}`} className="text-sm text-primary underline-offset-4 hover:underline">{r.number} · {r.title}</Link>
+                  <Link href={`${ctx.base}/requests/${r.id}`} className="text-sm text-primary link-text">{r.number} · {r.title}</Link>
                   <StatusBadge status={requestBadge[r.status].status} label={requestBadge[r.status].label} size="sm" />
                 </li>
               ))}
@@ -361,7 +362,7 @@ export function RequestsTable({ ctx, items, provider, filter }: { ctx: ConnectCt
   const nav = useParamNav(ctx.base, { tab: "requests", status: filter === "open" ? undefined : filter });
   const href = (r: RequestSummary) => `${ctx.base}/requests/${r.id}`;
   const columns: DataColumn<RequestSummary>[] = [
-    { id: "number", header: "Request", cell: (r) => <Link href={href(r)} className="font-medium text-primary underline-offset-4 hover:underline">{r.number}</Link>, sortable: true, sortValue: (r) => r.number },
+    { id: "number", header: "Request", cell: (r) => <Link href={href(r)} className="font-medium text-primary link-text">{r.number}</Link>, sortable: true, sortValue: (r) => r.number },
     { id: "title", header: "What", cell: (r) => <span>{r.title}<span className="block text-xs text-muted-foreground">{kindLabel[r.kind]}</span></span> },
     { id: "who", header: provider ? "From" : "Provider", cell: (r) => (provider ? <span>{r.requester.name}<span className="block text-xs text-muted-foreground">{r.requester.tenant}</span></span> : r.provider.name), hideOnMobile: true },
     { id: "date", header: "Date", cell: (r) => fmtDate(r.preferredDate), sortable: true, sortValue: (r) => r.preferredDate, hideOnMobile: true },

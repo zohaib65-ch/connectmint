@@ -90,9 +90,10 @@ export function WorkspaceSwitcher({
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
-            <DropdownMenuTrigger render={<SidebarMenuButton size="lg" className="data-popup-open:bg-sidebar-accent" aria-label={`${current.name}. Switch workspace`} />}>
+            <DropdownMenuTrigger render={<SidebarMenuButton size="lg" className="data-popup-open:bg-sidebar-accent" />}>
               {mark}
               {label}
+              <span className="sr-only">Switch workspace</span>
               <ChevronsUpDownIcon aria-hidden className="ml-auto size-4 text-muted-foreground" />
             </DropdownMenuTrigger>
             {menu}
@@ -103,8 +104,9 @@ export function WorkspaceSwitcher({
   }
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" className="h-11 max-w-[16rem] justify-between gap-2" aria-label={`${current.name}. Switch workspace`} />}>
+      <DropdownMenuTrigger render={<Button variant="outline" className="h-11 max-w-[16rem] justify-between gap-2" />}>
         {label}
+        <span className="sr-only">Switch workspace</span>
         <ChevronsUpDownIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       </DropdownMenuTrigger>
       {menu}

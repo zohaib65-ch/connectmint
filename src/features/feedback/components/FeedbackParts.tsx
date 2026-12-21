@@ -137,7 +137,7 @@ export function IdeaRow({
         </div>
       )}
       <div className="min-w-0 flex-1 space-y-1.5">
-        <Link href={`${base}/feedback/ideas/${i.id}`} className="block font-semibold underline-offset-4 hover:underline">
+        <Link href={`${base}/feedback/ideas/${i.id}`} className="block font-semibold link-text">
           {i.title}
         </Link>
         <p className="line-clamp-2 text-sm text-muted-foreground">{i.excerpt}</p>
@@ -176,7 +176,7 @@ function SimilarIdeas({ items, base, heading }: { items: Similar[]; base: string
               </ItemTitle>
               <ItemDescription className="tabular-nums">{s.voteCount} votes</ItemDescription>
             </ItemContent>
-            <Link href={`${base}/feedback/ideas/${s.id}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={`${base}/feedback/ideas/${s.id}`} className="text-sm font-medium text-primary link-text">
               Open and vote
             </Link>
           </Item>

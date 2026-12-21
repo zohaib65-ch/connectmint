@@ -61,7 +61,7 @@ export default function PersonPage({ params }: { params: Promise<{ camp: string;
                       {
                         label: "Phone",
                         value: (
-                          <a className="underline-offset-4 hover:underline tabular" href={`tel:${person.phone.replace(/\s+/g, "")}`}>
+                          <a className="link-text tabular" href={`tel:${person.phone.replace(/\s+/g, "")}`}>
                             {person.phone}
                           </a>
                         ),
@@ -73,7 +73,7 @@ export default function PersonPage({ params }: { params: Promise<{ camp: string;
                       {
                         label: "Email",
                         value: (
-                          <a className="break-all underline-offset-4 hover:underline" href={`mailto:${person.email}`}>
+                          <a className="break-all link-text" href={`mailto:${person.email}`}>
                             {person.email}
                           </a>
                         ),
@@ -169,7 +169,7 @@ export default function PersonPage({ params }: { params: Promise<{ camp: string;
                                   <ItemTitle>
                                     <Link
                                       href={m.type === "group" ? `${base}/groups/${m.id}` : `${base}/committees/${m.id}`}
-                                      className="underline-offset-4 hover:underline after:absolute after:inset-0"
+                                      className="link-text after:absolute after:inset-0"
                                     >
                                       {m.name}
                                     </Link>

@@ -56,7 +56,7 @@ export function CommitteeRow({ c, base, campId, verified }: { c: CommitteeSummar
       </ItemMedia>
       <ItemContent className="min-w-0">
         <ItemTitle className="flex flex-wrap items-center gap-2">
-          <Link href={`${base}/committees/${c.id}`} className="font-medium hover:underline">
+          <Link href={`${base}/committees/${c.id}`} className="font-medium link-text">
             {c.name}
           </Link>
           <Badge variant="outline">{c.visibility === "public" ? "Public" : "Private"}</Badge>

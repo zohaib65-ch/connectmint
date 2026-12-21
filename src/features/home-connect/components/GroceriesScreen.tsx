@@ -202,7 +202,7 @@ export function GroceriesScreen({
                   id: "list",
                   header: "List",
                   cell: (x) => (
-                    <Link href={`${path}?tab=lists&lists=reconciled&list=${x.listId}`} className="underline-offset-4 hover:underline">
+                    <Link href={`${path}?tab=lists&lists=reconciled&list=${x.listId}`} className="link-text">
                       {x.listTitle}
                     </Link>
                   ),

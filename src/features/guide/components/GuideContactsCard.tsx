@@ -38,7 +38,7 @@ export function GuideContactsCard({ contacts, allHref, headingLevel = 2 }: { con
         ) : (
           <p className="text-sm text-muted-foreground">{EMERGENCY_FALLBACK}</p>
         )}
-        <Link href={allHref} className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-medium text-primary underline-offset-4 hover:underline">
+        <Link href={allHref} className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-medium text-primary link-text">
           View all contacts
           <ChevronRightIcon aria-hidden className="size-4" />
         </Link>

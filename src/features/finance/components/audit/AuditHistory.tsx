@@ -172,7 +172,7 @@ export function AuditTable({
       id: "when",
       header: "When",
       cell: (e) => (
-        <Link href={open(e)} scroll={false} className="underline-offset-2 hover:underline">
+        <Link href={open(e)} scroll={false} className="link-text">
           <DateText value={e.occurredAt} format="datetime" timeZone={ctx.timeZone} />
         </Link>
       ),

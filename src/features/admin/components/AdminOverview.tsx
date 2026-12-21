@@ -90,7 +90,7 @@ export function AdminOverview({ data, base, features, timeZone }: { data: Overvi
           <ul className="divide-y">
             {data.setupIncomplete.map((s) => (
               <li key={s.key}>
-                <Link href={`${base}${s.href}`} className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm hover:underline">
+                <Link href={`${base}${s.href}`} className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm link-text">
                   {s.label}
                   <ChevronRightIcon aria-hidden className="size-4" />
                 </Link>

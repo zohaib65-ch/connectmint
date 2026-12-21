@@ -98,7 +98,7 @@ export default function HouseholdPage({ params }: { params: Promise<{ camp: stri
                                 {a.optedIn && a.personId ? (
                                   <Link
                                     href={`${base}/directory/people/${a.personId}`}
-                                    className="underline-offset-4 hover:underline after:absolute after:inset-0"
+                                    className="link-text after:absolute after:inset-0"
                                   >
                                     {a.name}
                                   </Link>

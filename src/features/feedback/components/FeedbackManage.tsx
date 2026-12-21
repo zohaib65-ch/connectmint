@@ -109,7 +109,7 @@ function IdeasTab({ ctx, ideas, categories, mergeTargets, query }: { ctx: Manage
     </DropdownMenu>
   );
   const title = (i: ManagedIdea) => (
-    <Link href={`${ctx.base}/feedback/ideas/${i.id}`} className="font-medium underline-offset-4 hover:underline">
+    <Link href={`${ctx.base}/feedback/ideas/${i.id}`} className="font-medium link-text">
       {i.title}
     </Link>
   );

@@ -66,12 +66,12 @@ export function ClientsScreen({ business: b, clients, location }: { business: Bu
       sortable: true,
       sortValue: (c) => c.name,
       cell: (c) => (
-        <Link href={`/business/${b.slug}/clients/${c.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link href={`/business/${b.slug}/clients/${c.id}`} className="font-medium text-primary link-text">
           {c.name}
         </Link>
       ),
     },
-    { id: "contact", header: "Contact", cell: (c) => <span className="flex flex-col"><span>{c.contact}</span><a href={`mailto:${c.email}`} className="text-sm text-muted-foreground underline-offset-4 hover:underline">{c.email}</a></span> },
+    { id: "contact", header: "Contact", cell: (c) => <span className="flex flex-col"><span>{c.contact}</span><a href={`mailto:${c.email}`} className="text-sm text-muted-foreground link-text">{c.email}</a></span> },
     { id: "location", header: "Location", cell: (c) => locationName(b, c.locationId), hideOnMobile: b.locations.length < 2 },
     { id: "bookings", header: "Bookings", align: "end", sortable: true, sortValue: (c) => c.bookings, cell: (c) => <span className="tabular">{c.bookings}</span> },
     ...(can(b, "finance.view") ? [{ id: "lifetime", header: "Paid to date", align: "end" as const, sortable: true, sortValue: (c: BusinessClient) => c.lifetimeMinor, cell: (c: BusinessClient) => <MoneyText value={{ amountMinor: c.lifetimeMinor, currency: b.currency }} /> }] : []),
@@ -219,7 +219,7 @@ export function BookingsScreen({
         <span className="flex flex-col">
           <span>{x.service}</span>
           {x.job ? (
-            <Link href={`/business/${b.slug}/bookings/jobs/${x.job.id}`} className="text-sm text-primary underline-offset-4 hover:underline">
+            <Link href={`/business/${b.slug}/bookings/jobs/${x.job.id}`} className="text-sm text-primary link-text">
               Job {x.job.number} · {jobBadge[x.job.status].label}
             </Link>
           ) : null}
@@ -297,7 +297,7 @@ export function BookingsScreen({
       </Toolbar>
       {manage && !clients.length ? (
         <p className="text-sm text-muted-foreground">
-          Add a client first, then book them in. <Link href={`/business/${b.slug}/clients`} className="font-medium text-primary underline-offset-4 hover:underline">Go to Clients</Link>
+          Add a client first, then book them in. <Link href={`/business/${b.slug}/clients`} className="font-medium text-primary link-text">Go to Clients</Link>
         </p>
       ) : null}
       <DataTable

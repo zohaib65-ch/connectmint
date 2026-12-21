@@ -205,7 +205,7 @@ export function Reports({ ctx, report }: { ctx: Ctx; report: CommitteeReport }) 
                   {report.events.items.map((e) => (
                     <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                       <span className="flex flex-col">
-                        <Link href={`${ctx.base}/events/${e.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                        <Link href={`${ctx.base}/events/${e.id}`} className="font-medium text-primary link-text">
                           {e.title}
                         </Link>
                         <DateText value={e.date} format="date" timeZone="UTC" className="text-muted-foreground" />
@@ -234,7 +234,7 @@ export function Reports({ ctx, report }: { ctx: Ctx; report: CommitteeReport }) 
                         </div>
                       ))}
                     </dl>
-                    <Link href={`${ctx.base}/finance`} className="mt-2 inline-block text-sm text-primary underline-offset-4 hover:underline">
+                    <Link href={`${ctx.base}/finance`} className="mt-2 inline-block text-sm text-primary link-text">
                       Open closeout reconciliation in Finance
                     </Link>
                   </>

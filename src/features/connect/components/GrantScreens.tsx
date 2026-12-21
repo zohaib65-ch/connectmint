@@ -5,6 +5,7 @@
 // and its status; revoking stops future exchange at once while the history stays visible.
 
 import Link from "next/link";
+import { LocalTime } from "@/components/shared/display/LocalTime";
 import { useState } from "react";
 import { ArrowRightIcon, BadgeCheckIcon, FlagIcon, ImageIcon, Link2Icon, ShieldIcon, XIcon } from "lucide-react";
 import { SubmitButton } from "@/components/forms/SubmitButton";
@@ -29,7 +30,7 @@ import { moderateListingAction, requestVerificationAction, revokeGrantAction, up
 import { grantBadge, moderationActionLabel, moderationBadge, providerKindLabel, scopeLabel, suiteLabel, verificationLabel } from "../labels";
 import { Stars } from "./MarketplaceScreens";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const when = (iso: string) => <LocalTime value={iso} withYear />;
 
 // ---- Grants -------------------------------------------------------------------------------------------------------------
 
@@ -87,7 +88,7 @@ export function GrantsScreen({ side, data, base, requestBase }: { side: ConnectS
         empty={<EmptyState icon={Link2Icon} title="No integrations yet" description="A grant is created when you send a marketplace request or link a provider, always after you consent." />}
       />
       {data.grants.some((g) => g.requestIds.length) && requestBase ? (
-        <p className="text-sm text-muted-foreground">Each grant covers the requests it was created for. Open them from <Link className="text-primary underline-offset-4 hover:underline" href={requestBase}>Requests</Link>.</p>
+        <p className="text-sm text-muted-foreground">Each grant covers the requests it was created for. Open them from <Link className="text-primary link-text" href={requestBase}>Requests</Link>.</p>
       ) : null}
       <AuditHistory events={data.events} grants={data.grants} />
       {revoking ? <RevokeDialog side={side} grant={revoking} onClose={() => setRevoking(null)} /> : null}
@@ -278,7 +279,7 @@ export function MarketProfileCard({ profile: p, canEdit, settingsHref }: { profi
             <Link2Icon aria-hidden />
             <AlertTitle>Your directory listing is off</AlertTitle>
             <AlertDescription>
-              The marketplace uses the same profile as the public directory (what you do, areas, contacts). <Link href={settingsHref} className="text-primary underline-offset-4 hover:underline">Turn it on in Settings</Link> to appear anywhere.
+              The marketplace uses the same profile as the public directory (what you do, areas, contacts). <Link href={settingsHref} className="text-primary link-text">Turn it on in Settings</Link> to appear anywhere.
             </AlertDescription>
           </Alert>
         ) : null}

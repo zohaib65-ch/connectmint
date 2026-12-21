@@ -22,7 +22,7 @@ export function CoordinatorHome({ base, timeZone, items }: { base: string; timeZ
             <li key={d.id}>
               <Card className="h-full">
                 <CardContent className="space-y-3">
-                  <Link href={`${base}/coordinator/${d.id}`} className="flex items-start justify-between gap-3 hover:underline">
+                  <Link href={`${base}/coordinator/${d.id}`} className="flex items-start justify-between gap-3 link-text">
                     <span>
                       <span className="block font-heading text-lg font-semibold">{d.areaLabel}</span>
                       <span className="block text-[13px] text-muted-foreground">
@@ -78,7 +78,7 @@ export function CoordinatorHome({ base, timeZone, items }: { base: string; timeZ
 
       {past.length ? (
         <Collapsible>
-          <CollapsibleTrigger className="min-h-11 text-sm font-medium underline-offset-4 hover:underline">
+          <CollapsibleTrigger className="min-h-11 text-sm font-medium link-text">
             Past delegations ({past.length})
           </CollapsibleTrigger>
           <CollapsibleContent>

@@ -193,7 +193,7 @@ export function TodayStrip({ items, timeZone, now, calendarHref, eventsHref }: T
       </div>
       <Link
         href={calendarHref}
-        className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+        className="inline-flex items-center gap-1 text-sm font-medium text-primary link-text"
       >
         View calendar <ArrowRightIcon aria-hidden className="size-4" />
       </Link>

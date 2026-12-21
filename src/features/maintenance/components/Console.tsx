@@ -199,7 +199,7 @@ export function Console(p: Props) {
       id: "reference",
       header: "Reference",
       cell: (r) => (
-        <Link href={`${p.base}/maintenance/${r.id}`} className="font-medium tabular underline-offset-2 hover:underline">
+        <Link href={`${p.base}/maintenance/${r.id}`} className="font-medium tabular link-text">
           {r.reference}
         </Link>
       ),
@@ -265,16 +265,16 @@ export function Console(p: Props) {
               </span>
               <span className="flex flex-wrap gap-3 text-sm">
                 <Link
-                  className="min-h-11 content-center underline-offset-2 hover:underline"
+                  className="min-h-11 content-center link-text"
                   href={`${statHref("open")}&assigneeId=${m.id}`}
                 >
                   <span className="tabular-nums">{m.open}</span> open
                 </Link>
-                <Link className="min-h-11 content-center underline-offset-2 hover:underline" href={`${statHref("all")}&assigneeId=${m.id}`}>
+                <Link className="min-h-11 content-center link-text" href={`${statHref("all")}&assigneeId=${m.id}`}>
                   <span className="tabular-nums">{m.inProgress}</span> in progress
                 </Link>
                 <Link
-                  className="min-h-11 content-center underline-offset-2 hover:underline"
+                  className="min-h-11 content-center link-text"
                   href={`${statHref("overdue")}&assigneeId=${m.id}`}
                 >
                   <span className="tabular-nums">{m.overdue}</span> overdue

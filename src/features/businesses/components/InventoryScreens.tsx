@@ -111,7 +111,7 @@ export function StockScreen({ business: b, data, lowOnly }: { business: Business
           <AlertTitle>{unordered.length === 1 ? "One item needs reordering" : `${unordered.length} items need reordering`}</AlertTitle>
           <AlertDescription>
             <p>{unordered.map((x) => `${x.name} (${x.onHand} left)`).join(", ")}. Nothing is on order for {unordered.length === 1 ? "it" : "them"} yet.</p>
-            <Link href={`${base}/purchases?new=1&items=${unordered.map((x) => x.id).join(",")}`} className="font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={`${base}/purchases?new=1&items=${unordered.map((x) => x.id).join(",")}`} className="font-medium text-primary link-text">
               Request a purchase
             </Link>
           </AlertDescription>
@@ -507,7 +507,7 @@ export function SuppliersScreen({ business: b, suppliers }: { business: Business
   const [editing, setEditing] = useState<Supplier | "new" | null>(null);
   const columns: DataColumn<Supplier>[] = [
     { id: "name", header: "Supplier", sortable: true, sortValue: (s) => s.name, cell: (s) => <span className="flex flex-col"><span className="font-medium">{s.name}{s.active ? null : <Badge variant="outline" className="ml-2">Inactive</Badge>}</span><span className="text-sm text-muted-foreground">{s.categories.join(", ")}</span></span> },
-    { id: "contact", header: "Contact", cell: (s) => <span className="flex flex-col text-sm">{s.contact ? <span>{s.contact}</span> : null}{s.email ? <a href={`mailto:${s.email}`} className="text-primary underline-offset-4 hover:underline">{s.email}</a> : null}{s.phone ? <span className="text-muted-foreground">{s.phone}</span> : null}</span>, hideOnMobile: true },
+    { id: "contact", header: "Contact", cell: (s) => <span className="flex flex-col text-sm">{s.contact ? <span>{s.contact}</span> : null}{s.email ? <a href={`mailto:${s.email}`} className="text-primary link-text">{s.email}</a> : null}{s.phone ? <span className="text-muted-foreground">{s.phone}</span> : null}</span>, hideOnMobile: true },
     { id: "lead", header: "Lead time", align: "end", sortable: true, sortValue: (s) => s.leadDays, cell: (s) => `${s.leadDays} day${s.leadDays === 1 ? "" : "s"}` },
     { id: "open", header: "Open orders", align: "end", cell: (s) => s.openOrders || "—" },
     ...(manage ? [{ id: "edit", header: <span className="sr-only">Actions</span>, align: "end" as const, cell: (s: Supplier) => <Button size="sm" variant="ghost" onClick={() => setEditing(s)} aria-label={`Edit ${s.name}`}><PencilIcon aria-hidden /></Button> }] : []),

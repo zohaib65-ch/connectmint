@@ -67,7 +67,7 @@ export function MeetingDetail({ ctx, meeting, initialTab }: { ctx: Ctx; meeting:
                   {
                     label: "Online link",
                     value: (
-                      <a href={meeting.onlineUrl} target="_blank" rel="noreferrer" className="break-all text-primary underline-offset-4 hover:underline">
+                      <a href={meeting.onlineUrl} target="_blank" rel="noreferrer" className="break-all text-primary link-text">
                         {meeting.onlineUrl}
                       </a>
                     ),

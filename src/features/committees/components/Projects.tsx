@@ -208,7 +208,7 @@ export function Projects({
     <Card key={p.id} size="sm">
       <CardContent className="space-y-2">
         <div className="flex items-start justify-between gap-2">
-          <Link href={`${href}/projects/${p.id}`} className="font-medium hover:underline">
+          <Link href={`${href}/projects/${p.id}`} className="font-medium link-text">
             {p.title}
           </Link>
           {menu(p)}
@@ -361,7 +361,7 @@ export function Projects({
               id: "title",
               header: "Title",
               cell: (p) => (
-                <Link href={`${href}/projects/${p.id}`} className="font-medium hover:underline">
+                <Link href={`${href}/projects/${p.id}`} className="font-medium link-text">
                   {p.title}
                 </Link>
               ),
@@ -385,7 +385,7 @@ export function Projects({
             <>
               <ItemContent>
                 <ItemTitle>
-                  <Link href={`${href}/projects/${p.id}`} className="hover:underline">
+                  <Link href={`${href}/projects/${p.id}`} className="link-text">
                     {p.title}
                   </Link>
                 </ItemTitle>

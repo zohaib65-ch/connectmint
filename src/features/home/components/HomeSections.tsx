@@ -101,7 +101,7 @@ function SectionHeader({ id, title, href, linkLabel }: { id: string; title: stri
       {href && linkLabel ? (
         <Link
           href={href}
-          className="group inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline [&>svg]:transition-transform hover:[&>svg]:translate-x-0.5"
+          className="group inline-flex min-h-11 items-center text-sm font-semibold text-primary link-text [&>svg]:transition-transform hover:[&>svg]:translate-x-0.5"
         >
           {linkLabel}
           <ArrowRightIcon aria-hidden className="ms-1 size-4" />

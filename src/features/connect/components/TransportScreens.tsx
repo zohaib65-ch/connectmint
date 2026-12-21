@@ -64,7 +64,7 @@ export function CampTransport({ campId, base, data }: { campId: string; base: st
       <Alert>
         <LockIcon aria-hidden />
         <AlertTitle>Children&rsquo;s details stay in CampConnect</AlertTitle>
-        <AlertDescription>Providers see stops, pickup times and how many riders board at each stop. Names, ages, grades and guardians stay on the <Link href={`${base}/manifest`} className="text-primary underline-offset-4 hover:underline">manifest</Link>, for bus personnel only.</AlertDescription>
+        <AlertDescription>Providers see stops, pickup times and how many riders board at each stop. Names, ages, grades and guardians stay on the <Link href={`${base}/manifest`} className="text-primary link-text">manifest</Link>, for bus personnel only.</AlertDescription>
       </Alert>
       {data.links.length ? (
         <ul className="grid gap-4 lg:grid-cols-2">
@@ -206,7 +206,7 @@ export function ProviderTransport({ businessId, base, data }: { businessId: stri
           ) : (
             <p className="text-sm text-muted-foreground">Add team members with the job title Driver.</p>
           )}
-          <p className="mt-3 text-sm text-muted-foreground">Shifts and timesheets are in <Link href={base.replace(/\/transport$/, "/schedule")} className="text-primary underline-offset-4 hover:underline">Schedule</Link>.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Shifts and timesheets are in <Link href={base.replace(/\/transport$/, "/schedule")} className="text-primary link-text">Schedule</Link>.</p>
         </SectionCard>
       </section>
       <section id="fleet" className="space-y-3">

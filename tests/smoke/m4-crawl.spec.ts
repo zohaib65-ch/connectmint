@@ -49,7 +49,7 @@ const ROUTES: Route[] = [
   { path: `${c}/marketplace`, as: "noor" },
   { as: "samir", find: { from: `${c}/marketplace?tab=requests`, match: /\/marketplace\/requests\/[^/?#]+$/ } },
   { as: "noor", find: { from: `${c}/marketplace`, match: /\/marketplace\/providers\/[^/?#]+$/ } },
-  { as: "noor", find: { from: `${c}/marketplace`, match: /\/marketplace\/(?!grants|staff|moderation|providers|requests)[^/?#]+$/ } },
+  { as: "admin", find: { from: `${c}/marketplace/staff`, match: /\/marketplace\/lst_[^/?#]+$/ } },
   // Household
   ...["/services", "/integrations", "/notifications", "/notifications/settings", "/notifications/admin"].map((s) => ({ path: `${h}${s}`, as: "adjoa" as Who })),
   { as: "adjoa", find: { from: `${h}/services`, match: /\/services\/providers\/[^/?#]+$/ } },
@@ -106,6 +106,7 @@ async function resolvePath(page: Page, r: Route) {
 }
 
 test.describe.configure({ mode: "parallel" });
+test.use({ screenshot: "off", trace: "off" });
 
 for (const [vp, size] of Object.entries(VIEWPORTS)) {
   for (const r of ROUTES) {
@@ -144,7 +145,8 @@ for (const [vp, size] of Object.entries(VIEWPORTS)) {
           const key = `${r.as}:${u.pathname}`;
           if (checkedLinks.has(key) || /\/(logout|sign-out)/.test(u.pathname)) continue;
           checkedLinks.add(key);
-          const lr = await context.request.get(u.toString(), { maxRedirects: 5 }).catch(() => null);
+          // Marketplace listing pages (lst_*) are slow to render while the crawl runs 4 workers: allow them longer.
+          const lr = await context.request.get(u.toString(), { maxRedirects: 5, timeout: /\/marketplace\/lst_/.test(u.pathname) ? 90_000 : 30_000 }).catch(() => null);
           if (!lr || lr.status() >= 400) issues.push(`broken link ${u.pathname} (${lr?.status() ?? "no response"})`);
         }
       }

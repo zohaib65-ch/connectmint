@@ -28,7 +28,7 @@ export function DirectoryCard({ listing: l, href, badges, footer }: { listing: C
           <BuildingIcon aria-hidden className="size-5" />
         </span>
         <span className="min-w-0">
-          <Link href={href ?? `/directory/${l.slug}`} className="font-heading font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href={href ?? `/directory/${l.slug}`} className="font-heading font-semibold text-primary link-text">
             {l.name}
           </Link>
           <span className="block text-sm text-muted-foreground">{l.industry} · {l.city}</span>
@@ -107,19 +107,19 @@ export function DirectoryDetail({ listing: l }: { listing: DirectoryListing }) {
           {l.email ? (
             <li className="flex items-center gap-2">
               <MailIcon aria-hidden className="size-4 text-muted-foreground" />
-              <a href={`mailto:${l.email}`} className="text-primary underline-offset-4 hover:underline">{l.email}</a>
+              <a href={`mailto:${l.email}`} className="text-primary link-text">{l.email}</a>
             </li>
           ) : null}
           {l.phone ? (
             <li className="flex items-center gap-2">
               <PhoneIcon aria-hidden className="size-4 text-muted-foreground" />
-              <a href={`tel:${l.phone.replace(/\s/g, "")}`} className="text-primary underline-offset-4 hover:underline">{l.phone}</a>
+              <a href={`tel:${l.phone.replace(/\s/g, "")}`} className="text-primary link-text">{l.phone}</a>
             </li>
           ) : null}
           {l.website ? (
             <li className="flex items-center gap-2">
               <GlobeIcon aria-hidden className="size-4 text-muted-foreground" />
-              <a href={l.website} target="_blank" rel="noreferrer nofollow" className="text-primary underline-offset-4 hover:underline">{l.website.replace(/^https?:\/\//, "")}</a>
+              <a href={l.website} target="_blank" rel="noreferrer nofollow" className="text-primary link-text">{l.website.replace(/^https?:\/\//, "")}</a>
             </li>
           ) : null}
         </ul>

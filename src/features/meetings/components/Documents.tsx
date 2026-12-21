@@ -66,7 +66,7 @@ export function Documents({ ctx, data }: { ctx: Ctx; data: CommitteeDocuments })
 
   const nameCell = (r: Row) =>
     r.kind === "folder" ? (
-      <Link href={folderHref(r.folder.id)} className="flex min-h-11 items-center gap-2 font-medium hover:underline">
+      <Link href={folderHref(r.folder.id)} className="flex min-h-11 items-center gap-2 font-medium link-text">
         {r.folder.readOnly ? <FolderLockIcon aria-hidden className="size-4 text-muted-foreground" /> : <FolderIcon aria-hidden className="size-4 text-muted-foreground" />}
         {r.folder.name}
       </Link>
@@ -75,7 +75,7 @@ export function Documents({ ctx, data }: { ctx: Ctx; data: CommitteeDocuments })
         href={fileHref(r.file)}
         target={r.file.meetingId ? undefined : "_blank"}
         rel="noreferrer"
-        className="flex min-h-11 items-center gap-2 font-medium hover:underline"
+        className="flex min-h-11 items-center gap-2 font-medium link-text"
       >
         {r.file.meetingId ? <FileTextIcon aria-hidden className="size-4 text-muted-foreground" /> : <FileTypeIcon contentType={r.file.contentType} />}
         <span className="break-all">{r.file.name}</span>

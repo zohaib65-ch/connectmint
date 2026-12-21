@@ -156,7 +156,7 @@ export function Dashboard(p: DashboardProps) {
       <SectionCard
         title="Waiting for your decision"
         action={
-          <Link href={`${p.base}/finance/approvals`} className="shrink-0 whitespace-nowrap text-sm font-medium text-primary underline-offset-4 hover:underline">
+          <Link href={`${p.base}/finance/approvals`} className="shrink-0 whitespace-nowrap text-sm font-medium text-primary link-text">
             Open queue
           </Link>
         }

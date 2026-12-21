@@ -169,8 +169,10 @@ export function RotaScreen({
       </>
     );
     return interactive ? (
-      <Button key={s.id} variant="ghost" onClick={() => openShift(s)} aria-label={plans ? `Edit shift: ${label}` : `Ask to swap: ${label}`} className="block h-auto w-full rounded-control border border-primary/30 bg-secondary px-2 py-1 text-left text-sm font-normal whitespace-normal hover:bg-accent">
+      <Button key={s.id} variant="ghost" onClick={() => openShift(s)} className="block h-auto w-full rounded-control border border-primary/30 bg-secondary px-2 py-1 text-left text-sm font-normal whitespace-normal hover:bg-accent">
+        <span className="sr-only">{plans ? "Edit shift: " : "Ask to swap: "}{s.memberName}, </span>
         {body}
+        {b.locations.length > 1 ? null : <span className="sr-only"> at {locationName(b, s.locationId)}</span>}
       </Button>
     ) : (
       <div key={s.id} className="rounded-control border bg-secondary/60 px-2 py-1 text-sm" aria-label={label}>
@@ -237,7 +239,7 @@ export function RotaScreen({
             {schedule.pendingSwaps} swap request{schedule.pendingSwaps === 1 ? "" : "s"} {plans ? "to decide" : "waiting"}
           </AlertTitle>
           <AlertDescription>
-            <Link href={`${base}/schedule/swaps`} className="font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={`${base}/schedule/swaps`} className="font-medium text-primary link-text">
               Open swaps
             </Link>
           </AlertDescription>

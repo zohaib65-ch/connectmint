@@ -261,7 +261,7 @@ export function PortalRequest({ business: b, portal: p }: { business: Business; 
           >
             Send request
           </SubmitButton>
-          <Link href={`/business/${b.slug}/portal`} className="text-sm text-primary underline-offset-4 hover:underline">
+          <Link href={`/business/${b.slug}/portal`} className="text-sm text-primary link-text">
             Cancel
           </Link>
         </div>

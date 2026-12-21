@@ -262,7 +262,7 @@ export function RolesSettings({ business: b, roles, upgradeHref }: { business: B
           <LockIcon aria-hidden />
           <AlertTitle>Custom permissions come with {planLabel[featurePlan.advanced_permissions]}</AlertTitle>
           <AlertDescription>
-            These are the standard permissions for each role. {can(b, "billing.manage") ? <a href={upgradeHref} className="font-medium text-primary underline-offset-4 hover:underline">See plans</a> : "Ask the owner about upgrading."}
+            These are the standard permissions for each role. {can(b, "billing.manage") ? <a href={upgradeHref} className="font-medium text-primary link-text">See plans</a> : "Ask the owner about upgrading."}
           </AlertDescription>
         </Alert>
       ) : null}

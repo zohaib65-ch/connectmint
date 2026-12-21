@@ -58,7 +58,7 @@ export function documentColumns(base: string, timeZone: string): DataColumn<Docu
       id: "name",
       header: "Name",
       cell: (d) => (
-        <Link href={`${base}/documents/files/${d.id}`} className="flex min-h-11 items-center gap-2 font-medium hover:underline">
+        <Link href={`${base}/documents/files/${d.id}`} className="flex min-h-11 items-center gap-2 font-medium link-text">
           <FileTypeIcon contentType={d.contentType} />
           <span className="break-all">{d.name}</span>
           {itemStatusBadge[d.status] ? <StatusBadge status={itemStatusBadge[d.status]!.status} label={itemStatusBadge[d.status]!.label} size="sm" /> : null}
@@ -84,7 +84,7 @@ export function DocumentLibrary({ ctx, root, results, query }: { ctx: Ctx; root:
       id: "name",
       header: "Name",
       cell: (f) => (
-        <Link href={`${ctx.base}/documents/folders/${f.id}`} className="flex min-h-11 items-center gap-2 font-medium hover:underline">
+        <Link href={`${ctx.base}/documents/folders/${f.id}`} className="flex min-h-11 items-center gap-2 font-medium link-text">
           <FolderIcon aria-hidden className="size-4 text-muted-foreground" />
           {f.name}
           {f.status === "archived" ? <StatusBadge status="archived" size="sm" /> : null}

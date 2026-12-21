@@ -145,7 +145,6 @@ export function AvailabilitySummary({ weekdays, timesOfDay }: { weekdays: number
           <ToggleGroupItem
             key={d.value}
             value={d.value}
-            aria-label={d.ariaLabel}
             className="min-w-10 data-[pressed]:bg-primary data-[pressed]:text-primary-foreground disabled:opacity-100"
           >
             {d.label}
@@ -217,7 +216,7 @@ export function ContactRequestRow({
       <ItemContent className="min-w-0">
         <ItemTitle className="w-full flex-wrap justify-between">
           {showListing ? (
-            <Link href={`${base}/marketplace/${r.listing.id}`} className="underline-offset-4 hover:underline">
+            <Link href={`${base}/marketplace/${r.listing.id}`} className="link-text">
               {r.listing.displayName}
             </Link>
           ) : (

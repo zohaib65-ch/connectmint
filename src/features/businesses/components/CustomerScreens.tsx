@@ -178,13 +178,13 @@ function Overview({ business: b, profile: p, today }: { business: Business; prof
                 {x.role ? <span className="block text-sm text-muted-foreground">{x.role}</span> : null}
                 <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   {x.email ? (
-                    <a href={`mailto:${x.email}`} className="inline-flex min-h-11 items-center gap-1 text-primary underline-offset-4 hover:underline sm:min-h-0">
+                    <a href={`mailto:${x.email}`} className="inline-flex min-h-11 items-center gap-1 text-primary link-text sm:min-h-0">
                       <MailIcon aria-hidden className="size-4" />
                       {x.email}
                     </a>
                   ) : null}
                   {x.phone ? (
-                    <a href={`tel:${x.phone.replace(/\s/g, "")}`} className="inline-flex min-h-11 items-center gap-1 text-primary underline-offset-4 hover:underline sm:min-h-0">
+                    <a href={`tel:${x.phone.replace(/\s/g, "")}`} className="inline-flex min-h-11 items-center gap-1 text-primary link-text sm:min-h-0">
                       <PhoneIcon aria-hidden className="size-4" />
                       {x.phone}
                     </a>
@@ -297,7 +297,7 @@ function History({ business: b, items, bare }: { business: Business; items: Clie
                     {activityKindLabel[i.kind]} · {formatInZone(i.at, "datetime", b.timeZone)}
                   </span>
                   {i.href ? (
-                    <Link href={i.href} className="font-medium text-primary underline-offset-4 hover:underline">
+                    <Link href={i.href} className="font-medium text-primary link-text">
                       {i.title}
                     </Link>
                   ) : (
@@ -420,7 +420,7 @@ export function InquiriesScreen({ business: b, inquiries, members, today, creati
       cell: (q) => (
         <span className="flex flex-col">
           {q.clientId ? (
-            <Link href={`/business/${b.slug}/clients/${q.clientId}`} className="font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={`/business/${b.slug}/clients/${q.clientId}`} className="font-medium text-primary link-text">
               {q.name}
             </Link>
           ) : (
@@ -571,7 +571,7 @@ function FollowUpList({ business: b, items, today, compact }: { business: Busine
                 <>
                   {" · "}
                   {f.clientId ? (
-                    <Link href={`/business/${b.slug}/clients/${f.clientId}`} className="text-primary underline-offset-4 hover:underline">
+                    <Link href={`/business/${b.slug}/clients/${f.clientId}`} className="text-primary link-text">
                       {f.clientName}
                     </Link>
                   ) : (
@@ -678,7 +678,7 @@ export function AppointmentsScreen({ business: b, appointments, clients, members
   };
   const columns: DataColumn<Appointment>[] = [
     { id: "when", header: "When", cell: (a) => <span className="flex flex-col"><DateText value={a.start} format="date" timeZone={b.timeZone} className="font-medium" /><DateText value={a.start} end={a.end} format="timeRange" timeZone={b.timeZone} className="text-sm text-muted-foreground" /></span> },
-    { id: "client", header: "Client", cell: (a) => <Link href={`/business/${b.slug}/clients/${a.clientId}`} className="font-medium text-primary underline-offset-4 hover:underline">{a.clientName}</Link> },
+    { id: "client", header: "Client", cell: (a) => <Link href={`/business/${b.slug}/clients/${a.clientId}`} className="font-medium text-primary link-text">{a.clientName}</Link> },
     { id: "what", header: "What", cell: (a) => <span className="flex flex-col"><span>{a.title}</span><span className="text-sm text-muted-foreground">{appointmentKindLabel[a.kind]}</span></span> },
     { id: "who", header: "With", cell: (a) => a.staff?.name ?? <span className="text-muted-foreground">Nobody yet</span>, hideOnMobile: true },
     { id: "status", header: "Status", cell: (a) => <StatusBadge size="sm" {...appointmentBadge[a.status]} /> },

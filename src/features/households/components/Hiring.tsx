@@ -220,7 +220,7 @@ export function ListingProfile({ ctx, listing: l }: { ctx: Ctx; listing: WorkerL
               <MessageSquarePlusIcon aria-hidden /> Request contact
             </Button>
             {l.application ? (
-              <Link href={`${ctx.base}/hiring/applications/${l.application.id}`} className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+              <Link href={`${ctx.base}/hiring/applications/${l.application.id}`} className="text-sm font-medium text-brand link-text">
                 See the earlier hiring record
               </Link>
             ) : null}
@@ -274,7 +274,7 @@ export function ApplicationsTable({ ctx, rows }: { ctx: Ctx; rows: ApplicationSu
             id: "name",
             header: "Candidate",
             cell: (a) => (
-              <Link href={`${ctx.base}/hiring/applications/${a.id}`} className="grid font-medium text-brand underline-offset-4 hover:underline">
+              <Link href={`${ctx.base}/hiring/applications/${a.id}`} className="grid font-medium text-brand link-text">
                 {a.listing.name}
                 <span className="text-xs font-normal text-muted-foreground">{a.listing.jobRoles.map((r) => jobRoleLabel[r]).join(", ")}</span>
               </Link>
@@ -334,7 +334,7 @@ export function ApplicationDetail({ ctx, app: a, properties }: { ctx: Ctx; app: 
               <span>
                 They’re now household staff with a login invitation. Set their pay in Payroll and their schedule on their profile.{" "}
                 {a.assignedStaffId ? (
-                  <Link href={`${ctx.base}/staff/${a.assignedStaffId}`} className="font-medium text-brand underline-offset-4 hover:underline">
+                  <Link href={`${ctx.base}/staff/${a.assignedStaffId}`} className="font-medium text-brand link-text">
                     Open their staff profile
                   </Link>
                 ) : null}
@@ -448,7 +448,7 @@ export function ApplicationDetail({ ctx, app: a, properties }: { ctx: Ctx; app: 
         <Section title="Candidate" description="From their public listing, plus what they agreed to share.">
           <MetaList
             items={[
-              { label: "Listing", value: <Link href={`${ctx.base}/hiring/listings/${a.listing.id}`} className="text-brand underline-offset-4 hover:underline">{a.listing.headline}</Link> },
+              { label: "Listing", value: <Link href={`${ctx.base}/hiring/listings/${a.listing.id}`} className="text-brand link-text">{a.listing.headline}</Link> },
               { label: "Provider", value: a.listing.provider.name },
               { label: "Consent", value: a.consent.status === "granted" ? `Agreed on ${fmtDate(a.consent.on!, "long")}` : a.consent.status === "declined" ? "Declined" : "Waiting" },
               { label: "Email", value: a.contact?.email ?? <span className="text-muted-foreground">Shared after consent</span> },

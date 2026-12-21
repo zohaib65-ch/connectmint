@@ -139,7 +139,7 @@ export function ReceiptList({
       id: "vendor",
       header: "Vendor",
       cell: (r) => (
-        <Link href={open(r.id)} scroll={false} className="font-medium underline-offset-2 hover:underline">
+        <Link href={open(r.id)} scroll={false} className="font-medium link-text">
           {r.vendor}
         </Link>
       ),

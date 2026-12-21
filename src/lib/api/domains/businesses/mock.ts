@@ -443,7 +443,7 @@ function build() {
   const checkInCodes = new Map(Object.entries(seedCheckInCodes));
 
   const sales = buildSales({ now, dayOf, tzOf, clients, bookings, members });
-  const ops = buildOps({ now, dayOf, tzOf });
+  const ops = buildOps({ now, dayOf, tzOf, nameOf: (id) => (id ? (members.get(id)?.name ?? "Former member") : "") });
 
   const threads = new Map<string, StoredThread>();
   for (const t of seedThreads) threads.set(t.id, { ...t, memberIds: [...t.memberIds] });
